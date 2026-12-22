@@ -39,12 +39,9 @@ Một token thường mang các **thông tin thông dụng** sau:
 
 ## 3. Cấu trúc JWT: `header.payload.signature`
 
-```
-   eyJhbGciOiJIUzI1NiIs...  .  eyJpc3MiOiJodHRwczov...  .  lW8KFSoibdlCzRFiMHDh...
-   └──────── HEADER ───────┘   └─────── PAYLOAD ───────┘   └─────── SIGNATURE ──────┘
-     thuật toán ký               nội dung token              chữ ký trên
-     (alg)                       (phần CỐT LÕI)              header + payload
-```
+![Cấu trúc JWT: header.payload.signature](images/31-01-jwt-structure.png)
+
+<sub>Nguồn Mermaid: [images/31-01-jwt-structure.mmd](images/31-01-jwt-structure.mmd)</sub>
 
 | Phần | Nội dung |
 |---|---|
@@ -86,12 +83,9 @@ Giải mã Base64url:
 
 ### 4.1. HS256 = HMAC + SHA-256 (khóa **đối xứng**)
 
-```
-   header.payload ──► HMAC-SHA256( header.payload , SECRET_KEY ) ──► signature
-                                                    ▲
-                                    khóa ĐỐI XỨNG: Identity Provider
-                                    và MỌI Resource Server đều phải có
-```
+![Ký HS256 bằng khóa đối xứng SECRET_KEY](images/31-02-hs256-signing.png)
+
+<sub>Nguồn Mermaid: [images/31-02-hs256-signing.mmd](images/31-02-hs256-signing.mmd)</sub>
 
 - **SHA-256** là **thuật toán băm** ([bài 07](07-hashing.md)).
 - Bên tạo chữ ký **băm toàn bộ message** (header + payload), dùng **khóa đối xứng** theo cơ chế **HMAC**, và kết quả là **signature**.
@@ -99,11 +93,9 @@ Giải mã Base64url:
 
 ### 4.2. RS256 = RSA + SHA-256 (khóa **bất đối xứng**)
 
-```
-   header.payload ──SHA-256──► hash ──ký bằng PRIVATE KEY của Identity Provider──► signature
+![Ký RS256 bằng private key và verify bằng public key](images/31-03-rs256-signing.png)
 
-   Resource Server: verify(signature, header.payload, PUBLIC KEY) ──► ✅ / ❌
-```
+<sub>Nguồn Mermaid: [images/31-03-rs256-signing.mmd](images/31-03-rs256-signing.mmd)</sub>
 
 - **RSA** là thuật toán **public key** ([bài 04](04-public-key-encryption.md)).
 - **Băm** bằng **SHA-256** giống HS256: header + payload được hash.
@@ -111,18 +103,9 @@ Giải mã Base64url:
 
 ### 4.3. So sánh: vì sao RS256 thường tốt hơn?
 
-```
- HS256 (đối xứng)                                RS256 (bất đối xứng)
- ────────────────                                ─────────────────────
-      Identity Provider                               Identity Provider
-       [SECRET KEY]                                    [PRIVATE KEY] 🔒 chỉ IdP giữ
-      /     |      \                                  /      |       \
-     ▼      ▼       ▼                                ▼       ▼        ▼
-  [SECRET][SECRET][SECRET]                       [PUBLIC] [PUBLIC] [PUBLIC]
-   RS 1    RS 2    RS 3                            RS 1     RS 2     RS 3
-  ⚠️ khóa bí mật bị phân phối                     ✅ public key phân phối thoải mái
-     ra nhiều nơi
-```
+![Phân phối khóa HS256 so với RS256](images/31-04-hs256-vs-rs256-keys.png)
+
+<sub>Nguồn Mermaid: [images/31-04-hs256-vs-rs256-keys.mmd](images/31-04-hs256-vs-rs256-keys.mmd)</sub>
 
 | Tiêu chí | **HS256** (HMAC, đối xứng) | **RS256** (RSA, public key) |
 |---|---|---|
@@ -145,11 +128,9 @@ Giải mã Base64url:
 
 ## 6. Tổng kết quá trình authorization
 
-```
-  Grant (Auth Code / Password)  ──►  nhận Token (Bearer, JWT)  ──►  gửi tới Resource Server
-       bài 27–29                           bài 30–31                 verify chữ ký + đọc role/scope
-                                                                     → cho phép / từ chối (RBAC, bài 23–24)
-```
+![Chuỗi Grant → Token → Resource Server verify](images/31-05-grant-token-verify-chain.png)
+
+<sub>Nguồn Mermaid: [images/31-05-grant-token-verify-chain.mmd](images/31-05-grant-token-verify-chain.mmd)</sub>
 
 > Đó là **cách authorization hoạt động**: **grant** được cấp, và được **xác minh bằng token**.
 

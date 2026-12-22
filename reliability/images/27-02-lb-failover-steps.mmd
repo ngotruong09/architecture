@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph S1["BƯỚC 1: LB Active sập"]
+    direction LR
+    s1a["LB1 ✗<br/>+VIP"]
+    s1b["LB2<br/>standby"]
+    s1a ~~~ s1b
+  end
+  subgraph S2["BƯỚC 2: Standby phát hiện"]
+    direction LR
+    s2a["LB1 ✗<br/>+VIP"]
+    s2b["LB2<br/>mất HB!"]
+    s2a -.-x|"✗✗✗"| s2b
+  end
+  subgraph S3["BƯỚC 3: Chuyển VIP"]
+    direction LR
+    s3a["LB1 ✗"]
+    s3b["LB2 = ACTIVE<br/>+ VIP"]
+    s3a ~~~ s3b
+  end
+  S1 --> S2 --> S3
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class s1a,s2a,s3a bad
+  class s2b warn
+  class s3b good

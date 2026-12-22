@@ -12,10 +12,9 @@ Khi cần **độ trễ phản hồi của web application rất thấp (very lo
 
 Luồng xử lý thông thường:
 
-```
- User ──► Web App ──► Service ──► Database
- User ◄── Web App ◄── Service ◄── Database   (trả về user profile)
-```
+![Luồng request và response qua các tầng](images/08-01-request-response-path.png)
+
+<sub>Nguồn Mermaid: [images/08-01-request-response-path.mmd](images/08-01-request-response-path.mmd)</sub>
 
 1. Request đi qua **web application**.
 2. Web app gửi request đến **service layer**.
@@ -53,17 +52,9 @@ Luồng xử lý thông thường:
    - **Cần kết nối tới Node 1**
 3. **Lần sau** client gửi request, **load balancer đọc cookie** và biết rằng **session 101 nằm trên Node 1**, nên **route request tới Node 1**.
 
-```
-                         cookie: {session=101, node=1}
-  Client ──────────────────────────────► Load Balancer
-                                              │ đọc cookie → route tới Node 1
-                                              ▼
-                     ┌──────────────┐  ┌──────────┐  ┌──────────┐
-                     │   Node 1     │  │  Node 2  │  │  Node 3  │
-                     │ session 101  │  │          │  │          │
-                     │ (user prof.) │  │          │  │          │
-                     └──────────────┘  └──────────┘  └──────────┘
-```
+![Sticky session: Load Balancer route theo cookie](images/08-02-sticky-session.png)
+
+<sub>Nguồn Mermaid: [images/08-02-sticky-session.mmd](images/08-02-sticky-session.mmd)</sub>
 
 👉 **Mọi request tiếp theo** từ client đó **luôn được route tới cùng node** đang giữ dữ liệu trong bộ nhớ.
 

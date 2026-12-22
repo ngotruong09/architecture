@@ -1,0 +1,5 @@
+flowchart BT
+  l1["<b>① Hashed password</b><br/>chống lộ password khi rò rỉ dữ liệu"]
+  l2["<b>② TDE</b><br/>chống mất ổ đĩa, máy chủ, backup"]
+  l3["<b>③ Client encryption</b><br/>chống cả ADMIN / người có quyền query"]
+  l1 -->|"Mức bảo vệ ▲"| l2 -->|"Mức bảo vệ ▲"| l3

@@ -1,0 +1,9 @@
+flowchart TB
+  subgraph IO[" "]
+    direction LR
+    c1["Client"] -->|"nhận req"| n1["NGINX"] -->|"chuyển tiếp (I/O)"| s["service phía sau"] -->|"nhận resp"| n2["NGINX"] -->|"trả về (I/O)"| c2["Client"]
+  end
+  n["NHIỀU I/O, gần như KHÔNG xử lý<br/>= đúng loại tải NGINX sinh ra để gánh"]
+  IO --- n
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class n note

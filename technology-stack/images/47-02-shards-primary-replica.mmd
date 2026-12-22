@@ -1,0 +1,25 @@
+flowchart BT
+  subgraph N3["NODE 3"]
+    direction BT
+    n3r["[R] Shard 1"] ~~~ n3p["[P] Shard 3"]
+  end
+  subgraph N2["NODE 2"]
+    direction BT
+    n2r["[R] Shard 3"] ~~~ n2p["[P] Shard 2"]
+  end
+  subgraph N1["NODE 1"]
+    direction BT
+    n1r["[R] Shard 2"] ~~~ n1p["[P] Shard 1"]
+  end
+  m["<b>MASTER điều phối</b><br/>• gán dữ liệu cho các shard<br/>• node chết → chuyển shard sang máy khác"]
+  m --> N1
+  m --> N2
+  m --> N3
+  lg["P = primary shard<br/>R = replica shard"]
+  N3 ~~~ lg
+  classDef pri fill:#e3f2fd,stroke:#1565c0,color:#222
+  classDef sec fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class n1p,n2p,n3p pri
+  class n1r,n2r,n3r sec
+  class lg note

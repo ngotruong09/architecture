@@ -86,21 +86,9 @@ Biểu đồ phân bố latency:
 - **Trục Y:** **số lượng request** (1.000, 2.000, 3.000...)
 - **Trục X:** **latency** (3.000 ms, 6.000 ms, 9.000 ms, 12.000 ms...)
 
-```
-Số request
-  │
-3000 ┤   ▄█▄
-     │  ▄███▄
-2000 ┤ ▄█████▄
-     │ ███████▄
-1000 ┤ ████████▄▄
-     │ ██████████▄▄▄▂▂▁▁▁▁ ▁  ▁         ◀── "đuôi" (tail)
-   0 └─┬────────┬──┬──────────┬──────────┬───▶ Latency (ms)
-       0      3000 4000      9000      12000
-                   ▲
-                 p99
-       ◀── 99% request ──▶│◀── 1% request (tail) ──▶
-```
+![Phân bố latency, p99 và tail](images/06-01-latency-distribution-p99.png)
+
+<sub>Nguồn Mermaid: [images/06-01-latency-distribution-p99.mmd](images/06-01-latency-distribution-p99.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 **Đọc biểu đồ:**
 - Ví dụ: ở khoảng **1.500 – 2.000 ms**, có **hơn 3.000 request**.
@@ -154,20 +142,8 @@ Số request
 
 ## Tóm tắt
 
-```
-Đo lường Performance
-│
-├── 4 chỉ số quan trọng
-│     ├── Latency            → trải nghiệm người dùng   → càng thấp càng tốt
-│     ├── Throughput         → số user phục vụ được     → càng cao càng tốt (> peak)
-│     ├── Errors (%)         → đúng chức năng?          → chỉ chấp nhận timeout, không có lỗi chức năng
-│     └── Resource Saturation→ capacity dùng đến đâu?   → quyết định tăng/giảm capacity
-│
-└── Tail Latency
-      ├── = latency của nhóm vài % request chậm nhất (phần "đuôi" phân bố)
-      ├── Đo bằng p99, p99.9 (KHÔNG chỉ dùng average)
-      ├── Quan trọng với business (cứ 100 user có 1 user chậm)
-      └── Cảnh báo sớm: sinh ra do queuing → tăng workload sẽ càng tệ
-```
+![4 chỉ số đo lường và tail latency](images/06-02-four-metrics-tail-latency.png)
+
+<sub>Nguồn Mermaid: [images/06-02-four-metrics-tail-latency.mmd](images/06-02-four-metrics-tail-latency.mmd)</sub>
 
 > 💡 **Ý chính:** 4 chỉ số cần đo là **Latency**, **Throughput**, **Errors** và **Resource Saturation**. Riêng latency thì **không được chỉ nhìn số trung bình** mà **phải đo tail latency (p99, p99.9)**. Tail latency vừa ảnh hưởng đến một nhóm người dùng, vừa là **dấu hiệu sớm của queuing**: nó báo rằng hiệu năng sẽ **xấu đi nhanh khi workload tăng**.

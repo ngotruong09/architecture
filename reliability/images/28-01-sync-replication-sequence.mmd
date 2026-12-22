@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as Client
+  participant P as Instance 1 (PRIMARY)
+  participant S as Instance 2 (SECONDARY)
+  C->>P: ① Ghi (transaction)
+  P->>S: ② Gửi transaction
+  Note right of S: ③ Ghi vào log file
+  S->>P: ④ ACK ('đã ghi xong')
+  Note right of P: ⑤ Primary coi transaction là DONE
+  P->>C: ⑥ ACK 'transaction xong'

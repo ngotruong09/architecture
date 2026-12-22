@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    a["100 service node (= 100 client)"] --> b["truy cập SONG SONG các node Memcached"]
+    c["mỗi node Memcached: MULTI-CORE"] --> c2["càng nhiều thao tác song song"]
+    b ~~~ c
+  end
+  subgraph R2[" "]
+    direction LR
+    d["KEY ĐƯỢC PHÂN VÙNG (partitioned):<br/>mỗi node giữ TẬP KEY KHÁC NHAU"]
+    e["thao tác SONG SONG THỰC SỰ"] --> f["THROUGHPUT RẤT CAO"]
+    d ~~~ e
+  end
+  R1 --> R2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class f good

@@ -1,0 +1,9 @@
+flowchart LR
+  t["✈ Cất cánh"] -->|"trong chuyến bay"| l["Hạ cánh ✈"]
+  t -.-|"◄── khoảng thời gian (time interval) xét reliability ──►"| l
+  w["⚠ 1 động cơ hỏng ⇒ động cơ còn lại vẫn đưa máy bay tới đích"] --> ok["⇒ RELIABLE"]
+  l ~~~ w
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class w warn
+  class ok good

@@ -1,0 +1,21 @@
+flowchart TB
+  def["R = số node TỐI THIỂU phải ĐỌC<br/>W = số node TỐI THIỂU phải GHI<br/>N = tổng số node (giữ bản sao của key)"]
+  cond["<b>Điều kiện nhất quán mạnh:   R + W > N</b>"]
+  ex["Ví dụ N = 3, W = 2 (ĐA SỐ), R = 2 (ĐA SỐ):  2 + 2 = 4 > 3 ✓"]
+  def --> cond --> ex
+  subgraph W["ghi: ◄── đa số node có bản cập nhật"]
+    direction LR
+    wb["B ✓"] ~~~ wc["C ✓"] ~~~ wd["D"]
+  end
+  subgraph R["đọc: ◄── đa số node được đọc"]
+    direction LR
+    rb["B"] ~~~ rc["C ✓"] ~~~ rd["D ✓"]
+  end
+  ex --> W
+  ex --> R
+  wc --- common["LUÔN có ít nhất 1 node CHUNG<br/>──► thấy bản mới nhất"]
+  rc --- common
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class wb,wc,rc,rd good
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class common warn

@@ -16,17 +16,9 @@
 
 ## 2. Tính năng nổi bật nhất: CỤM NGANG HÀNG (peer-to-peer), KHÔNG có master
 
-```
-                       ┌────────── CỤM NGANG HÀNG (không có master) ──────────┐
-                       │                                                      │
-   Client ──request──► │  Node A ──chuyển tiếp──► Node C  (giữ Key 1) ✓       │
-   (key 1, đọc/ghi)    │  (node bất kỳ          Node B  (giữ Key 1)           │
-                       │   client kết nối)      Node D  (giữ Key 1)           │
-                       │                                                      │
-                       │  Node E    Node F    Node G   ...                     │
-                       └──────────────────────────────────────────────────────┘
-          Key 1 nằm trên B, C, D ──► đọc / ghi Key 1 ở NODE NÀO TRONG BA cũng được
-```
+![Cụm ngang hàng không có master](images/33-01-peer-to-peer-cluster.png)
+
+<sub>Nguồn Mermaid: [images/33-01-peer-to-peer-cluster.mmd](images/33-01-peer-to-peer-cluster.mmd)</sub>
 
 | Đặc điểm | Chi tiết |
 |---|---|
@@ -48,13 +40,9 @@
 
 ### Vì sao rất mạnh?
 
-```
-   Node C SẬP ❌ (hoặc có NETWORK PARTITION)
-        │
-        ▼
-   Không có khái niệm MASTER ──► vẫn GHI / ĐỌC Key 1 trên node B hoặc node D (node nào còn sống)
-                                 ⇒ ĐIỀU KHÔNG LÀM ĐƯỢC trong kiến trúc MASTER–SLAVE
-```
+![Node sập vẫn đọc/ghi được trên node khác](images/33-02-node-failure-no-master.png)
+
+<sub>Nguồn Mermaid: [images/33-02-node-failure-no-master.mmd](images/33-02-node-failure-no-master.mmd)</sub>
 
 - Nếu **một node ngừng hoạt động**, vd **node C**, thì vì **không có khái niệm node chính**, vẫn **cập nhật key này** trên **node B hoặc node D**, **tùy node nào còn sẵn sàng**.
 - **Ngay cả khi có network partition**, vẫn **thực hiện được thao tác ghi**. Điều đó **không thể làm** trong **kiến trúc master–slave** (so với [RabbitMQ](24-rabbitmq-architecture.md), [Redis](21-redis-cache.md), [RDBMS](30-rdbms-scaling.md)).
@@ -71,14 +59,9 @@
 
 ## 4. Giao thức GOSSIP: lan truyền trạng thái cụm
 
-```
-   Node D ──ngẫu nhiên kết nối──► Node F, Node G
-     │   ◄── "F giữ tập key nào, G giữ tập key nào"
-     │   ──► "D giữ tập key nào"
-     ▼
-   Mỗi node đều NGẪU NHIÊN trao đổi với ĐỦ số node khác
-   ⇒ TRẠNG THÁI CỤM lan ra TOÀN BỘ cụm
-```
+![Gossip lan trạng thái cụm](images/33-03-gossip.png)
+
+<sub>Nguồn Mermaid: [images/33-03-gossip.mmd](images/33-03-gossip.mmd)</sub>
 
 - Cụm dùng **giao thức gossip**: **mỗi node ngẫu nhiên kết nối** với **các node khác** trong cụm, **trao đổi thông tin** mà các node kia **chưa có**.
 - Ví dụ **node D** kết nối tới **node F** và **node G**:
@@ -108,15 +91,9 @@
 
 > (Giảng viên lưu ý: điểm này **lẽ ra không nằm trong phần high availability** mà **đi kèm với cụm ngang hàng**.)
 
-```
-   User 1 ──ghi Key 1 = "X"──► Node B ┐
-                                       ├──► XUNG ĐỘT: hai giá trị khác nhau cho CÙNG key
-   User 2 ──ghi Key 1 = "Y"──► Node D ┘     (cuối cùng phải lan tới MỌI bản sao)
-                                       │
-                                       ▼
-                     Giải quyết: ① TIMESTAMP  /  ② VECTOR CLOCK  (hoặc cả hai)
-                                 ③ vẫn không được ──► BUSINESS RULE tự đặt để HỢP NHẤT
-```
+![Xung đột ghi và cách giải quyết](images/33-04-write-conflict.png)
+
+<sub>Nguồn Mermaid: [images/33-04-write-conflict.mmd](images/33-04-write-conflict.mmd)</sub>
 
 - Vì **ghi được trên bất kỳ node nào**, Key 1 có thể được ghi trên **node B, node C, node D**.
 - Nếu có **hai user**: một người **ghi Key 1 trên node B**, **cùng lúc** người kia **ghi Key 1 trên node D** → **có thể xung đột**, vì **hai giá trị khác nhau** được **cập nhật / đặt vào**.
@@ -148,19 +125,9 @@
 
 - Nếu **không muốn** tình trạng không nhất quán, muốn hệ thống **nhất quán mạnh cho các truy vấn đó**:
 
-```
-   R = số node TỐI THIỂU phải ĐỌC
-   W = số node TỐI THIỂU phải GHI
-   N = tổng số node (giữ bản sao của key)
+![Quorum R + W > N](images/33-05-quorum-rwn.png)
 
-   Điều kiện nhất quán mạnh:   R + W > N
-
-   Ví dụ N = 3, W = 2 (ĐA SỐ), R = 2 (ĐA SỐ):  2 + 2 = 4 > 3 ✓
-        ghi:  [B ✓] [C ✓] [D  ]       ◄── đa số node có bản cập nhật
-        đọc:  [B  ] [C ✓] [D ✓]       ◄── đa số node được đọc
-                     ▲
-              LUÔN có ít nhất 1 node CHUNG ──► thấy bản mới nhất
-```
+<sub>Nguồn Mermaid: [images/33-05-quorum-rwn.mmd](images/33-05-quorum-rwn.mmd)</sub>
 
 - Đặt **R** và **W**, tức **số node tối thiểu cần đọc** và **số node tối thiểu cần ghi**, sao cho **tổng của chúng lớn hơn tổng số node**.
 - Làm vậy nghĩa là **mỗi khi ghi**, ta **ghi lên đa số node**.

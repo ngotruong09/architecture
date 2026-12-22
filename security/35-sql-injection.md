@@ -10,15 +10,9 @@
 
 ### 1.1. Request bình thường và request độc hại
 
-```
-  Bình thường:   GET https://abc.com/products?category=electronics
+![Phân tích URL tấn công SQL Injection](images/35-01-sql-injection-url-anatomy.png)
 
-  Tấn công:      GET https://abc.com/products?category=electronics'; DROP TABLE products; --
-                                                      └────────┘└─┘└──────────────────┘└─┘└─┘
-                                                       giá trị   │   câu lệnh SQL mới  │  comment SQL
-                                                                 │                     │
-                                                         dấu nháy đóng chuỗi   dấu ; kết thúc lệnh
-```
+<sub>Nguồn Mermaid: [images/35-01-sql-injection-url-anatomy.mmd](images/35-01-sql-injection-url-anatomy.mmd)</sub>
 
 Ngoài category, kẻ tấn công còn gửi thêm:
 1. **Dấu nháy `'`** để đóng chuỗi;
@@ -91,15 +85,9 @@ ps.setString(1, category);                                 // chỉ gắn GIÁ T
 ResultSet rs = ps.executeQuery();
 ```
 
-```
-  NỐI CHUỖI (❌)                                   PREPARED STATEMENT (✅)
-  ──────────────                                   ───────────────────────
-  "...= '" + input + "' AND ..."                   "...= ? AND ..."   ← cấu trúc câu lệnh CỐ ĐỊNH
-        │                                                │
-        ▼                                                ▼
-  input trở thành MỘT PHẦN của câu lệnh            input chỉ là DỮ LIỆU gắn vào ?
-  → DB phân tích lại cả câu → lệnh lạ chạy được    → DB không bao giờ phân tích input như SQL
-```
+![Nối chuỗi SQL so với Prepared Statement](images/35-02-concat-vs-prepared.png)
+
+<sub>Nguồn Mermaid: [images/35-02-concat-vs-prepared.mmd](images/35-02-concat-vs-prepared.mmd)</sub>
 
 ### 2.2. Khi đầu vào độc hại gặp prepared statement
 

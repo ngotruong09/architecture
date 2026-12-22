@@ -28,19 +28,9 @@ Có **hai trường hợp**:
 2. DNS **trả về IP address** của external LB.
 3. Browser **kết nối tới external LB** qua IP đó.
 
-```
-   ┌─────────┐  1. www.abc.com?   ┌─────┐
-   │ Browser │ ─────────────────► │ DNS │
-   │         │ ◄───────────────── │     │
-   └────┬────┘  2. 203.0.113.10   └─────┘
-        │
-        │ 3. connect 203.0.113.10
-        ▼
-   ┌──────────────────────────────┐
-   │ External Load Balancer       │  external IP: 203.0.113.10
-   │                              │  internal IP: 10.0.0.5
-   └──────────────────────────────┘
-```
+![Browser tìm External Load Balancer qua DNS](images/26-01-dns-external-lb.png)
+
+<sub>Nguồn Mermaid: [images/26-01-dns-external-lb.mmd](images/26-01-dns-external-lb.mmd)</sub>
 
 👉 **External LB được discover qua DNS.**
 
@@ -65,19 +55,9 @@ Có **hai trường hợp**:
   - **Cấu hình (configuration)**: IP của internal LB được **khai báo sẵn trong cấu hình** của client.
   - **Hỏi registry (Discovery service)** như bài trước.
 
-```
-   ┌──────────────┐  (A) query registry  ┌───────────────────┐
-   │  Web App /   │ ───────────────────► │ Registry/Discovery│
-   │  Service     │ ◄─────────────────── │ Service           │
-   └──────┬───────┘   IP của instance    └───────────────────┘
-          │            hoặc của internal LB
-          │
-          │ (B) IP internal LB lấy từ CONFIG hoặc từ registry
-          ▼
-   ┌──────────────────────┐
-   │ Internal LB (IP nội) │ ──► Service instances
-   └──────────────────────┘
-```
+![Tìm internal LB qua registry hoặc config](images/26-02-registry-internal-lb.png)
+
+<sub>Nguồn Mermaid: [images/26-02-registry-internal-lb.mmd](images/26-02-registry-internal-lb.mmd)</sub>
 
 ---
 

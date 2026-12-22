@@ -26,19 +26,9 @@
 **Câu hỏi trung tâm:**
 > Khi tải vượt ngưỡng đó, cần **những cách tiếp cận và thực hành thiết kế nào** để **hệ thống vẫn ổn định** (không sụp đổ)?
 
-```
-  Tải
-   ▲
-   │                                   ╱ tải thực tế (đột biến)
-   │                                 ╱
-   │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ╳ ─ ─ ─ ─  giới hạn xử lý / scale tối đa
-   │                            ╱  ▲
-   │                          ╱    │  VÙNG CỦA "SYSTEM STABILITY":
-   │                        ╱      │  làm sao hệ thống không sụp đổ
-   │      ____________ ___╱        │  khi tải vượt quá khả năng?
-   │ ____╱
-   └────────────────────────────────────────────► Thời gian
-```
+![Tải thực tế vượt giới hạn xử lý](images/33-01-load-exceeds-capacity.png)
+
+<sub>Nguồn Mermaid: [images/33-01-load-exceeds-capacity.mmd](images/33-01-load-exceeds-capacity.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 ---
 

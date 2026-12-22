@@ -1,0 +1,31 @@
+flowchart TB
+  s1["① Dev sửa code + thêm migration V3<br/>+ tăng memory limit trong values-prod.yaml"]
+  subgraph CI["② CI (Pipeline as Code) chạy song song"]
+    c1["unit/integration test<br/>(Testcontainers dựng<br/>Oracle/Postgres tạm)"]
+    c2["SAST (Semgrep)<br/>SCA (Dependabot/Trivy)<br/>secret scan (gitleaks)"]
+    c3["terraform plan<br/>→ comment diff vào PR<br/>+ Infracost: +12 USD/tháng"]
+    c4["conftest (Policy as Code)<br/>trên plan + kubeconform /<br/>Kyverno CLI trên manifest"]
+    c5["build image<br/>trivy scan<br/>cosign sign"]
+  end
+  rv{{"👀 Reviewer duyệt PR<br/>code + hạ tầng + chi phí + policy trong 1 PR"}}
+  subgraph M["③ Merge vào main"]
+    m1["infra.yml: terraform apply<br/>(nếu infra đổi)"]
+    m2["ci.yml: push image :sha → PR/commit đổi tag<br/>trong deploy/apps/…/values-staging.yaml"]
+  end
+  subgraph ST["④ Argo CD (GitOps) thấy Git đổi → sync staging"]
+    a1["Helm hook / Job chạy flyway migrate<br/>(Schema as Code)"]
+    a2["Argo Rollouts canary 10% → 50% → 100%<br/>AnalysisTemplate đọc Prometheus"]
+    a1 --> a2
+  end
+  P["⑤ Promote lên prod = PR đổi tag ở values-prod.yaml<br/>(có required reviewers)"]
+  O["⑥ PrometheusRule + SLO (Observability as Code) giám sát"]
+  RB["↩️ Rollouts tự rollback<br/>hoặc git revert → Argo CD đưa về version cũ"]
+
+  s1 -->|"git push"| pr(["🔀 Mở Pull Request"])
+  pr --> c1 & c2 & c3 & c4 & c5
+  c1 & c2 & c3 & c4 & c5 --> rv
+  rv --> mg(["✅ Approve + merge"])
+  mg --> m1 & m2
+  m1 & m2 --> a1
+  a2 --> P --> O
+  O -->|"có lỗi"| RB

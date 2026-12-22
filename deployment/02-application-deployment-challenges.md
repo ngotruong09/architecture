@@ -6,11 +6,9 @@
 
 ## 1. Hệ thống đơn giản: deploy không phải vấn đề
 
-```
-   ┌──────────┐      ┌──────────┐
-   │ Web App  │─────►│ Database │      Vài thành phần, KHÔNG cần replicate
-   └──────────┘      └──────────┘      → deploy khá "tầm thường" (trivial)
-```
+![Hệ thống nhỏ: Web App và Database](images/02-01-small-system.png)
+
+<sub>Nguồn Mermaid: [images/02-01-small-system.mmd](images/02-01-small-system.mmd)</sub>
 
 - Hệ thống **rất đơn giản** hoặc **monolithic**: deploy **không đáng lo lắm**.
 - Có **rất ít thành phần** và chúng **không cần replicate**, nên việc deploy **khá đơn giản**.
@@ -21,25 +19,9 @@
 
 Hệ thống lớn, loại mà ta **thường phải đối mặt**, có **rất nhiều thành phần**. Chúng **cần được replicate** vì lý do **scalability** và **reliability**, khiến **toàn bộ quá trình deploy trở nên phức tạp**.
 
-```
-                              HỆ THỐNG QUY MÔ LỚN
- ┌───────────────────────────────────────────────────────────────────────────────────┐
- │  Web Apps         [WebApp] [WebApp] [WebApp] ...                     (replicas)   │
- │                                                                                   │
- │  Services (SOA /  [Order]x3  [Catalog]x3  [Inventory]x3  [Payment]x3  ...         │
- │  Microservices)   [Auth]x3   [Search]x3   [Notification]x3 ...        (replicas)  │
- │                                                                                   │
- │  Databases        RDBMS (primary + replicas, partitions)                          │
- │                   NoSQL (cluster, replication, partitioning)                      │
- │                                                                                   │
- │  Message Queues   [Broker][Broker][Broker]   (partitioned + replicated)           │
- │  Caches           [Cache][Cache][Cache]                                           │
- │  Directory        [LDAP server][LDAP replica]                                     │
- │  Content storage  [Object / file storage]                                         │
- │  Logs             [Log storage] ──► [Log analytics & search]                      │
- └───────────────────────────────────────────────────────────────────────────────────┘
-                 → hàng chục loại thành phần × nhiều replica = HÀNG TRĂM thứ phải deploy
-```
+![Các thành phần của hệ thống quy mô lớn](images/02-02-large-scale-system.png)
+
+<sub>Nguồn Mermaid: [images/02-02-large-scale-system.mmd](images/02-02-large-scale-system.mmd)</sub>
 
 | Thành phần | Yêu cầu khi deploy | Đã học ở |
 |---|---|---|
@@ -59,12 +41,9 @@ Hệ thống lớn, loại mà ta **thường phải đối mặt**, có **rất
 
 ## 3. Thách thức ②: deploy **không phải hoạt động một lần**
 
-```
-  v1.0 ──► v1.1 ──► v1.1.1 ──► v1.2 ──► v1.2.1 ──► v2.0 ──► ...
-  (ra mắt) (tính năng (sửa lỗi)  (tính    (sửa lỗi)  (tính
-           mới)                  năng mới)           năng lớn)
-           ◄──────────── deploy LIÊN TỤC suốt vòng đời hệ thống ────────────►
-```
+![Deploy liên tục qua các phiên bản](images/02-03-continuous-versions.png)
+
+<sub>Nguồn Mermaid: [images/02-03-continuous-versions.mmd](images/02-03-continuous-versions.mmd)</sub>
 
 Deploy là việc **làm liên tục**:
 - **Nâng cấp** ứng dụng để thêm **tính năng mới**.
@@ -74,15 +53,9 @@ Deploy là việc **làm liên tục**:
 
 ## 4. Kết luận
 
-```
-   Nhiều thành phần × nhiều replica   +   Deploy liên tục
-              │                                 │
-              └────────────────┬────────────────┘
-                               ▼
-              Application deployment RẤT PHỨC TẠP
-                               ▼
-         Cần CHIẾN LƯỢC (tự động hóa) để xử lý các thách thức này
-```
+![Vì sao application deployment rất phức tạp](images/02-04-complexity-summary.png)
+
+<sub>Nguồn Mermaid: [images/02-04-complexity-summary.mmd](images/02-04-complexity-summary.mmd)</sub>
 
 > **📝 Bổ sung, ngoài bài giảng: những khó khăn cụ thể hơn của application deployment**
 >

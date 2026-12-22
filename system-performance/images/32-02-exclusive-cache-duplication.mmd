@@ -1,0 +1,11 @@
+flowchart TB
+  l1["<b>Lần 1:</b> User X → Node 1 → lấy profile X → cache ở Node 1"]
+  l2["<b>Lần 2:</b> User X → Node 2 → không có trong cache → lấy lại → cache ở Node 2 ← TRÙNG"]
+  l3["<b>Lần 3:</b> User X → Node 3 → không có trong cache → lấy lại → cache ở Node 3 ← TRÙNG"]
+  l4["..."]
+  l5["Sau khi cache 'đầy' ở hầu hết node → request đến node nào cũng có sẵn → hiệu quả"]
+  l1 --> l2 --> l3 --> l4 --> l5
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class l2,l3 warn
+  class l5 good

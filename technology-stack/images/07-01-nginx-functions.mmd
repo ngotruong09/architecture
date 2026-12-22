@@ -1,0 +1,9 @@
+flowchart TB
+  ng["NGINX WEB SERVER"]
+  a["<b>① STATIC</b><br/>CONTENT"]
+  b["<b>② DYNAMIC</b><br/>CONTENT<br/>(Apache nhỉnh<br/>hơn một chút)"]
+  c["<b>③ REVERSE PROXY</b><br/>⭐ XUẤT SẮC<br/>(được thiết kế<br/>để làm việc này)"]
+  d["<b>④ CACHE</b><br/>cho content"]
+  ng --> a & b & c & d
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class c good

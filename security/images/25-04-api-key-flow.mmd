@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant U as User
+  participant Y as Bạn / Hệ thống của bạn
+  participant G as Google / Google Maps
+  Note over Y,G: ① Đăng ký
+  Y->>G: 'Cho tôi API key cho domain shop.example.com / IP 203.0.113.10'
+  G-->>Y: API key: AIza...xyz
+  Note over U,G: ② Sử dụng
+  U->>Y: 'tìm địa điểm'
+  Y->>G: request + API key
+  G-->>Y: bản đồ
+  Y-->>U: bản đồ

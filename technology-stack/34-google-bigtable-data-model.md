@@ -18,12 +18,9 @@
 
 ## 2. Column family: dữ liệu được NHÓM theo cột
 
-```
-   ROW KEY │ DOCUMENT │ LANGUAGE │ REFERRER                                         
-           │ (1 cột)  │ (1 cột)  │ trips.com      │ holidays.com  │ news.com        
-   ────────┼──────────┼──────────┼────────────────┼───────────────┼────────────────
-           │          │          │ ◄──────── 3 cột trong 1 column family ────────►
-```
+![Cột và column family trong Bigtable](images/34-01-bigtable-columns.png)
+
+<sub>Nguồn Mermaid: [images/34-01-bigtable-columns.mmd](images/34-01-bigtable-columns.mmd)</sub>
 
 - Bigtable hỗ trợ kiểu lưu trữ **column family**: dữ liệu **được nhóm vào các column family**.
 - Ví dụ có **một key** cho dữ liệu và **ba column family**:
@@ -83,17 +80,9 @@
 
 ### Column family Referrer: thú vị nhất
 
-```
-   trips.com (trang có backlink)
-   ┌──────────────────────────────────────────┐
-   │ ... <a href="http://www.airlines.com">    │
-   │        Check Flights                     │ ◄── LINK TEXT
-   │     </a> ...                             │
-   └──────────────────────────────────────────┘
-                     │ "trips.com REFER tới airlines.com"
-                     ▼
-   Row www.airlines.com, cột Referrer:trips.com = "Check Flights"
-```
+![Backlink thành ô Referrer](images/34-02-backlink-to-cell.png)
+
+<sub>Nguồn Mermaid: [images/34-02-backlink-to-cell.mmd](images/34-02-backlink-to-cell.mmd)</sub>
 
 - Column family Referrer **liệt kê mọi site đang trỏ tới (refer)** một site, ví dụ **airlines.com**.
 - Xét **row đầu tiên**: airlines.com **được trỏ tới bởi**… Ví dụ có **website của một khách sạn**; để **đặt chỗ**, nó có **backlink tới airlines.com**. Ta nói **hotel.com refer tới airlines.com**: có **một backlink**.
@@ -140,10 +129,9 @@
 
 ### Rất giống KEY-VALUE
 
-```
-   INDEX KEY = ROW KEY + COLUMN FAMILY + COLUMN NAME + TIMESTAMP   ──►   VALUE (nội dung ô)
-               └──────────────────── composite key ─────────────┘
-```
+![Index key là composite key](images/34-03-composite-index-key.png)
+
+<sub>Nguồn Mermaid: [images/34-03-composite-index-key.mmd](images/34-03-composite-index-key.mmd)</sub>
 
 - Nhìn kỹ thì đây **rất giống key-value**: **key là composite key**, đi **từ row key tới timestamp**, rồi tới **value**.
 - **Mỗi ô** trở thành **một value**; **row key + column family + column name + timestamp** tạo thành **index key**, cũng có thể gọi là **primary key**.
@@ -160,13 +148,9 @@
 
 ## 7. TIMESTAMP trong key → VERSIONING, ghi nhanh
 
-```
-   Sửa giá trị Referrer:trips.com của com.airlines:
+![Thêm phiên bản mới bằng timestamp](images/34-04-versioned-cells.png)
 
-   KHÔNG update tại chỗ. CHỈ THÊM index key mới với TIMESTAMP mới:
-   com.airlines | Referrer | trips.com | t1 | "Check Flights"        ◄── phiên bản CŨ (chưa xóa ngay)
-   com.airlines | Referrer | trips.com | t2 | "Book Flights Now"     ◄── phiên bản MỚI
-```
+<sub>Nguồn Mermaid: [images/34-04-versioned-cells.mmd](images/34-04-versioned-cells.mmd)</sub>
 
 - Điểm **thú vị** đã thêm vào: **timestamp cũng là một phần của key**.
 - **Cùng một trường** có thể có **nhiều giá trị** ứng với **các timestamp khác nhau** → Bigtable **giữ nhiều phiên bản** cho **cùng row key** (hay cùng index key, trừ timestamp). Đây là **điểm độc đáo** của Bigtable.

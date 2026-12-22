@@ -1,0 +1,8 @@
+flowchart TB
+  a["MASTER 1 sập ❌"] --> b["BẦU một SLAVE làm MASTER mới<br/>(mất rất ít thời gian)"] --> c["HIGH AVAILABILITY"]
+  d["Tải ĐỌC: không chỉ tới MASTER,<br/>mà tới cả các SLAVE"] --> e["PHÂN TẢI ĐỌC"]
+  c ~~~ d
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a bad
+  class c,e good

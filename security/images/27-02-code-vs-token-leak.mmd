@@ -1,0 +1,10 @@
+flowchart TB
+  a["Bước (C): mọi thứ đi qua TRÌNH DUYỆT (HTTP redirect)<br/>→ bị ghi vào lịch sử/log trình duyệt"] --> b["Kẻ xấu lấy được log (sau 2 phút hay 2 ngày)"]
+  b --> c["Nếu là AUTHORIZATION CODE<br/>• sống RẤT NGẮN<br/>• đã hết hạn / đã dùng<br/>→ 'we are just fine' ✅"]
+  b --> d["Nếu là ACCESS TOKEN<br/>• sống LÂU HƠN<br/>• vẫn dùng được<br/>→ bị lộ token ❌"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c good
+  class d bad
+  style c text-align:left
+  style d text-align:left

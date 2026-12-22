@@ -1,0 +1,12 @@
+flowchart LR
+  n1["Node 1<br/>(P: A)<br/>💥"]
+  n2["Node 2<br/>(S: A)"]
+  n3["Node 3<br/>(S: A)"]
+  n2 -.-x|"✘ heartbeat"| n1
+  n3 -.-x|"✘"| n1
+  n2 & n3 --> q(["'Node 1 sập thật?' ⇒ ĐỒNG Ý"])
+  q --> r["⇒ Replica của partition A trên Node 2/3 chuyển sang ACTIVE, phục vụ dữ liệu của Node 1"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n1 bad
+  class r good

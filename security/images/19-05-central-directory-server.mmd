@@ -1,0 +1,5 @@
+flowchart TB
+  ds["Directory Server tập trung<br/>(vd: Windows Active Directory)"]
+  hub(("LDAP"))
+  ds ---|"LDAP (giao thức chuẩn)"| hub
+  hub --> a1["App HR<br/>(đăng nhập)"] & a2["App CRM<br/>(đăng nhập)"] & a3["App Kế toán<br/>(đăng nhập)"] & a4["Máy trạm<br/>(login Windows)"] & a5["Máy chủ..."]

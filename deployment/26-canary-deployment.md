@@ -16,19 +16,9 @@
 
 ## 2. Cách làm
 
-```
- Giai đoạn 1: THẢ THỬ (canary)
-   Load Balancer ──► [v1][v1][v1][v1][v1][v1][v1][v1][v1] [v2]
-                      └──────────── ~90% request ─────────┘ └ ~10% ┘
-                                          │
-                       theo dõi … cho tới khi TỰ TIN tính năng chạy tốt
-                                          │
-                 ┌────────────────────────┴────────────────────────┐
-             CÓ VẤN ĐỀ ❌                                       ỔN ✅
-     thiệt hại chỉ ở ~10% request                 Giai đoạn 2: MỞ RỘNG dần
-     → gỡ v2, quay về v1                [v1]…[v2][v2][v2] → … → [v2] × toàn bộ
-                                         nhiều request hơn → TẤT CẢ request
-```
+![Các giai đoạn canary deployment](images/26-01-canary-phases.png)
+
+<sub>Nguồn Mermaid: [images/26-01-canary-phases.mmd](images/26-01-canary-phases.mmd)</sub>
 
 1. Trong **node pool** hiện có, **chỉ release tính năng mới trên vài node**.
 2. **Giữ** bản mới trên **số node rất hạn chế** đó **cho tới khi tự tin** tính năng chạy ổn.

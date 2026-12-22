@@ -1,0 +1,30 @@
+flowchart LR
+  subgraph T["CÁCH TRUYỀN THỐNG (RDBMS + JDBC)"]
+    direction TB
+    d1[("DB 1")]
+    d2[("DB 2")]
+    d3[("DB 3")]
+    app["<b>Application node:</b><br/>xử lý trong bộ nhớ"]
+    d1 --> app
+    d2 -->|"KÉO TOÀN BỘ dữ liệu ra<br/>chi phí truyền KHỔNG LỒ"| app
+    d3 --> app
+    tm["#quot;ĐƯA DỮ LIỆU TỚI LOGIC#quot;"]
+    app ~~~ tm
+  end
+  subgraph M["MAPREDUCE"]
+    direction TB
+    m1["Node: DỮ LIỆU<br/>+ CODE MAP"]
+    m2["Node: DỮ LIỆU<br/>+ CODE MAP"]
+    m3["Node: DỮ LIỆU<br/>+ CODE MAP"]
+    red["Reduce (lượng dữ liệu NHỎ)"]
+    m1 --> red
+    m2 -->|"chỉ gửi kết quả ĐÃ CÔ ĐỌNG (key-value nhỏ)"| red
+    m3 --> red
+    mm["#quot;ĐƯA LOGIC TỚI DỮ LIỆU#quot;"]
+    red ~~~ mm
+  end
+  T ~~~ M
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class tm bad
+  class mm good

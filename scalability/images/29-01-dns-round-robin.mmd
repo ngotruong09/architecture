@@ -1,0 +1,8 @@
+flowchart LR
+  ca["Client A"] --> d1["DNS"] --> ip1["203.0.113.10"] --> s1["Server 1"]
+  cb["Client B"] --> d2["DNS"] --> ip2["203.0.113.11"] --> s2["Server 2"]
+  cc["Client C"] --> d3["DNS"] --> ip3["203.0.113.12"] --> s3["Server 3"]
+  n["(round robin)"]
+  s2 -.- n
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class n note

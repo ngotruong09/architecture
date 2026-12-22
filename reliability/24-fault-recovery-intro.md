@@ -17,10 +17,8 @@
 - Học **cách khôi phục hệ thống** từ **các lỗi đã phát hiện**.
 - **Dùng chính redundancy đã provision** để **khôi phục** từ những lỗi đang được phát hiện.
 
-```
-   ✅ 1. PROVISION REDUNDANCY ──► ✅ 2. DETECT FAULTS ──► ⏭️ 3. RECOVER
-            │                                                 ▲
-            └──────── redundancy được DÙNG để recover ────────┘
-```
+![Redundancy được dùng để recover](images/24-01-provision-detect-recover.png)
+
+<sub>Nguồn Mermaid: [images/24-01-provision-detect-recover.mmd](images/24-01-provision-detect-recover.mmd)</sub>
 
 > 💡 **Ý chính:** Đã xong **redundancy** và **detection**. Tiếp theo là **recovery**: **dùng redundancy đã chuẩn bị** để **khôi phục hệ thống** khi phát hiện lỗi. Theo tổng quan module, cách khôi phục sẽ **khác nhau** cho **stateless** và **stateful**.

@@ -15,15 +15,9 @@ Reliability engineering xoay quanh **3 thuật ngữ**, cũng là **3 thuộc t�
 | 2 | **Availability** | Tính sẵn sàng |
 | 3 | **Fault Tolerance** | Khả năng chịu lỗi |
 
-```
-                 RELIABILITY ENGINEERING
-                          │
-        ┌─────────────────┼─────────────────┐
-        ▼                 ▼                 ▼
-   Reliability       Availability     Fault Tolerance
-        └─────────────────┴─────────────────┘
-          ⇒ bảo vệ hệ thống trước partial failures
-```
+![Ba trụ cột của Reliability Engineering](images/03-01-reliability-engineering-pillars.png)
+
+<sub>Nguồn Mermaid: [images/03-01-reliability-engineering-pillars.mmd](images/03-01-reliability-engineering-pillars.mmd)</sub>
 
 ---
 

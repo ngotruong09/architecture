@@ -6,17 +6,9 @@ Tiếp nối bài [23-pessimistic-locking.md](23-pessimistic-locking.md), bài n
 
 ## Các bước của Optimistic Locking
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ 1. FETCH            Lấy dữ liệu, KHÔNG LẤY LOCK                  │  🔓 chạy SONG SONG
-│ 2. PROCESS          Xử lý dữ liệu, vẫn KHÔNG LOCK                │  🔓 chạy SONG SONG
-│ 3. UPDATE + VERIFY  Cập nhật DB + KIỂM TRA dữ liệu có bị cũ?     │  🔒 bắt đầu lock
-│      ├── Dữ liệu CŨ (stale) → BACK OFF → quay lại bước 1         │
-│      └── Dữ liệu OK         → tiếp bước 4                        │
-│ 4. COMMIT           Nhả lock (lock lấy ở bước UPDATE)            │  🔓
-└──────────────────────────────────────────────────────────────────┘
-                                   ◀─── giữ lock RẤT NGẮN ───▶
-```
+![Các bước Optimistic Locking](images/24-01-optimistic-steps.png)
+
+<sub>Nguồn Mermaid: [images/24-01-optimistic-steps.mmd](images/24-01-optimistic-steps.mmd)</sub>
 
 1. **Fetch** dữ liệu **không lấy lock nào**.
 2. **Process** dữ liệu, **vẫn chưa lấy lock nào**.
@@ -27,11 +19,9 @@ Tiếp nối bài [23-pessimistic-locking.md](23-pessimistic-locking.md), bài n
 
 ### So sánh thời gian giữ lock
 
-```
-Pessimistic: [🔒 FETCH ── PROCESS ── UPDATE ── COMMIT 🔓]   ← lock RẤT DÀI
-Optimistic:  [   FETCH ── PROCESS ──][🔒 UPDATE ── COMMIT 🔓] ← lock RẤT NGẮN
-              ◀─── chạy song song ──▶◀─── tuần tự ───▶
-```
+![Độ dài giữ lock: Pessimistic so với Optimistic](images/24-02-pessimistic-vs-optimistic-lock-span.png)
+
+<sub>Nguồn Mermaid: [images/24-02-pessimistic-vs-optimistic-lock-span.mmd](images/24-02-pessimistic-vs-optimistic-lock-span.mmd)</sub>
 
 - **Phần lớn thời gian** nằm ở **fetch** và **process**, và **cả hai đã được đưa ra ngoài lock**.
 - Nên **thời gian giữ lock ngắn hơn nhiều** so với pessimistic locking.
@@ -102,13 +92,9 @@ WHERE  product_id = 'XYZ'
 
 **Vì sao cần kiểm tra?** Để tránh **Lost Update (mất cập nhật)**:
 
-```
-Thread A đọc: quantity = 500
-Thread B đọc: quantity = 500
-Thread B ghi: quantity = 499   ✅
-Thread A ghi: quantity = 499   ❌ GHI ĐÈ thay đổi của B!
-                                  Đúng ra phải là 498 → MẤT 1 cập nhật (lost update)
-```
+![Lost update](images/24-03-lost-update.png)
+
+<sub>Nguồn Mermaid: [images/24-03-lost-update.mmd](images/24-03-lost-update.mmd)</sub>
 
 - Nếu **quantity bây giờ là 499**, nghĩa là **thread khác đã lấy đi 1 đơn vị**.
 - Nếu ta vẫn ghi **500 − 1 = 499** thì **ghi đè thay đổi trước đó**.
@@ -139,11 +125,9 @@ AND quantity - 1 >= 0      -- chỉ cần kiểm tra KHÔNG BỊ ÂM
 | **Thread 2** | 1 | 1 − 1 = **0** | 0 ≥ 0 ✅ | UPDATE **thành công**. **Commit**, xong |
 | **Thread 3** | 0 | 0 − 1 = **−1** | −1 ≥ 0 ❌ | UPDATE **không cập nhật dòng nào**, trả **false**. ↩️ **Back off về bước 1, chạy lại toàn bộ** |
 
-```
-Thread 1: [fetch][process][🔒 UPDATE 2→1 ✅ COMMIT]
-Thread 2: [fetch][process]  ⏳ [🔒 UPDATE 1→0 ✅ COMMIT]
-Thread 3: [fetch][process]  ⏳  ⏳ [🔒 UPDATE 0→-1 ❌] ↩️ [fetch][process][...] ← LÀM LẠI TẤT CẢ
-```
+![Optimistic Locking với back off](images/24-04-optimistic-backoff-timeline.png)
+
+<sub>Nguồn Mermaid: [images/24-04-optimistic-backoff-timeline.mmd](images/24-04-optimistic-backoff-timeline.mmd)</sub>
 
 - Thread 3 **phải làm lại mọi thứ** đã làm trước đó (fetch, process...).
 
@@ -192,26 +176,8 @@ Thread 3: [fetch][process]  ⏳  ⏳ [🔒 UPDATE 0→-1 ❌] ↩️ [fetch][pro
 
 ## Tóm tắt
 
-```
-Optimistic Locking
-│
-├── Các bước
-│     1. Fetch    (KHÔNG lock)  ┐
-│     2. Process  (KHÔNG lock)  ┘→ chạy SONG SONG, chiếm phần lớn thời gian
-│     3. Update + VERIFY (lấy lock) → chạy TUẦN TỰ
-│          ├── Stale → BACK OFF → quay lại bước 1
-│          └── OK    → bước 4
-│     4. Commit (nhả lock)
-│
-├── Verification → chống LOST UPDATE
-│     ├── Chuẩn: WHERE quantity = <giá trị lúc đọc>
-│     └── Tối ưu nghiệp vụ: WHERE quantity - 1 >= 0 (chỉ cần không âm)
-│
-├── Ví dụ tồn kho 2, 3 thread: T1 ✅ (2→1), T2 ✅ (1→0), T3 ❌ (0→-1) → back off
-│
-└── Khi nào dùng?
-      ├── Contention THẤP → TRUNG BÌNH → Optimistic ✅ (lock ngắn, chạy song song)
-      └── Contention CAO → Pessimistic ✅ (tránh back off liên tục)
-```
+![Tóm tắt Optimistic Locking](images/24-05-optimistic-summary.png)
+
+<sub>Nguồn Mermaid: [images/24-05-optimistic-summary.mmd](images/24-05-optimistic-summary.mmd)</sub>
 
 > 💡 **Ý chính:** **Optimistic Locking** "lạc quan" vì **giả định hiếm khi có xung đột**: nó **fetch và xử lý mà không lock** (chạy song song), **chỉ lấy lock khi update**, và **kiểm tra (verify)** để **tránh lost update**. Nếu dữ liệu đã cũ, thread **back off và làm lại từ đầu**. Nhờ **thời gian giữ lock rất ngắn**, optimistic locking cho **hiệu năng rất tốt khi contention thấp đến trung bình**. Nhưng khi **contention cao**, quá nhiều thread phải retry, nên khi đó hãy **chuyển sang Pessimistic Locking**.

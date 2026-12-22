@@ -32,13 +32,9 @@
 
 ## 2. Transient vs Persistent messaging
 
-```
-   TRANSIENT:   Producer ──► RabbitMQ (KHÔNG lưu đĩa) ──► giao NGAY cho consumer
-                             RabbitMQ sập trước khi giao? ──► message MẤT VĨNH VIỄN ❌
+![Message transient vs persistent](images/24-01-transient-vs-persistent.png)
 
-   PERSISTENT:  Producer ──► RabbitMQ ──► lưu xuống DISK ──► giao cho consumer
-                             RabbitMQ sập? ──► khởi động lại, ĐỌC từ disk ──► giao tiếp ✅
-```
+<sub>Nguồn Mermaid: [images/24-01-transient-vs-persistent.mmd](images/24-01-transient-vs-persistent.mmd)</sub>
 
 | | **Transient** | **Persistent** |
 |---|---|---|
@@ -60,12 +56,9 @@
 
 ## 3. Exchange: bộ định tuyến
 
-```
-                                   ┌──► QUEUE / TOPIC A
-   Producer ──► EXCHANGE ──────────┼──► QUEUE / TOPIC B
-                (xem message,      └──► QUEUE / TOPIC C
-                 áp ROUTING RULES)
-```
+![Exchange định tuyến message tới queue/topic](images/24-02-exchange-routing.png)
+
+<sub>Nguồn Mermaid: [images/24-02-exchange-routing.mmd](images/24-02-exchange-routing.mmd)</sub>
 
 - RabbitMQ dùng **một thành phần gọi là exchange** để **định tuyến**. Đó là **một kiểu router**.
 - Trong một messaging queue **có thể có nhiều queue**, tức **nhiều topic hoặc queue**.
@@ -75,23 +68,9 @@
 
 ## 4. Luồng xử lý một message (persistent + replication)
 
-```
-                         ═══════ LUỒNG ĐỒNG BỘ (synchronous) ═══════
- Producer ──① publish──► EXCHANGE ──route──► MASTER QUEUE
-                                                  │
-                                    ② lưu xuống DISK (bỏ qua nếu TRANSIENT)
-                                                  │
-                                    ③ REPLICATE ──────────────► SLAVE QUEUE (lưu vào queue của nó)
-                                                  │
- Producer ◄──────④ ACK: "queue nhận trách nhiệm giao message" ──┘
+![Luồng đồng bộ và bất đồng bộ của message trong RabbitMQ](images/24-03-rabbitmq-message-flow.png)
 
-                         ═══════ LUỒNG BẤT ĐỒNG BỘ (asynchronous) ═══════
- MASTER QUEUE ──⑤ lấy message từ memory, PUSH ──► Consumer (chưa sẵn sàng thì CHỜ)
-                                                    │ xử lý xong
- MASTER QUEUE ◄─────────⑥ ACK: "đã nhận, đã xử lý" ─┘
-      │
-      ⑦ XÓA message khỏi MEMORY + DISK ──► báo SLAVE ──► SLAVE cũng XÓA
-```
+<sub>Nguồn Mermaid: [images/24-03-rabbitmq-message-flow.mmd](images/24-03-rabbitmq-message-flow.mmd)</sub>
 
 ### Luồng đồng bộ (synchronous)
 
@@ -138,14 +117,9 @@
 
 ### Vì sao không scale được?
 
-```
-   Message VÀO queue           ──► WRITE  ┐
-   Message bị TIÊU THỤ (xóa)   ──► WRITE  ├──► MỌI thay đổi trạng thái xảy ra ở MASTER TRƯỚC
-                                          │    rồi master mới báo cho SLAVE
-   READ?  ──► KHÔNG CÓ                    ┘
-                                          ⇒ SLAVE KHÔNG gánh được tải nào
-                                          ⇒ TOÀN BỘ tải dồn vào MASTER
-```
+![Mọi thay đổi trạng thái dồn vào master](images/24-04-mirrored-queue-load.png)
+
+<sub>Nguồn Mermaid: [images/24-04-mirrored-queue-load.mmd](images/24-04-mirrored-queue-load.mmd)</sub>
 
 | Thao tác | Loại | Xảy ra ở đâu trước |
 |---|---|---|
@@ -159,13 +133,9 @@
 
 ### Một chi tiết nhỏ: client kết nối được vào slave
 
-```
-   Client ──► kết nối SLAVE ──► exchange của slave CHUYỂN message sang MASTER
-                                   (slave KHÔNG tự xử lý)
-                                          │
-                             MASTER xử lý ──► message về lại queue của slave
-                                          ──► slave làm theo đúng hành động master đã làm
-```
+![Client kết nối slave: chuyển sang master xử lý](images/24-05-client-to-slave.png)
+
+<sub>Nguồn Mermaid: [images/24-05-client-to-slave.mmd](images/24-05-client-to-slave.mmd)</sub>
 
 - Có **một ngoại lệ nhỏ**: client **kết nối được vào master hoặc slave**.
 - Nhưng nếu client **đưa message vào slave**, **exchange** của slave sẽ **route message sang messaging queue kia** (master). Slave **không tự xử lý message**.

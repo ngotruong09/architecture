@@ -1,0 +1,6 @@
+sequenceDiagram
+  participant C as Programmatic Client
+  participant S as Server
+  C->>S: GET /resource<br/>Authorization: Basic #lt;Base64(user:pass)#gt;
+  Note over S: kiểm tra credentials
+  S->>C: ✅ 200 OK + resource (đúng)<br/>❌ 401 Unauthorized (sai, xem ghi chú)

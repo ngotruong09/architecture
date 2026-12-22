@@ -51,19 +51,9 @@ Nhìn kỹ thì **mỗi service đại diện cho một domain (miền nghiệp 
 
 Nếu **tách được dữ liệu trong database** và có **ranh giới rõ ràng (clear-cut separation)** giữa chúng, thì **có thể đặt mỗi phần dữ liệu trên một database riêng**.
 
-```
-   TRƯỚC                                   SAU
-                                    ┌─────────────────┐   ┌──────────────┐
-  Inventory Svc ─┐                  │ Inventory Svc   │──►│ Inventory DB │
-  Order Svc     ─┤                  ├─────────────────┤   ├──────────────┤
-  Order Proc.   ─┼──► [ 1 DB ]      │ Order Svc +     │──►│  Order DB    │
-  Catalog Svc   ─┤                  │ Order Processing│   │              │
-  User Svc      ─┘                  ├─────────────────┤   ├──────────────┤
-                                    │ Catalog Svc     │──►│ Catalog DB   │
-                                    ├─────────────────┤   ├──────────────┤
-                                    │ User Svc(s)     │──►│  User DB     │
-                                    └─────────────────┘   └──────────────┘
-```
+![Trước và sau khi tách database theo service](images/18-01-db-per-service.png)
+
+<sub>Nguồn Mermaid: [images/18-01-db-per-service.mmd](images/18-01-db-per-service.mmd)</sub>
 
 - **Một database** được tách (refactor) thành **bốn database**.
 - 👉 Hệ thống **scale tốt hơn khoảng 4 lần**, **có thể còn hơn nữa**.
@@ -84,10 +74,9 @@ Nếu **tách được dữ liệu trong database** và có **ranh giới rõ r�
   - Muốn lấy dữ liệu catalog thì **phải gọi qua Catalog service**.
   - **Không truy cập trực tiếp** dữ liệu catalog được nữa, vì dữ liệu **đã được tách riêng**.
 
-```
-  ❌ Order Service ──────────────────► Catalog DB   (truy cập trực tiếp: KHÔNG được)
-  ✅ Order Service ──► Catalog Service ──► Catalog DB (đi qua service sở hữu dữ liệu)
-```
+![Truy cập dữ liệu qua service sở hữu](images/18-02-access-via-owner-service.png)
+
+<sub>Nguồn Mermaid: [images/18-02-access-via-owner-service.mmd](images/18-02-access-via-owner-service.mmd)</sub>
 
 👉 **Phân tách trách nhiệm về dữ liệu (separation of responsibilities in terms of data).**
 

@@ -1,0 +1,22 @@
+flowchart TB
+  t["Network partition chia cluster thành 2 phía:"]
+  subgraph CL[" "]
+    direction LR
+    subgraph BIG["Phía LỚN (có quorum)"]
+      direction LR
+      n1["node"] ~~~ n2["node"] ~~~ n3["node"]
+    end
+    subgraph SMALL["Phía NHỎ (không quorum)"]
+      n4["node"]
+    end
+    BIG x-.-x|"║"| SMALL
+  end
+  dy["<b>DynamoDB (theo bài giảng):</b> phía NHỎ VẪN CHẠY TIẾP nếu client truy cập được,<br/>dù phân vùng lớn hay nhỏ"]
+  hb["<b>HBase / Bigtable:</b> phía KHÔNG CÓ QUORUM"] --> stop["NGỪNG HOẠT ĐỘNG"]
+  t ~~~ CL
+  CL ~~~ dy
+  dy ~~~ hb
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class dy good
+  class stop bad

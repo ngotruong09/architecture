@@ -1,0 +1,4 @@
+flowchart TB
+  cl["Client"] -->|"JWT {sub, roles:['CUSTOMER'], ...}"| os["<b>Order Service</b><br/>① verify chữ ký JWT<br/>② đọc role<br/>③ đối chiếu mô hình RBAC: role có quyền với service/API này?<br/>④ kiểm tra quyền với DỮ LIỆU cụ thể (vd: đơn của chính user)"]
+  os --> r["cho phép ✅ / từ chối 403 ❌"]
+  style os text-align:left

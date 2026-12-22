@@ -39,18 +39,9 @@ Giảng viên nói nhóm 2 gồm Registry, DNS và Router. Ba cách này **gần
   - Có thể **gán cho bất kỳ máy nào** trong cặp.
   - Máy **đang giữ Floating IP** chính là **Primary**: nó là máy thực sự nhận tải.
 
-```
-                     DNS: app.example.com → 10.0.0.100 (Floating IP)
-                                   │
-         Client ───────────────────┘
-            │  gửi tới 10.0.0.100
-            ▼
-   ┌──────────────────────┐   heartbeat   ┌──────────────────────┐
-   │   PRIMARY            │◄─────────────►│   STANDBY            │
-   │   IP riêng 10.0.0.11 │  (kết nối     │   IP riêng 10.0.0.12 │
-   │ + Floating 10.0.0.100│   trực tiếp)  │                      │
-   └──────────────────────┘               └──────────────────────┘
-```
+![Floating IP giữa primary và standby](images/26-01-floating-ip.png)
+
+<sub>Nguồn Mermaid: [images/26-01-floating-ip.mmd](images/26-01-floating-ip.mmd)</sub>
 
 ### 3.2. Luồng bình thường
 
@@ -68,13 +59,9 @@ Giảng viên nói nhóm 2 gồm Registry, DNS và Router. Ba cách này **gần
 
 ### 3.4. Khi Primary sập
 
-```
-   TRƯỚC                                 SAU
-   ┌─────────────┐  ┌─────────────┐      ┌─────────────┐  ┌──────────────────┐
-   │ PRIMARY  ✗  │  │  STANDBY    │      │  (đã chết)  │  │ PRIMARY MỚI      │
-   │ + 10.0.0.100│  │             │  ──► │             │  │ + 10.0.0.100     │
-   └─────────────┘  └─────────────┘      └─────────────┘  └──────────────────┘
-```
+![Floating IP chuyển sang primary mới](images/26-02-floating-ip-moves.png)
+
+<sub>Nguồn Mermaid: [images/26-02-floating-ip-moves.mmd](images/26-02-floating-ip-moves.mmd)</sub>
 
 1. Standby **mất heartbeat** và nhận ra Primary đã chết.
 2. Standby **khởi động giao thức chuyển Floating IP** từ Primary sang chính nó.
@@ -102,20 +89,9 @@ Giảng viên nói nhóm 2 gồm Registry, DNS và Router. Ba cách này **gần
 
 ### 4.2. Ví dụ với Database
 
-```
-              ① đăng ký + heartbeat liên tục
-     ┌───────────────────────────────────────────────┐
-     │                                               │
-┌────┴──────────┐      ┌───────────────────┐   ┌─────┴─────────┐
-│ DB Instance 1 │─────►│  REGISTRY SERVER  │◄──│ DB Instance 2 │
-│   (PRIMARY)   │      │ "Primary = Inst1" │   │   (STANDBY)   │
-└───────▲───────┘      └─────────▲─────────┘   └───────────────┘
-        │                        │ ② "Tôi nên gọi DB nào?"
-        │                        │    → "Gọi Instance 1"
-        │                  ┌─────┴─────┐
-        └──────────────────│  CLIENT   │
-          ③ kết nối thật   └───────────┘
-```
+![Registry server chỉ client tới DB primary](images/26-03-registry-server.png)
+
+<sub>Nguồn Mermaid: [images/26-03-registry-server.mmd](images/26-03-registry-server.mmd)</sub>
 
 **Ba bước:**
 
@@ -157,12 +133,9 @@ Thay Registry bằng **DNS Server**:
   - Lần kết nối tiếp theo phải **hỏi lại DNS** để lấy IP mới nhất, vì IP đó **có thể đã đổi** nếu Primary vừa sập.
 - Ví dụ: TTL = **1 giây** thì sau mỗi giây, nếu cần kết nối, client phải truy vấn lại DNS.
 
-```
-Client ──"IP của db.myapp?"──► DNS ──► 10.0.0.11 (TTL=1s)
-   ... Primary 10.0.0.11 chết, DNS cập nhật → 10.0.0.12 ...
-Client (cache đã hết hạn) ──hỏi lại──► DNS ──► 10.0.0.12 ✅
-Client (cache bất chấp TTL) ──────────────────► 10.0.0.11 ❌ (chết)
-```
+![Failover bằng DNS và vấn đề TTL](images/26-04-dns-failover-ttl.png)
+
+<sub>Nguồn Mermaid: [images/26-04-dns-failover-ttl.mmd](images/26-04-dns-failover-ttl.mmd)</sub>
 
 > Xem thêm vấn đề DNS caching ở [scalability/29 – DNS Load Balancing](../scalability/29-dns-load-balancing.md).
 
@@ -172,13 +145,9 @@ Client (cache bất chấp TTL) ────────────────
 
 ## 6. Biến thể: Router-based Failover
 
-```
-                    ┌──────────┐
- Client ──────────► │  ROUTER  │ ──► PRIMARY   (đang sống)
-                    │ (biết ai │
-                    │ còn sống)│ ··► STANDBY   (dự bị)
-                    └──────────┘
-```
+![Router biết instance nào còn sống](images/26-05-router-proxy.png)
+
+<sub>Nguồn Mermaid: [images/26-05-router-proxy.mmd](images/26-05-router-proxy.mmd)</sub>
 
 - Client **luôn kết nối qua Router**, không kết nối thẳng tới Primary/Standby.
 - Router **luôn biết** Primary còn sống hay không.

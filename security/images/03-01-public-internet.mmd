@@ -1,0 +1,5 @@
+flowchart LR
+  b["Browser<br/>(external client)"] <-->|"PUBLIC INTERNET"| w["Web Application<br/>(của ta)"]
+  e["👤 👤 👤  ai có quyền truy cập<br/>đường mạng đều đọc được dữ liệu"] -.- b
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class e bad

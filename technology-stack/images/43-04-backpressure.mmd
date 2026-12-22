@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph P[" "]
+    direction LR
+    src["Nguồn"] --> inp["INPUT"] --> q["QUEUE ████████████░░"] --> out["OUTPUT"] --> es["Elasticsearch (CHẬM 🐢)"]
+  end
+  stop["NGỪNG nhận dữ liệu từ nguồn (BACKPRESSURE)"]
+  resume["NHẬN request lại"]
+  P -->|"queue PHÌNH RA<br/>vượt NGƯỠNG"| stop
+  stop -->|"queue VƠI bớt"| resume
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class es warn
+  class stop bad
+  class resume good

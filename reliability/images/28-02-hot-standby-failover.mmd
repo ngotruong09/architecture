@@ -1,0 +1,7 @@
+flowchart LR
+  p["PRIMARY ✗<br/>(state = S)"] -->|"failover"| s["SECONDARY → PRIMARY MỚI<br/>(state = S, y hệt)"]
+  c["Client chuyển sang<br/>(VIP / Registry / DNS / Router – bài 26)"] --> s
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p bad
+  class s good

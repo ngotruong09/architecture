@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>Giảm Lock Contention</b>"]
+  a["A. Giảm thời gian / phạm vi giữ lock"]
+  b["B. Cơ chế không cần exclusive lock"]
+  root --> a & b
+  a --> a1["1. Đưa code thừa ra khỏi lock (đặc biệt: KHÔNG log/I/O trong lock)"]
+  a --> a2["2. Lock Splitting → 1 lock thô → nhiều lock mịn trên object khác nhau"]
+  a --> a3["3. Lock Striping → chia data structure thành partition, mỗi partition 1 lock<br/>(ConcurrentHashMap: 16 partition → tối đa ~16×)"]
+  b --> b1["4. Compare-and-Swap (optimistic) → bài sau"]
+  b --> b2["5. Read-Write Lock"]
+  b2 --> b21["Read lock: chia sẻ, nhiều reader cùng lúc"] & b22["Write lock: độc quyền, chờ reader xong"] & b23["Tốt cho: nhiều reader, ít writer"]

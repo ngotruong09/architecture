@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph M["MÁY PRIMARY ✗✗✗"]
+    direction TB
+    dbi["├ DB instance ✗"]
+    lf["└ log file [T4,T5] ✗"]
+    dbi ~~~ lf
+  end
+  s["SECONDARY<br/>chỉ có [T1..T3]<br/>→ PRIMARY MỚI<br/>⚠️ MẤT T4, T5"]
+  M -.-x|"❌ không lấy<br/>được log"| s
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class dbi,lf bad
+  class s warn

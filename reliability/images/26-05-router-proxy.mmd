@@ -1,0 +1,6 @@
+flowchart LR
+  c["Client"] --> r["ROUTER<br/>(biết ai còn sống)"]
+  r --> p["PRIMARY (đang sống)"]
+  r -.-> s["STANDBY (dự bị)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p good

@@ -1,0 +1,7 @@
+flowchart LR
+  c["Client<br/>(chỉ cần nhớ 1 địa chỉ)"]
+  rp["Reverse Proxy"]
+  c --> rp
+  rp --> i1["Instance 1"] & i2["Instance 2"] & i3["Instance 3"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class rp good

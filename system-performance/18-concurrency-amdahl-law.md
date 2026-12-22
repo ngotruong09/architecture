@@ -12,13 +12,9 @@
 
 ### Serial và Parallel
 
-```
-SERIAL (tuần tự):                    PARALLEL (song song):
-Req1 ████                            Req1 ████
-Req2     ████                        Req2 ████
-Req3         ████                    Req3 ████
-     ──────────────▶ thời gian            ────▶ thời gian
-```
+![Serial so với parallel](images/18-01-serial-vs-parallel.png)
+
+<sub>Nguồn Mermaid: [images/18-01-serial-vs-parallel.mmd](images/18-01-serial-vs-parallel.mmd)</sub>
 
 | | **Serial processing** | **Parallel processing** |
 |-|---------------------|------------------------|
@@ -28,12 +24,9 @@ Req3         ████                    Req3 ████
 
 Trong mọi hệ thống, việc xử lý **không hoàn toàn serial** và **cũng không hoàn toàn parallel**. Request đi qua một **workflow** gồm các đoạn **xen kẽ**:
 
-```
-Workflow của request:
-──[ PARALLEL ]──[ SERIAL ]──[ PARALLEL ]──[ SERIAL ]──[ PARALLEL ]──▶
-   không lock    lock /       không lock    lock /       không lock
-                 synchronized               synchronized
-```
+![Workflow request xen kẽ parallel và serial](images/18-02-request-workflow.png)
+
+<sub>Nguồn Mermaid: [images/18-02-request-workflow.mmd](images/18-02-request-workflow.mmd)</sub>
 
 - **Parallel portion** (phần song song): **code không có lock**, nên nhiều request **chạy song song được**.
 - **Serial portion** (phần tuần tự): ví dụ trong **Java**, có **synchronized code block** hoặc **lấy lock**, nên tại đó code **chỉ chạy tuần tự**.
@@ -78,21 +71,9 @@ Process **song song từ đầu đến cuối**, **không có phần tuần tự
 - Process đó **không còn hoàn toàn song song**, nhưng **cũng không hoàn toàn tuần tự**, mà nằm **ở giữa**.
 - **Đồ thị hiệu năng** sẽ nằm **giữa hai đường trên**, và vị trí cụ thể **tùy vào phần tuần tự lớn đến đâu**.
 
-```
-Throughput
-   │                          ╱  Perfectly Parallel (tuyến tính)
-   │                        ╱
-   │                      ╱
-   │                    ╱    ___________  Thực tế (có serial portion)
-   │                  ╱ ___──
-   │                ╱_──
-   │              _╱─
-   │          __─╱
-   │      __─  ╱
-   │   _─    ╱
-   │ ─────────────────────────────── Perfectly Serial (nằm ngang)
-   └──────────────────────────────────▶ Số processor
-```
+![Throughput theo số processor](images/18-03-throughput-vs-processors.png)
+
+<sub>Nguồn Mermaid: [images/18-03-throughput-vs-processors.mmd](images/18-03-throughput-vs-processors.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 👉 Câu hỏi đặt ra: **serial portion ảnh hưởng đến đồ thị này nhiều đến mức nào?** Câu trả lời nằm ở **Định luật Amdahl (Amdahl's Law)**.
 
@@ -105,25 +86,9 @@ Throughput
 - **Trục X:** **số processor**
 - **Trục Y:** **speedup**, có thể hiểu là **throughput**, tức tốc độ xử lý
 
-```
-Speedup
-  20 ┤                                    ╭──────────── 95% parallel (5% serial)
-     │                              ╭─────╯
-  16 ┤                         ╭────╯
-     │                     ╭───╯
-  12 ┤                 ╭───╯
-     │              ╭──╯         ╭─────────────────── 90% parallel (10% serial)
-  10 ┤           ╭──╯     ╭──────╯
-   8 ┤        ╭──╯   ╭────╯
-     │      ╭─╯  ╭───╯
-   6 ┤    ╭─╯ ╭──╯
-   4 ┤   ╭╯╭──╯  ╭─────────────────────────────────── 75% parallel (25% serial)
-     │  ╭╯╭╯╭────╯
-   2 ┤ ╭╯╭╯╭───────────────────────────────────────── 50% parallel (50% serial)
-   1 ┼─╯─╯─╯
-     └──┬────┬────┬────┬────┬────┬────┬────┬────▶ Số processor
-        1    4   16   64  256  512 1024 4096 65536
-```
+![Speedup theo định luật Amdahl](images/18-04-amdahl-speedup.png)
+
+<sub>Nguồn Mermaid: [images/18-04-amdahl-speedup.mmd](images/18-04-amdahl-speedup.mmd)</sub>
 
 ### Đọc đồ thị
 
@@ -183,26 +148,8 @@ $$
 
 ## Tóm tắt
 
-```
-Concurrent Processing
-│
-├── Giả định: serial request latency đã được tối ưu
-│
-├── Thực tế: workflow = Parallel portion (không lock) xen kẽ Serial portion (lock/synchronized)
-│
-├── Hành vi throughput khi tăng processor
-│     ├── Perfectly serial   → nằm ngang
-│     ├── Perfectly parallel → tuyến tính
-│     └── Thực tế            → ở giữa, tùy serial portion
-│
-└── Định luật Amdahl
-      ├── Có serial portion (dù 1–2%) → throughput SẼ nằm ngang sau một ngưỡng
-      ├── 5% serial  → max ~20×
-      ├── 10% serial → max ~10× (giảm khoảng một nửa)
-      ├── 25% serial → max ~4×
-      ├── 50% serial → max ~2× (gần như serial)
-      └── 👉 Lock là cần thiết (file, shared memory, DB record)
-             nhưng phải giữ serial portion THẤP NHẤT (< 5%)
-```
+![Tóm tắt Concurrent Processing](images/18-05-concurrent-processing-summary.png)
+
+<sub>Nguồn Mermaid: [images/18-05-concurrent-processing-summary.mmd](images/18-05-concurrent-processing-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Mọi hệ thống thực tế đều có **phần song song xen kẽ phần tuần tự** (do lock/synchronized). **Định luật Amdahl** cho thấy chỉ cần **một phần tuần tự nhỏ** cũng khiến throughput **chạm trần**, dù thêm bao nhiêu processor đi nữa. Ví dụ, 5% tuần tự thì tối đa chỉ nhanh hơn 20 lần, còn 50% tuần tự thì gần như không tăng. Vì **lock là không tránh được** khi truy cập tài nguyên dùng chung, mục tiêu là **giữ phần tuần tự thấp nhất có thể (dưới 5%)**.

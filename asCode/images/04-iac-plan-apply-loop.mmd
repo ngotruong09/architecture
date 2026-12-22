@@ -1,0 +1,14 @@
+flowchart TB
+  code["📄 Code<br/>(desired state)"]
+  state["🗂️ State file<br/>(công cụ nhớ đã tạo gì)"]
+  real["☁️ Thực tế trên cloud"]
+  plan{"PLAN<br/>tính diff"}
+  review["👀 Người review kết quả plan<br/>+ tạo 2, ~ sửa 1, - xóa 0"]
+  apply["APPLY"]
+  api["Gọi API cloud"]
+  code --> plan
+  state --> plan
+  real -->|"refresh (đọc API)"| plan
+  plan --> review --> apply --> api
+  api -->|"tạo / sửa / xóa"| real
+  api -->|"cập nhật"| state

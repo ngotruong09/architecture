@@ -1,0 +1,6 @@
+flowchart LR
+  rk["ROW KEY"] ~~~ doc["DOCUMENT<br/>(1 cột)"] ~~~ lang["LANGUAGE<br/>(1 cột)"] ~~~ REF
+  subgraph REF["REFERRER ◄── 3 cột trong 1 column family ──►"]
+    direction LR
+    c1["trips.com"] ~~~ c2["holidays.com"] ~~~ c3["news.com"]
+  end

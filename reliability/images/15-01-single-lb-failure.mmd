@@ -1,0 +1,5 @@
+flowchart LR
+  ec["External Clients"] --> lb["[ LB ] ✘ SẬP"] --> x["(không gì đi qua được)"]
+  lb -.-> r["⇒ TOÀN BỘ hệ thống không truy cập được"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class lb,r bad

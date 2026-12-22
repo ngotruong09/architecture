@@ -27,20 +27,9 @@ Bài này bàn **hai việc**:
 | **Discovery service** | Biết **có những service nào**, **instance nào**, **IP gì**, **instance nào còn khỏe** |
 | **Embedded load balancer** | **Đoạn code hoặc thư viện (library)** nằm **trong Gateway service**. Gateway dùng nó mỗi khi gọi backend service |
 
-```
-                                  ┌──────────────────────┐
-   Internet ──► [LB] ──► Web App ──► [LB] ──► │ Gateway Service       │
-                                  │  ┌────────────────┐  │
-                                  │  │ Embedded LB    │  │ ◄── (2) query danh sách
-                                  │  │ (library)      │  │      instance còn sống
-                                  │  └───────┬────────┘  │            │
-                                  └──────────┼───────────┘   ┌────────┴─────────┐
-                                             │ (3) gọi thẳng │ DISCOVERY SERVICE│
-                                             ▼  instance đã  └────────▲─────────┘
-                                   Order #1  Order #2 ... chọn       │ (1) register
-                                   Catalog #1 Catalog #2 ...  ───────┘   + heartbeat
-                                   User #1 ...  Inventory #1 ...
-```
+![Discovery service với client-side load balancing](images/25-01-discovery-client-side-lb.png)
+
+<sub>Nguồn Mermaid: [images/25-01-discovery-client-side-lb.mmd](images/25-01-discovery-client-side-lb.mmd)</sub>
 
 ---
 

@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant U as User
+  participant O as Order Service
+  participant I as Inventory Service
+  participant D as Database
+  U->>O: order
+  O->>I: (check + reserve)
+  O->>D: (create order)
+  O-->>U: (đợi xử lý xong toàn bộ mới nhận response)

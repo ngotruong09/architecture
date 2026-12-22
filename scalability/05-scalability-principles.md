@@ -33,13 +33,9 @@ Muốn scale hệ thống, ta cần:
 
 Nói cách khác, ta **tăng lực lượng lao động** từ **1 lên 100, 1.000**, hoặc bao nhiêu tùy khối lượng công việc.
 
-```
-   Monolith (anti-pattern)              Decentralized
-   ┌─────────────────────┐        ┌────┐ ┌────┐ ┌────┐   ← worker loại A (nhiều)
-   │  1 thành phần làm   │  ───►  ├────┤ ├────┤ ├────┤   ← worker loại B (nhiều)
-   │  MỌI việc, MỌI tải  │        ├────┤ ├────┤ ├────┤   ← worker loại C (nhiều)
-   └─────────────────────┘        └────┘ └────┘ └────┘
-```
+![Monolith so với Decentralized](images/05-01-monolith-vs-decentralized.png)
+
+<sub>Nguồn Mermaid: [images/05-01-monolith-vs-decentralized.mmd](images/05-01-monolith-vs-decentralized.mmd)</sub>
 
 > 💡 **Decentralization:** không có thành phần nào chịu trách nhiệm cho tất cả. Có **nhiều thành phần, thuộc nhiều loại khác nhau**, và **nhiều thành phần cùng loại** cùng làm một việc.
 
@@ -71,13 +67,9 @@ Giả sử có nhiều worker, nhưng chúng **cần một coordinator (bộ đi
 - Đến một lúc, **coordinator không chịu nổi tải**.
 - **Hệ thống thất bại**, vì **không scale được coordinator**.
 
-```
-   Worker ─┐
-   Worker ─┤
-   Worker ─┼──► [ Coordinator ] ← bottleneck: tải tăng theo số worker
-   Worker ─┤
-   ...    ─┘
-```
+![Coordinator trung tâm là bottleneck](images/05-02-central-coordinator-bottleneck.png)
+
+<sub>Nguồn Mermaid: [images/05-02-central-coordinator-bottleneck.mmd](images/05-02-central-coordinator-bottleneck.mmd)</sub>
 
 ### Giải pháp
 

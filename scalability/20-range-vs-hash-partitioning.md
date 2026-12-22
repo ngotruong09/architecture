@@ -24,14 +24,9 @@ SELECT * FROM order WHERE id > 150 AND id < 250;
 - 👉 Để tìm khoảng **100 bản ghi** này, **chỉ cần ghé Node 2 và Node 3**.
 - Nếu điều kiện là **150 đến 180**, có lẽ **chỉ cần ghé Node 2**.
 
-```
-   Range query: 150 < id < 250
-   ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐       ┌──────────┐
-   │ Node 1 │ │ Node 2 │ │ Node 3 │ │ Node 4 │  ...  │ Node 1000│
-   │ 1–100  │ │101–200 │ │201–300 │ │301–400 │       │          │
-   └────────┘ └───▲────┘ └───▲────┘ └────────┘       └──────────┘
-                  └──── chỉ ghé 2 node ────┘
-```
+![Range query trên range partitioning](images/20-01-range-query-range-partitioning.png)
+
+<sub>Nguồn Mermaid: [images/20-01-range-query-range-partitioning.mmd](images/20-01-range-query-range-partitioning.mmd)</sub>
 
 👉 **Khi tìm kiếm theo khoảng, nên chia dữ liệu theo range.**
 
@@ -72,13 +67,9 @@ SELECT * FROM order WHERE id = 170;
   - Có **1.000 node** thì **rất có thể 20 bản ghi nằm trên 20 node khác nhau**.
   - Vẫn có thể có vài ID **nằm chung một node**, nhưng **hash partitioning đảm bảo key được phân bố đều**, nên chúng thường bị tản ra.
 
-```
-   Range 150–170 trên hash partitioning:
-   id=150 ──► hash ──► Node 742
-   id=151 ──► hash ──► Node 18
-   id=152 ──► hash ──► Node 503
-   ...                          ← mỗi ID một node khác nhau, rất tốn kém
-```
+![Range query trên hash partitioning](images/20-02-range-query-hash-partitioning.png)
+
+<sub>Nguồn Mermaid: [images/20-02-range-query-hash-partitioning.mmd](images/20-02-range-query-hash-partitioning.mmd)</sub>
 
 👉 **Không nên dùng range query trên hash partitioning**, vì nó **rất tốn kém (costly affair)**.
 
@@ -112,14 +103,9 @@ SELECT * FROM order WHERE id = 170;
   - Phải **nhảy (hop) qua nhiều máy**, nên **bị phạt về latency (performance penalty)**.
 - 👉 Query **vẫn nhanh**, nhưng **không nhanh bằng hash**.
 
-```
-   Range partitioning: duyệt cây index phân tán
-          [root @ Máy A]
-           /          \
-   [nút @ Máy B]   [nút @ Máy C]
-        |
-   [lá @ Máy D] ──► dữ liệu      ← nhiều hop mạng, latency cao hơn
-```
+![Duyệt index phân tán qua nhiều hop](images/20-03-distributed-index-hops.png)
+
+<sub>Nguồn Mermaid: [images/20-03-distributed-index-hops.mmd](images/20-03-distributed-index-hops.mmd)</sub>
 
 ### Hash partitioning: tính thẳng ra node
 
@@ -127,10 +113,9 @@ SELECT * FROM order WHERE id = 170;
 - **Không cần duy trì cấu trúc cây** trên nhiều node.
 - Việc **tính key nằm ở node nào** thậm chí **client cũng tự làm được**, **không cần server tham gia**.
 
-```
-   Hash partitioning:
-   Client: node = hash(150) → Node 742 ──► gọi thẳng Node 742   ← 1 hop
-```
+![Hash partitioning gọi thẳng node](images/20-04-hash-direct-call.png)
+
+<sub>Nguồn Mermaid: [images/20-04-hash-direct-call.mmd](images/20-04-hash-direct-call.mmd)</sub>
 
 👉 Hash partitioning **cực kỳ hữu ích** khi **kiểu truy cập dữ liệu (access pattern) chủ yếu dựa trên key hoặc ID**.
 

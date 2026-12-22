@@ -1,0 +1,13 @@
+flowchart LR
+  root["<b>Giảm Memory Latency</b>"]
+  a["1. Tránh Memory Bloat"]
+  b["2. Weak & Soft References (Java)"]
+  c["3. Nhiều process nhỏ > một process lớn"]
+  d["4. Chọn đúng GC"]
+  e["5. DB Buffer Memory"]
+  root --> a & b & c & d & e
+  a --> a1["Code base nhỏ → ít qua lại RAM ⇄ CPU"] & a2["Heap nhỏ → GC đỡ việc, ít nguy cơ OOM"]
+  b --> b1["Thiếu bộ nhớ → GC được dọn → chương trình check null trước khi dùng"]
+  c --> c1["JVM 40 GB → GC rất tệ → chia ra nhiều JVM/node (đặc biệt cho batch)"]
+  d --> d1["Batch → GC hiệu quả, chấp nhận pause dài"] & d2["Server → GC chạy song song, pause rất ngắn"]
+  e --> e1["Cấp phát đủ lớn khi cấu hình DB"] & e2["Normalization → không trùng lặp → tiết kiệm memory<br/>(denormalize chỉ khi cần tránh JOIN phức tạp)"] & e3["Compute over Storage → không lưu dữ liệu tính được → giảm buffer memory"]

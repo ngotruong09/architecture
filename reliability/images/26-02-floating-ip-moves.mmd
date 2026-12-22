@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph B["TRƯỚC"]
+    direction LR
+    bp["PRIMARY ✗<br/>+ 10.0.0.100"]
+    bs["STANDBY"]
+    bp ~~~ bs
+  end
+  subgraph A["SAU"]
+    direction LR
+    ap["(đã chết)"]
+    as["PRIMARY MỚI<br/>+ 10.0.0.100"]
+    ap ~~~ as
+  end
+  B --> A
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class bp,ap bad
+  class as good

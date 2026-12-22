@@ -1,0 +1,10 @@
+flowchart LR
+  ck["Set-Cookie: access_token=eyJhbGci...; <b>HttpOnly</b>; Secure; SameSite=Lax"]
+  js["JavaScript (kể cả script độc hại)"] -.-x|"X"| no["không đọc được cookie"]
+  br["Trình duyệt"] -->|"tự động gửi kèm request"| sv["Server ✅"]
+  ck --> js
+  ck --> br
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class no bad
+  class sv good

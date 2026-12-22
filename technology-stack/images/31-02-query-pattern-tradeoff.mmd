@@ -1,0 +1,8 @@
+flowchart TB
+  a["Biết trước QUERY PATTERN"] --> b["thiết kế AGGREGATE SCHEMA (phi chuẩn hóa) theo đó"]
+  b --> g["Query DỰA TRÊN KEY, đúng pattern<br/>──► lấy CẢ cấu trúc 1 lần,<br/>KHÔNG join ✅ NHANH"]
+  b --> x["Query 'nghĩ ra SAU' (afterthought),<br/>không dựa trên key<br/>──► chậm, hoặc KHÔNG LÀM ĐƯỢC ❌"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class g good
+  class x bad

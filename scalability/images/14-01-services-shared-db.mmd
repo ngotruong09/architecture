@@ -1,0 +1,4 @@
+flowchart LR
+  wa["Web App"]
+  wa --> s1["User Service"] & s2["Catalog Service"] & s3["Order Service"] & s4["Inventory Service"] & s5["Notification Svc"]
+  s1 & s2 & s3 & s4 & s5 --> db[("Database (chung)")]

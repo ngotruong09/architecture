@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as Client
+  participant I1 as Service A – Inst 1
+  participant I2 as Service A – Inst 2
+  C->>I1: ① request
+  Note right of I1: ② xử lý THÀNH CÔNG (đã ghi DB: trừ tiền 100k)
+  Note right of I1: ③ 💥 SẬP trước khi gửi response
+  I1--xC: ✗ (không nhận được response)
+  C->>I2: ④ RETRY
+  Note right of I2: ⑤ ghi DB lần nữa: trừ tiền 100k ❌❌ (trừ 2 lần!)

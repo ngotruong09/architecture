@@ -6,14 +6,9 @@
 
 ## 1. Index: tìm nhanh, nhưng ghi CHẬM như RDBMS
 
-```
-   INSERT / UPDATE một document
-        │
-        ├──► ghi document
-        ├──► cập nhật index 1
-        ├──► cập nhật index 2      ◄── càng nhiều index, ghi càng CHẬM
-        └──► cập nhật index N          (giống "over-indexing" trong RDBMS)
-```
+![Ghi document kèm cập nhật nhiều index](images/40-01-write-with-indexes.png)
+
+<sub>Nguồn Mermaid: [images/40-01-write-with-indexes.mmd](images/40-01-write-with-indexes.mmd)</sub>
 
 - Như đã bàn, **MongoDB index được**, nên **tìm kiếm rất nhanh**.
 - **Đúng là index làm tìm kiếm rất nhanh**, nhưng **đồng thời** nó là **chi phí phụ cho ghi (write overhead)**:
@@ -44,16 +39,9 @@
 
 ### Hai kiểu sharding
 
-```
-   RANGE SHARDING (mặc định)                     HASH SHARDING
-   shard key ID:                                 hash(ID):
-   Shard A: ID   1 … 100                         Shard A: hash rơi vào dải 1
-   Shard B: ID 101 … 200                         Shard B: hash rơi vào dải 2
-   Shard C: ID 201 … 300                         Shard C: hash rơi vào dải 3
+![Range sharding vs hash sharding](images/40-02-range-vs-hash-sharding.png)
 
-   ID > 10 AND ID < 200 → chỉ Shard A, B ✓        ID = 201 → đúng 1 shard ✓
-                                                  phân bố dữ liệu ĐỀU ✓
-```
+<sub>Nguồn Mermaid: [images/40-02-range-vs-hash-sharding.mmd](images/40-02-range-vs-hash-sharding.mmd)</sub>
 
 | | **Range sharding** | **Hash sharding** |
 |---|---|---|
@@ -68,21 +56,9 @@
 
 ## 3. Replication: master–slave (primary–secondary)
 
-```
-   Theo hình bài giảng (mỗi tập key có 1 primary, các node khác là secondary):
+![Primary/secondary theo từng tập key](images/40-03-primary-secondary-per-keyset.png)
 
-        Node 1                    Node 2                    Node 3
-   ┌──────────────┐         ┌──────────────┐          ┌──────────────┐
-   │ ■ Tập key K1 │──async─►│ □ Tập key K1 │          │ □ Tập key K1 │
-   │   PRIMARY    │──async──┼──────────────┼─────────►│  SECONDARY   │
-   │              │         │  SECONDARY   │          │              │
-   │ □ (K2, K3…)  │         │ ■ K2 PRIMARY │          │ ■ K3 PRIMARY │
-   └──────────────┘         └──────────────┘          └──────────────┘
-     ■ = primary (xanh dương)    □ = secondary (xanh lá)
-
-   GHI  ──► CHỈ primary            ──► KHÔNG có xung đột ghi
-   ĐỌC  ──► primary HOẶC secondary ──► phân tán tải đọc
-```
+<sub>Nguồn Mermaid: [images/40-03-primary-secondary-per-keyset.mmd](images/40-03-primary-secondary-per-keyset.mmd)</sub>
 
 - MongoDB dùng **replication master–slave**.
 - **Mỗi shard** chịu trách nhiệm **một số key**: nó là **primary** cho **những key đó**, đồng thời **giữ thêm một số key khác**, nơi nó đóng vai **secondary**.
@@ -119,14 +95,9 @@
 
 ### Use case 2: stack JavaScript end-to-end (JSON xuyên suốt)
 
-```
-   ┌──────────────────────┐   JSON   ┌──────────────────────┐   JSON (BSON)  ┌──────────────┐
-   │ Single Page App (JS) │ ───────► │ Node.js              │ ─────────────► │   MongoDB    │
-   │ object = JSON        │ ◄─────── │ (business logic)     │ ◄───────────── │  (backend)   │
-   └──────────────────────┘          │ object = JSON        │                └──────────────┘
-                                     └──────────────────────┘
-             KHÔNG cần chuyển đổi định dạng object ở bất kỳ tầng nào
-```
+![JSON xuyên suốt từ SPA, Node.js tới MongoDB](images/40-04-json-end-to-end.png)
+
+<sub>Nguồn Mermaid: [images/40-04-json-end-to-end.mmd](images/40-04-json-end-to-end.mmd)</sub>
 
 - MongoDB **làm rất tốt** khi ta có:
   - **giao diện JavaScript**,

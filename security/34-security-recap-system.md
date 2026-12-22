@@ -6,43 +6,9 @@
 
 ## 1. Bức tranh toàn cảnh
 
-```
-                                   INTERNET
-     ┌──────────────────┐                         ┌──────────────────┐
-     │ Web client       │                         │ Mobile client    │
-     │ (browser)        │                         │ iOS / Android    │
-     │ token trong      │                         │ token trong      │
-     │ cookie HttpOnly ④│                         │ Keychain/Keystore│
-     └────────┬─────────┘                         └────────┬─────────┘
-              │ HTTPS (TLS) ①                              │ HTTPS (TLS) ①
-══════════════╪════════════════ FIREWALL ⑤ ════════════════╪═══════════════════
-              ▼                                            ▼
-  ┌─────────────────────── DMZ (chỉ mở port 443) ⑤ ───────────────────────────┐
-  │   ┌──────────────────────┐                ┌──────────────────────┐        │
-  │   │ External LB          │                │ External LB          │        │
-  │   │ 🔒 cert + private key │ ← TLS kết thúc │ 🔒 cert + private key │        │
-  │   └──────────┬───────────┘   tại đây ①    └──────────┬───────────┘        │
-  │              ▼ HTTP (hoặc TLS nội bộ)                ▼                     │
-  │   ┌──────────────────────┐                ┌──────────────────────┐        │
-  │   │ Web Application      │                │ Gateway Service      │        │
-  │   └──────────┬───────────┘                └──────────┬───────────┘        │
-  └──────────────┼───────────────────────────────────────┼────────────────────┘
-═════════════════╪═══════════════ FIREWALL ⑤ ═════════════╪════════════════════
-                 ▼   Authorization: Bearer <JWT> ②③      ▼
-  ┌──────────────────────── SERVICES SUBNET ──────────────────────────────────┐
-  │  ┌─────────────┐   ┌───────────────┐  ┌───────────────┐  ┌──────────────┐ │
-  │  │ Auth Service│   │ Order Service │  │Catalog Service│  │Inventory Svc │ │
-  │  │ cấp JWT ②   │   │ verify JWT    │  │ verify JWT    │  │ verify JWT   │ │
-  │  │ (OAuth2)    │   │ + RBAC ③      │  │ + RBAC ③      │  │ + RBAC ③     │ │
-  │  └──────┬──────┘   └──────┬────────┘  └──────┬────────┘  └──────┬───────┘ │
-  └─────────┼─────────────────┼──────────────────┼──────────────────┼─────────┘
-═══════════╪════════════════ FIREWALL ⑤ (chỉ từ services subnet) ══╪══════════
-            ▼                 ▼                  ▼                  ▼
-  ┌──────────────────────────── DB SUBNET ────────────────────────────────────┐
-  │  Users DB (hashed password ⑥)   Order DB   Catalog DB   Inventory DB      │
-  │  🔐 TDE ⑥: data files + backup được mã hóa, master key trong KMS/HSM       │
-  └───────────────────────────────────────────────────────────────────────────┘
-```
+![Kiến trúc hệ thống bảo mật: Internet, DMZ, services subnet, DB subnet](images/34-01-secure-system-architecture.png)
+
+<sub>Nguồn Mermaid: [images/34-01-secure-system-architecture.mmd](images/34-01-secure-system-architecture.mmd)</sub>
 
 | # | Lớp bảo vệ | Áp dụng thế nào | Bài liên quan |
 |---|---|---|---|
@@ -85,15 +51,9 @@
 
 ### ③ Authorization: OAuth2 và RBAC
 
-```
-  Client ──JWT {sub, roles:["CUSTOMER"], ...}──► Order Service
-                                                   │ ① verify chữ ký JWT
-                                                   │ ② đọc role
-                                                   │ ③ đối chiếu mô hình RBAC: role có quyền với service/API này?
-                                                   │ ④ kiểm tra quyền với DỮ LIỆU cụ thể (vd: đơn của chính user)
-                                                   ▼
-                                              cho phép ✅ / từ chối 403 ❌
-```
+![Order Service verify JWT và kiểm tra RBAC](images/34-02-jwt-rbac-check.png)
+
+<sub>Nguồn Mermaid: [images/34-02-jwt-rbac-check.mmd](images/34-02-jwt-rbac-check.mmd)</sub>
 
 - Client **đã xác thực** thì được **cấp quyền vào service**. Giờ là lúc **điều tiết quyền truy cập**, thông qua **OAuth2 authorization**.
 - **JWT mang role**. Mỗi khi gọi service, client **cho service biết role** của mình qua token.
@@ -204,22 +164,9 @@
 
 ## 🧠 Mind map module Security
 
-```
-                                        SECURITY
-                                           │
-   ┌──────────────────┬───────────────────┼───────────────────┬───────────────────┐
-   ▼                  ▼                   ▼                   ▼                   ▼
- NETWORK          IDENTITY (AuthN)    AUTHORIZATION        CLIENT TOKEN       DATA AT REST
- • Đối xứng/      • Truyền cred:      • RBAC: User→Group   • Web: cookie      • Hash password
-   bất đối xứng     Form, Basic,        →Role→Permission     HttpOnly           (Argon2id/bcrypt)
- • Hash, HMAC       Digest, Cert        →Resource          • SPA: memory      • TDE: DEK +
- • Chữ ký số      • Lưu cred: DB,     • OAuth2: 5 vai trò    (BFF tốt hơn)      master key (HSM)
- • Cert, CA,        LDAP              • Grant: Auth Code,  • Mobile: Keychain • Client-side
-   chain of trust • Stateful (session)  Password             / Keystore         column encryption
- • TLS handshake,   vs Stateless (JWT)• Token: Bearer/MAC  • ❌ local storage
-   termination    • SSO               • Format: JWT/SAML
- • Firewall, DMZ                        HS256 vs RS256
-```
+![Tổng hợp các mảng kiến thức security](images/34-03-security-mindmap.png)
+
+<sub>Nguồn Mermaid: [images/34-03-security-mindmap.mmd](images/34-03-security-mindmap.mmd)</sub>
 
 ---
 

@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph R1["Lần chạy 1"]
+    direction LR
+    a1["① cài JDK ✅"] --> a2["② mkdir /opt/jetty-base/webapps ✅"] --> a3["③ tải file ... 💥 MẤT MẠNG / MÁY SẬP"]
+  end
+  subgraph R2["Lần chạy 2 (chạy lại script từ đầu)"]
+    direction LR
+    b1["① cài JDK ✅"] --> b2["② mkdir /opt/jetty-base/webapps ❌ LỖI: 'File exists'<br/>(thư mục ĐÃ được tạo ở lần 1)"]
+  end
+  R1 --> R2
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class a3,b2 bad

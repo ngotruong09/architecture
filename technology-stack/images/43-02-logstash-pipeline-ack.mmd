@@ -1,0 +1,14 @@
+flowchart LR
+  src["<b>Apache server</b><br/>access.log<br/>(+ agent gửi<br/>log)"]
+  subgraph LS["LOGSTASH"]
+    direction LR
+    inp["<b>INPUT PLUGIN</b><br/>nhận input"]
+    q[("<b>QUEUE</b><br/>(memory / file)")]
+    f["<b>FILTER PLUGIN</b><br/>parse: Grok,<br/>Dissect, JSON…"]
+    o["<b>OUTPUT PLUGIN</b><br/>gửi tới đích"]
+    inp --> q --> f --> o
+    o -.->|"ack: XÓA khỏi queue"| q
+  end
+  es[("Elasticsearch")]
+  src <-->|"pull / push (log event) ──►<br/>◄── ack"| inp
+  o <-->|"◄── ack (từ Elasticsearch)"| es

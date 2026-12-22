@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph NO["KHÔNG có persistent connection:"]
+    direction TB
+    subgraph N1["miss ảnh SP1"]
+      direction LR
+      n1h["TCP handshake ⏳"] --> n1t["tải SP1"]
+    end
+    subgraph N2["miss ảnh SP2"]
+      direction LR
+      n2h["TCP handshake ⏳"] --> n2t["tải SP2"]
+    end
+    nn["mỗi lần đều mất 1 round trip xuyên lục địa"]
+    N1 ~~~ N2 ~~~ nn
+  end
+  subgraph YES["CÓ persistent connection (CDN Bắc Mỹ ⇄ Origin châu Á):"]
+    direction TB
+    subgraph Y1["miss ảnh SP1"]
+      direction LR
+      y1h["TCP handshake ⏳"] --> y1t["tải SP1"]
+    end
+    subgraph Y2["miss ảnh SP2"]
+      direction LR
+      y2t["tải SP2"]
+    end
+    Y1 -->|"connection GIỮ MỞ, không đóng ──► DÙNG LẠI connection"| Y2
+    yn["✅ tiết kiệm round trip tạo TCP connection"]
+    Y2 ~~~ yn
+  end
+  NO ~~~ YES
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class nn bad
+  class yn good

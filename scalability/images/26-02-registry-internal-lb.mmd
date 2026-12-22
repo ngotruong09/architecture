@@ -1,0 +1,7 @@
+flowchart TB
+  ws["Web App /<br/>Service"]
+  reg["Registry/Discovery<br/>Service"]
+  ws -->|"(A) query registry"| reg
+  reg -.->|"IP của instance<br/>hoặc của internal LB"| ws
+  ws -->|"(B) IP internal LB lấy từ CONFIG hoặc từ registry"| ilb["Internal LB (IP nội)"]
+  ilb --> si["Service instances"]

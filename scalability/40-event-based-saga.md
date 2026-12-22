@@ -26,22 +26,9 @@ Quay lại ví dụ **đặt hàng (order booking)**, lần này làm bằng **e
 | 6 | Shipment Service | **Shipment Created** | Order Orchestrator | Biết order đã xử lý xong |
 | 7 | Order Orchestrator | — | Client | **Trả response bất đồng bộ**: *"Order đã được tạo"* |
 
-```
-                            ┌──────────────────────┐
-   Order Request ─────────► │  ORDER ORCHESTRATOR  │ ──► (7) async response cho client
-                            └───┬──────────▲───────┘
-                (1)Create Order │          │(2)Order Created
-             (3)Reserve Inventory│          │(4)Inventory Reserved
-              (5)Create Shipment │          │(6)Shipment Created
-                                 ▼          │
-                 ┌───────────────────────────────────────────┐
-                 │               MESSAGE QUEUE               │
-                 └───┬───────────────┬─────────────────┬─────┘
-                     ▼               ▼                 ▼
-              Order Service   Inventory Service   Shipment Service
-                  │                 │                   │
-              [Order DB]      [Inventory DB]       [Shipment DB]
-```
+![Event-based SAGA với orchestrator và message queue](images/40-01-orchestrated-saga.png)
+
+<sub>Nguồn Mermaid: [images/40-01-orchestrated-saga.mmd](images/40-01-orchestrated-saga.mmd)</sub>
 
 ---
 
@@ -65,12 +52,9 @@ Quay lại ví dụ **đặt hàng (order booking)**, lần này làm bằng **e
   - Nếu thấy event **có cùng order ID** mà nó **đã xử lý rồi**,
   - thì **không làm gì thêm**, chỉ **ACK event**.
 
-```
-   Queue ──Create Order(id=101)──► Order Svc ──► [DB: order 101 ✔]
-                                       ✘ sập trước khi ACK
-   Queue ──Create Order(id=101)──► Order Svc (instance mới)
-                                       └─ "id=101 đã xử lý rồi" ⇒ bỏ qua, chỉ ACK ✔
-```
+![Consumer idempotent khi xử lý lại message](images/40-02-idempotent-consumer.png)
+
+<sub>Nguồn Mermaid: [images/40-02-idempotent-consumer.mmd](images/40-02-idempotent-consumer.mmd)</sub>
 
 ### Vấn đề 2: service sập sau khi ghi DB nhưng trước khi publish event kết quả
 
@@ -118,14 +102,9 @@ Quay lại ví dụ **đặt hàng (order booking)**, lần này làm bằng **e
 - **Không cần undo inventory**, vì **chưa có hàng nào được giữ**.
 - **Chỉ cần Order Service** hoàn tác những gì nó đã làm.
 
-```
-   Orchestrator ──Create Order──► Order Svc ✔ ──Order Created──► Orchestrator
-   Orchestrator ──Reserve Inventory──► Inventory Svc ✘ (hết hàng)
-   Inventory Svc ──Inventory Reservation Failure──► Orchestrator
-                                                       │ bắt đầu COMPENSATION
-   Orchestrator ──Undo Order──► Order Svc ↩ (revert DB) ──Order Undone──► Orchestrator
-   Orchestrator ──► thông báo "Order thất bại" cho client
-```
+![Orchestrator thực hiện compensation](images/40-03-saga-compensation.png)
+
+<sub>Nguồn Mermaid: [images/40-03-saga-compensation.mmd](images/40-03-saga-compensation.mmd)</sub>
 
 ---
 

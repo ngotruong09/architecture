@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph G1["Giải pháp 1: gọi trực tiếp"]
+    direction TB
+    u["Users"] --> gw["Gateway"] --> s1["Service 1"]
+    s1 -->|"(trực tiếp)"| s2["Service 2"]
+  end
+  subgraph G2["Giải pháp 2: tách pool"]
+    direction TB
+    g["Gateway:"] --> p1["Pool cho User (10 threads)"]
+    g --> p2["Pool RIÊNG cho internal call (N threads)"]
+  end
+  G1 ~~~ G2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p2 good

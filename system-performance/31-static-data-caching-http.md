@@ -13,24 +13,9 @@
 
 Request/response giữa browser và web app **đi qua nhiều server trung gian**, ví dụ các **router**. Ta **không quan tâm** đến các router đó, mà chỉ quan tâm đến **những server có thể cache**. Có **2 loại đặc biệt quan trọng**: **Proxy** và **Reverse Proxy**.
 
-```
-     MẠNG VĂN PHÒNG (phía client)                                 HỆ THỐNG CỦA TA (phía server)
-┌─────────────────────────────────┐                         ┌──────────────────────────────────────┐
-│ ┌─────────┐                     │                         │                    ┌──────────────┐  │
-│ │Browser 1│──┐                  │                         │                ┌──▶│ Web App #1   │  │
-│ │[cache]  │  │   ┌───────────┐  │       INTERNET          │ ┌────────────┐ │   └──────────────┘  │
-│ └─────────┘  ├──▶│  PROXY    │──┼────────────────────────▶│ │  REVERSE   │─┼──▶┌──────────────┐  │
-│ ┌─────────┐  │   │  SERVER   │  │                         │ │  PROXY     │ │   │ Web App #2   │  │
-│ │Browser 2│──┤   │ [cache]   │  │                         │ │ [cache]    │ │   └──────────────┘  │
-│ │[cache]  │  │   └───────────┘  │                         │ └────────────┘ │   ┌──────────────┐  │
-│ └─────────┘  │                  │                         │                └──▶│ Web App #3   │  │
-│ ┌─────────┐  │                  │                         │                    └──────────────┘  │
-│ │Browser 3│──┘                  │                         │                                      │
-│ │[cache]  │                     │                         │                                      │
-│ └─────────┘                     │                         │                                      │
-└─────────────────────────────────┘                         └──────────────────────────────────────┘
-   PRIVATE      PUBLIC (shared)                                  PRIVATE
-```
+![Vị trí các HTTP cache: browser, proxy, reverse proxy](images/31-01-http-cache-locations.png)
+
+<sub>Nguồn Mermaid: [images/31-01-http-cache-locations.mmd](images/31-01-http-cache-locations.mmd)</sub>
 
 ### Proxy Server (gần phía client)
 
@@ -137,15 +122,9 @@ Cache-Control: no-store
 
 ### Kịch bản 1: Tài nguyên chưa đổi, nên dùng cache
 
-```
-Browser cache: image [ETag: v1]
+![ETag khớp: dùng cache](images/31-02-etag-match.png)
 
-Browser ──── "Tôi có image, ETag = v1, dùng được không?" ────▶ Web App
-                                                               (bản mới nhất: v1)
-Browser ◀─── "ETag mới nhất vẫn là v1" ────────────────────── Web App
-
-→ ETag khớp (v1 = v1) → ✅ DÙNG IMAGE TRONG CACHE
-```
+<sub>Nguồn Mermaid: [images/31-02-etag-match.mmd](images/31-02-etag-match.mmd)</sub>
 
 1. Do có `no-cache`, **mỗi lần trước khi dùng** image đã cache, browser **validate với web app**, **kèm theo ETag** (v1).
 2. Web app **so sánh ETag**: bản mới nhất **cũng là v1**, nên trả lời **"dùng được"**.
@@ -153,17 +132,9 @@ Browser ◀─── "ETag mới nhất vẫn là v1" ────────�
 
 ### Kịch bản 2: Tài nguyên đã đổi, nên tải lại
 
-```
-Web App cập nhật image → ETag: v2
+![ETag không khớp: tải lại](images/31-03-etag-mismatch.png)
 
-Browser cache: image [ETag: v1]
-
-Browser ──── "Tôi có image, ETag = v1" ─────────────────────▶ Web App
-                                                               (bản mới nhất: v2)
-Browser ◀─── image MỚI + ETag: v2 ─────────────────────────── Web App
-
-→ ETag KHÔNG khớp (v1 ≠ v2) → ⬇️ TẢI LẠI image, lưu vào cache với ETag: v2
-```
+<sub>Nguồn Mermaid: [images/31-03-etag-mismatch.mmd](images/31-03-etag-mismatch.mmd)</sub>
 
 1. Web app **thay image** và gán **ETag = v2**.
 2. Lần sau browser vào trang và cần load image, nó thấy **ETag ở web app là v2**, còn **trong cache là v1**.
@@ -223,28 +194,8 @@ ETag: "d4e5f6"
 
 ## Tóm tắt
 
-```
-Static Data Caching (HTTP Caching)
-│
-├── Cache ở đâu?
-│     ├── Browser       → PRIVATE
-│     ├── Proxy server  → PUBLIC (gần client, nhiều browser dùng chung)
-│     └── Reverse proxy → PRIVATE (gần hệ thống, có thể host static + đặt header)
-│
-├── Cái gì cache?
-│     ├── GET → ứng viên (POST/PUT/DELETE: không)
-│     └── Nhưng chỉ GET trả nội dung ÍT ĐỔI (logo, image...)
-│
-├── Cache-Control header (do server đặt)
-│     ├── no-cache        → cache, nhưng validate MỖI LẦN trước khi dùng
-│     ├── must-revalidate → validate SAU KHI max-age hết
-│     ├── no-store        → TUYỆT ĐỐI không cache
-│     ├── public / private→ nhiều user / một user (KHÔNG phải bảo mật)
-│     └── max-age         → cache bao lâu
-│
-└── ETag = phiên bản tài nguyên (+ no-cache để bắt buộc kiểm tra)
-      ├── ETag khớp → dùng cache (304 Not Modified)
-      └── ETag khác → tải lại, lưu ETag mới
-```
+![Tóm tắt Static Data Caching (HTTP)](images/31-04-http-caching-summary.png)
+
+<sub>Nguồn Mermaid: [images/31-04-http-caching-summary.mmd](images/31-04-http-caching-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Static data được cache qua **HTTP caching** ở **3 nơi**: **browser** (private), **proxy server** gần client (public, dùng chung), và **reverse proxy** gần hệ thống (private). **Chỉ request GET** với **nội dung ít thay đổi** mới nên cache. **Server điều khiển** việc cache bằng header **`Cache-Control`**: `no-cache` (cache nhưng phải kiểm tra lại mỗi lần, **dễ hiểu nhầm**), `must-revalidate`, `no-store` (tuyệt đối không cache), `public`/`private`, và `max-age`. **ETag** đóng vai trò **phiên bản** của tài nguyên: nếu khớp thì dùng bản cache, nếu khác thì tải bản mới.

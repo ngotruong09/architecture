@@ -1,0 +1,7 @@
+flowchart TB
+  subgraph NODE["Cassandra node"]
+    direction TB
+    mt["MEMTABLE (bộ nhớ)<br/><i>◄── ghi nhanh, đọc nhanh</i>"]
+    ss[("SSTable  SSTable  SSTable (đĩa)<br/><i>◄── bền</i>")]
+    mt -->|"không đủ chỗ + cần BỀN<br/>flush"| ss
+  end

@@ -1,0 +1,9 @@
+flowchart LR
+  load["Load"] --> p["PRIMARY (100% tải)<br/>✘ sập"]
+  s["STANDBY (sẵn sàng, KHÔNG nhận tải)"]
+  p -->|"chuyển tải"| t["STANDBY tiếp quản"]
+  s -.- t
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p bad
+  class t good

@@ -6,16 +6,9 @@
 
 ## 1. Monolith dễ, hệ thống lớn khó
 
-```
-  MONOLITH                                   HỆ THỐNG LỚN (microservices)
-  ────────                                   ────────────────────────────
-  Client ──session ID──► [ Ứng dụng ]          Client ──token──► Service A
-                          │                                  ├─► Service B
-                          ▼ tra user + role                  ├─► Service C
-                       [ DB / session ]                      └─► ... Service N
-  Stateful auth + RBAC là ĐỦ                 Mỗi service phải TỰ authorize client
-                                             → cần stateless auth + một chuẩn chung
-```
+![So sánh xác thực/phân quyền ở monolith và microservices](images/25-01-monolith-vs-microservices-auth.png)
+
+<sub>Nguồn Mermaid: [images/25-01-monolith-vs-microservices-auth.mmd](images/25-01-monolith-vs-microservices-auth.mmd)</sub>
 
 - **Monolith:** chỉ cần **stateful authentication** ([bài 20](20-stateful-authentication.md)) + **RBAC**.
   - Client được xác thực thì nhận **session ID**. Từ đó trở đi, client dùng session ID cho việc phân quyền.
@@ -35,14 +28,9 @@
 
 OAuth2 có **sự tách biệt rõ ràng** giữa:
 
-```
-  ┌──────────────────────┐                 ┌──────────────────────┐
-  │ Authorization Server │                 │   Resource Server    │
-  │  (cấp token)          │                 │  (giữ tài nguyên,     │
-  │  vd: Google           │                 │   kiểm tra token)     │
-  └──────────────────────┘                 └──────────────────────┘
-       Có thể ở DOMAIN KHÁC NHAU, là các ứng dụng KHÔNG LIÊN QUAN gì tới nhau
-```
+![Authorization Server và Resource Server có thể ở domain khác nhau](images/25-02-authz-server-vs-resource-server.png)
+
+<sub>Nguồn Mermaid: [images/25-02-authz-server-vs-resource-server.mmd](images/25-02-authz-server-vs-resource-server.mmd)</sub>
 
 **Ví dụ:** bạn dùng **Stack Overflow**, và Stack Overflow muốn truy cập **Google ID** của bạn, tức thông tin nằm ở **authorization server của Google**.
 - Stack Overflow và Google **chẳng liên quan gì tới nhau**, nhưng vẫn dùng **OAuth2** được.
@@ -61,13 +49,9 @@ OAuth2 có **sự tách biệt rõ ràng** giữa:
 | ③ | **Hai loại token (token type):** **Bearer** và **MAC** |
 | ④ | **Hai định dạng token (token format):** **JWT** (JSON Web Token) và **SAML** (dựa trên **XML**) |
 
-```
-              TOKEN
-         ┌──────┴──────┐
-     TYPE (cách dùng)   FORMAT (cách đóng gói)
-     • Bearer           • JWT   (JSON, nhẹ → ƯU TIÊN ngày nay)
-     • MAC              • SAML  (XML)
-```
+![Token: TYPE (Bearer, MAC) và FORMAT (JWT, SAML)](images/25-03-token-type-vs-format.png)
+
+<sub>Nguồn Mermaid: [images/25-03-token-type-vs-format.mmd](images/25-03-token-type-vs-format.mmd)</sub>
 
 ### 2.3. Gửi token qua HTTP
 
@@ -99,15 +83,9 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
 
 **Ví dụ:** hệ thống của bạn cần dùng **Google Maps**.
 
-```
-  ① Đăng ký: "Cho tôi API key cho domain shop.example.com / IP 203.0.113.10"
-     Bạn ──────────────────────────────────────────────────────► Google
-     Bạn ◄─────────────────────── API key: AIza...xyz ─────────── Google
+![Luồng đăng ký và sử dụng API key với Google Maps](images/25-04-api-key-flow.png)
 
-  ② Sử dụng:
-     User ──"tìm địa điểm"──► Hệ thống của bạn ──request + API key──► Google Maps
-     User ◄──── bản đồ ────── Hệ thống của bạn ◄──── bản đồ ────────── Google Maps
-```
+<sub>Nguồn Mermaid: [images/25-04-api-key-flow.mmd](images/25-04-api-key-flow.mmd)</sub>
 
 1. Bạn tới Google Maps và **xin API key** cho **domain** (FQDN, fully qualified domain name) hoặc **địa chỉ IP** nơi server của bạn chạy. Google **cấp API key**.
 2. Khi user của bạn muốn **xem một địa điểm trên bản đồ**, hệ thống của bạn **thay mặt user** gửi request tới Google Maps, kèm **API key** trong HTTP request (bài giảng nói đặt trong header `Authorization`).

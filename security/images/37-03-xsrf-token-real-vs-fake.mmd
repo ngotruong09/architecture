@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph RE["TRANG THẬT bank.com"]
+    direction TB
+    r1["JS đọc được cookie XSRF-TOKEN ✅<br/>(cùng domain bank.com)"] --> r2["Cookie: login_token=…; XSRF-TOKEN=k9f2x7q1<br/>X-XSRF-TOKEN: k9f2x7q1   ◄── có header"]
+    r2 --> r3["Server: header khớp cookie → ✅ CHO PHÉP"]
+  end
+  subgraph FK["TRANG GIẢ attacker.com"]
+    direction TB
+    f1["JS KHÔNG đọc được cookie của bank.com ❌<br/>(khác domain: Same-Origin Policy)"] --> f2["Cookie: login_token=…; XSRF-TOKEN=k9f2x7q1<br/>(KHÔNG có header X-XSRF-TOKEN)"]
+    f2 --> f3["Server: thiếu header → ❌ TỪ CHỐI"]
+  end
+  RE ~~~ FK
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r3 good
+  class f3 bad

@@ -15,10 +15,9 @@
 - Vì **HBase là bản mã nguồn mở phổ biến**, **Bigtable nay cũng cung cấp bộ API tương tự** HBase.
 - → Nếu bạn **từ thế giới HBase** chuyển sang **làm việc trên Google Cloud**, bạn có thể **dùng trực tiếp những API quen thuộc**.
 
-```
-   Ứng dụng viết bằng HBase API ──────┬──► Apache HBase (tự vận hành)
-                                       └──► Google Cloud Bigtable (API tương thích HBase)
-```
+![HBase API chạy trên HBase hoặc Cloud Bigtable](images/36-01-hbase-api-compat.png)
+
+<sub>Nguồn Mermaid: [images/36-01-hbase-api-compat.mmd](images/36-01-hbase-api-compat.mmd)</sub>
 
 ---
 
@@ -30,16 +29,9 @@
 | **GFS** (Google File System) | **HDFS** (Hadoop Distributed File System) | Tầng lưu trữ bên dưới. **Hadoop (HDFS)** là **bản mã nguồn mở của GFS** → **không có gì thực sự khác** |
 | **Chubby** (lock server) | **ZooKeeper** | |
 
-```
-          BIGTABLE                                  HBASE
-   ┌──────────────────┐                     ┌──────────────────┐
-   │  Tablet server   │      ◄── tên ──►    │  Region server   │
-   ├──────────────────┤                     ├──────────────────┤
-   │  Chubby          │      ◄── tên ──►    │  ZooKeeper       │
-   ├──────────────────┤                     ├──────────────────┤
-   │  GFS             │      ◄── tên ──►    │  HDFS            │
-   └──────────────────┘                     └──────────────────┘
-```
+![Tương ứng tên thành phần Bigtable và HBase](images/36-02-bigtable-hbase-naming.png)
+
+<sub>Nguồn Mermaid: [images/36-02-bigtable-hbase-naming.mmd](images/36-02-bigtable-hbase-naming.mmd)</sub>
 
 - **Về kiến trúc**, đó là **những khác biệt duy nhất**, và **chỉ là khác tên**. **Còn lại mọi thứ đều giống**:
 
@@ -59,17 +51,9 @@
 
 ### Đánh đổi: availability khi có network partition
 
-```
-   Network partition chia cluster thành 2 phía:
+![Network partition: phía có/không có quorum](images/36-03-partition-quorum.png)
 
-   ┌──────── Phía LỚN (có quorum) ────────┐   ║   ┌─ Phía NHỎ (không quorum) ─┐
-   │  node  node  node                    │   ║   │  node                      │
-   └──────────────────────────────────────┘   ║   └────────────────────────────┘
-
-   DynamoDB (theo bài giảng): phía NHỎ VẪN CHẠY TIẾP nếu client truy cập được,
-                               dù phân vùng lớn hay nhỏ
-   HBase / Bigtable:           phía KHÔNG CÓ QUORUM ──► NGỪNG HOẠT ĐỘNG
-```
+<sub>Nguồn Mermaid: [images/36-03-partition-quorum.mmd](images/36-03-partition-quorum.mmd)</sub>
 
 - So với các database như **DynamoDB** thì HBase **hy sinh một chút high availability**:
   - Ở DynamoDB, **dù có network partition**, **bất kể phân vùng lớn cỡ nào**, **phía nhỏ hơn vẫn có thể tiếp tục hoạt động** nếu **client truy cập được**.

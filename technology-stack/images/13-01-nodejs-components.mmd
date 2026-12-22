@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph OS["HỆ ĐIỀU HÀNH (OS)"]
+    direction TB
+    f["• Lắng nghe client request đến (incoming)<br/>• Thực thi outgoing call (network) mà Node.js gọi BẤT ĐỒNG BỘ<br/>• Truy cập đĩa (vd ghi log) BẤT ĐỒNG BỘ"]
+    q["OS I/O QUEUE"]
+    f ~~~ q
+  end
+  el["EVENT LOOP THREAD<br/>(JavaScript engine, 1 thread)<br/>chạy code ĐỒNG BỘ"]
+  cb["CALLBACK QUEUE<br/>(vd setTimeout)"]
+  q -->|"poll"| el
+  el --> cb
+  cb -->|"poll"| el

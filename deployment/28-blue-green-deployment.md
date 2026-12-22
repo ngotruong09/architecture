@@ -16,30 +16,9 @@
 
 ## 2. Cách hoạt động
 
-```
- ① TRƯỚC KHI CHUYỂN
-                ┌──────────────┐
-   Users ──────►│  Router / LB │
-                └──────┬───────┘
-                       ▼
-        ┌──────── BLUE (v1) ────────┐      ┌──────── GREEN (v2) ───────┐
-        │ [v1] [v1] [v1] [v1]  ✅   │      │ [v2] [v2] [v2] [v2]       │ ← đã deploy,
-        └───────────────────────────┘      └───────────────────────────┘   chưa nhận traffic
+![Chuyển traffic blue-green](images/28-01-blue-green-switch.png)
 
- ② CHUYỂN TRAFFIC (redirect)
-                ┌──────────────┐
-   Users ──────►│  Router / LB │──────────────────────────┐
-                └──────────────┘                          ▼
-        ┌──────── BLUE (v1) ────────┐      ┌──────── GREEN (v2) ───────┐
-        │ [v1] [v1] [v1] [v1]  💤   │      │ [v2] [v2] [v2] [v2]  ✅   │
-        │ KHÔNG tắt, chờ sẵn       │      │ đang phục vụ              │
-        └───────────────────────────┘      └───────────────────────────┘
-                 → hai môi trường cùng chạy = CẦN THÊM PHẦN CỨNG
-
- ③a MỌI THỨ ỔN ✅  → tắt BLUE (v1)
- ③b V2 CÓ VẤN ĐỀ ❌ → chuyển traffic NGƯỢC về BLUE (v1)
-                     → GREEN (v2) tắt đi, hoặc giữ lại để test / điều tra
-```
+<sub>Nguồn Mermaid: [images/28-01-blue-green-switch.mmd](images/28-01-blue-green-switch.mmd)</sub>
 
 1. **Bản cũ (v1)** chạy trên **một môi trường**.
 2. **Deploy bản mới (v2)** lên **một môi trường khác**.
@@ -56,9 +35,9 @@
 
 ## 3. Cách dùng phổ biến: "thăng hạng" môi trường
 
-```
-   GREEN = môi trường TEST cho production  ──► test, mọi thứ ổn ──► PROMOTE thành PRODUCTION
-```
+![Green là môi trường test cho production](images/28-02-green-as-test-env.png)
+
+<sub>Nguồn Mermaid: [images/28-02-green-as-test-env.mmd](images/28-02-green-as-test-env.mmd)</sub>
 
 - **Một trong hai môi trường** được dùng làm **môi trường test cho production**.
 - Khi **mọi thứ trên đó đều ổn**, ta **"thăng hạng" (promote)** môi trường đó thành **môi trường production**.

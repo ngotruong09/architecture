@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph L1["Lần 1:"]
+    direction LR
+    u1["User X"] --> n1["Node 1"] --> c1["cache profile X ở Node 1"]
+    n1 --> ck["set COOKIE trên browser: 'node=1'"]
+  end
+  subgraph L2["Lần 2:"]
+    direction LR
+    u2["User X (cookie: node=1)"] --> rt["Router đọc cookie"] --> n2["ĐI ĐÚNG Node 1"] --> ok["✅ có trong cache"]
+  end
+  L1 --> L2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class ok good

@@ -1,0 +1,7 @@
+flowchart LR
+  t1["Lần thử #35;1 ✗"] -->|"1s"| t2["#35;2 ✗"] -->|"2s"| t3["#35;3 ✗"] -->|"4s"| t4["#35;4 ✗"] -->|"8s"| t5["#35;5 ✅<br/>(DB đã khởi động xong)"]
+  t5 -.->|"... (16s)"| more["..."]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class t1,t2,t3,t4 bad
+  class t5 good

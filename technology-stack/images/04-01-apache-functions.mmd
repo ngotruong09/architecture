@@ -1,0 +1,10 @@
+flowchart TB
+  ap["APACHE WEB SERVER"]
+  a["<b>① LƯU & PHỤC VỤ</b><br/>STATIC CONTENT"]
+  b["<b>② SINH</b><br/>DYNAMIC CONTENT<br/>⭐ nổi tiếng nhờ<br/>chức năng này"]
+  c["<b>③ REVERSE PROXY</b><br/>LOAD BALANCER<br/>⚠ không nổi tiếng<br/>về mặt này"]
+  ap --> a & b & c
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class b good
+  class c warn

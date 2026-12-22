@@ -1,0 +1,10 @@
+flowchart TB
+  ks["<b>Key Storage System (KMS / Vault / HSM)</b><br/>🔑 column key"]
+  ks -->|"lấy key"| svc
+  svc["<b>Service</b><br/>mã hóa SSN<br/>trước khi ghi<br/>giải mã sau<br/>khi đọc"]
+  db[("<b>Database</b><br/>name   │ SSN<br/>Alice  │ 9f8a7c2e1b... (mã hóa)<br/>Bob    │ 3d5e6f0a9c... (mã hóa)")]
+  svc -->|"INSERT (SSN đã mã hóa)"| db
+  db -->|"SELECT (SSN mã hóa)"| svc
+  adm["Admin query trực tiếp<br/>chỉ thấy chuỗi mã hóa 🔒"] --> db
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class adm warn

@@ -6,16 +6,9 @@
 
 ## 1. Về chức năng: GIỐNG HỆT Apache
 
-```
-                         NGINX WEB SERVER
-                                │
-     ┌──────────────────┬───────┴──────────┬────────────────────┐
-     ▼                  ▼                  ▼                    ▼
- ① STATIC          ② DYNAMIC          ③ REVERSE PROXY      ④ CACHE
-   CONTENT            CONTENT            ⭐ XUẤT SẮC          cho content
-                      (Apache nhỉnh       (được thiết kế
-                       hơn một chút)       để làm việc này)
-```
+![Bốn chức năng của NGINX](images/07-01-nginx-functions.png)
+
+<sub>Nguồn Mermaid: [images/07-01-nginx-functions.mmd](images/07-01-nginx-functions.mmd)</sub>
 
 Về mặt chức năng, NGINX **giống hệt Apache Server**. Nó có thể:
 

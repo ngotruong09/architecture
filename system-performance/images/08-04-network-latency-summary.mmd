@@ -1,0 +1,15 @@
+flowchart LR
+  root["<b>Network Latency</b>"]
+  t["2 loại mạng"]
+  n["Nguồn gây latency"]
+  root --> t & n
+  t --> t1["Internet (Browser ↔ Web App): xa, nhiều hop, chậm, kém ổn định"]
+  t --> t2["Intranet (nội bộ): nhanh, ổn định hơn (không phải 100%)"]
+  n --> n1["1. Data transfer latency: dữ liệu đi vật lý trên dây từ A → B"]
+  n --> n2["2. Connection creation (chỉ xét TCP; HTTP chạy trên TCP)"]
+  n2 --> c1["TCP: 1 round trip → overhead ~100%"]
+  n2 --> c2["SSL/TLS: 3 round trip → overhead ~300% (rất tốn kém!)"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c1 warn
+  class c2 bad

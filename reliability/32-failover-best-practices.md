@@ -15,15 +15,9 @@
 | ⏱️ Các bước failover **rất tốn thời gian** khi làm tay | **Downtime tăng** |
 | 🌙 Sự cố có thể xảy ra **bất kỳ lúc nào**: ban ngày hoặc **nửa đêm khi không ai trực** | **Không có ai** khởi động các bước thủ công, nên hệ thống nằm chết chờ người |
 
-```
-  THỦ CÔNG:
-  💥 lỗi 2:00 AM ─► (không ai thấy) ─► 7:30 AM có người phát hiện ─► làm từng bước ─► 9:00 AM hồi phục
-                    └──────────────────── downtime ~7 giờ ──────────────────────┘
+![Failover thủ công so với tự động](images/32-01-manual-vs-auto-failover.png)
 
-  TỰ ĐỘNG:
-  💥 lỗi 2:00 AM ─► monitor phát hiện ─► tự failover ─► 2:01 AM hồi phục
-                    └──────── downtime ~1 phút ────────┘
-```
+<sub>Nguồn Mermaid: [images/32-01-manual-vs-auto-failover.mmd](images/32-01-manual-vs-auto-failover.mmd)</sub>
 
 👉 **Failover automation là tuyệt đối quan trọng.**
 
@@ -45,22 +39,15 @@
 - Hệ thống **liên tục tiến hóa**, thay đổi **mỗi ngày**: **mỗi lần check-in code** là hệ thống lại thay đổi.
 - 👉 Phải **xác nhận lại (revalidate)** các bước failover **thường xuyên**.
 
-```
-  Tháng 1: test failover ✅
-  Tháng 2: + đổi cấu hình DB, thêm service mới
-  Tháng 4: + nâng version, đổi network rule
-  Tháng 6: 💥 sự cố thật → failover ❌ (không ai biết nó đã hỏng từ tháng 4)
-```
+![Failover không được test định kỳ bị hỏng dần](images/32-02-untested-failover-drift.png)
+
+<sub>Nguồn Mermaid: [images/32-02-untested-failover-drift.mmd](images/32-02-untested-failover-drift.mmd)</sub>
 
 ### 2.3. Lợi ích then chốt: lỗi lộ ra **khi có người ở đó**
 
-```
-  ┌───────────────────────────────────────┐        ┌───────────────────────────────────────┐
-  │ TEST CHỦ ĐỘNG (giờ hành chính)        │        │ SỰ CỐ THẬT (nửa đêm, không ai trực)   │
-  │ failover hỏng ─► có người sửa ngay ✅ │  ───►  │ các bước đã được test & sửa ─► tự     │
-  │                                       │        │ động chạy đúng, hệ thống tự cứu ✅    │
-  └───────────────────────────────────────┘        └───────────────────────────────────────┘
-```
+![Test chủ động so với sự cố thật](images/32-03-test-vs-real-incident.png)
+
+<sub>Nguồn Mermaid: [images/32-03-test-vs-real-incident.mmd](images/32-03-test-vs-real-incident.mmd)</sub>
 
 - Khi test, nếu **các bước failover bị lỗi**, thì **ít nhất cũng có người ở đó để sửa**.
 - Nhờ vậy, các bước failover đã được **sửa xong**.

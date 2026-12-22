@@ -1,0 +1,7 @@
+flowchart LR
+  h2["Health Check #35;2<br/>✘ sập (không ai biết)"] -->|"giám sát"| h1["Health Check #35;1"] -->|"giám sát"| si["Service instances"]
+  h2 -.-> c1["⇒ #35;1 sập cũng không ai biết"]
+  c1 -.-> c2["⇒ service instance sập cũng không ai biết"]
+  c2 -.-> c3["⇒ chỉ biết khi KHÁCH HÀNG phàn nàn ⇒ QUÁ MUỘN"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class h2,c3 bad

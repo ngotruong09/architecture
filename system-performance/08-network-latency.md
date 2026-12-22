@@ -8,12 +8,9 @@ Phần **Serial request latency** bắt đầu với **Network latency**.
 
 Hệ thống mẫu (xem [01-example-system.md](01-example-system.md)) có **2 loại mạng**:
 
-```
-              INTERNET                         INTRANET
-Browser ◀═══════════════▶ Web App ◀────────▶ Service ◀────────▶ Database
-         (xa, nhiều hop,            (gần, nội bộ, nhanh, ổn định hơn)
-          chậm, kém ổn định)
-```
+![Internet và Intranet trong hệ thống](images/08-01-internet-vs-intranet.png)
+
+<sub>Nguồn Mermaid: [images/08-01-internet-vs-intranet.mmd](images/08-01-internet-vs-intranet.mmd)</sub>
 
 | Tiêu chí | **Internet** (Browser ↔ Web App) | **Intranet** (giao tiếp nội bộ) |
 |---------|-------------------------------|-------------------------------|
@@ -55,17 +52,9 @@ Muốn giao tiếp với server, **việc đầu tiên client phải làm là t�
 
 Giả sử **mỗi chiều mất 50 ms**, tức **1 round trip = 100 ms**:
 
-```
-Client                                     Server
-  │                                          │
-  │ ──── SYN (yêu cầu tạo kết nối) ───────▶  │  50 ms
-  │                                          │  (server tạo connection)
-  │ ◀─── SYN-ACK (xác nhận) ───────────────  │  50 ms
-  │                                          │      ═══▶ 1 round trip = 100 ms (OVERHEAD)
-  │ ──── ACK + Data (gửi kèm dữ liệu) ────▶  │  50 ms
-  │ ◀─── Response ─────────────────────────  │  50 ms
-  │                                          │      ═══▶ 1 round trip = 100 ms (công việc thật)
-```
+![TCP handshake: 1 round trip overhead](images/08-02-tcp-handshake.png)
+
+<sub>Nguồn Mermaid: [images/08-02-tcp-handshake.mmd](images/08-02-tcp-handshake.mmd)</sub>
 
 **Giải thích:**
 1. Client **gửi gói TCP** yêu cầu tạo kết nối đến server (**50 ms**).
@@ -99,15 +88,9 @@ Client                                     Server
 
 **SSL chạy trên TCP**, nên **overhead lớn hơn nhiều**:
 
-```
-Client                                     Server
-  │ ════ TCP Handshake ══════════════════▶   │  1 round trip  (100 ms)
-  │ ════ TLS: trao đổi key ══════════════▶   │  1 round trip  (100 ms)
-  │ ════ TLS: trao đổi tham số mã hóa ═══▶   │  1 round trip  (100 ms)
-  │                                          │      ═══▶ Overhead = 3 round trip = 300 ms
-  │ ──── Request ────────────────────────▶   │
-  │ ◀─── Response ───────────────────────    │  1 round trip  (100 ms)  ← công việc thật
-```
+![TLS handshake: 3 round trip overhead](images/08-03-tls-handshake.png)
+
+<sub>Nguồn Mermaid: [images/08-03-tls-handshake.mmd](images/08-03-tls-handshake.mmd)</sub>
 
 1. **Tạo TCP connection**: **1 round trip**
 2. **Tạo TLS/SSL connection**: thêm **2 round trip**, gồm:
@@ -141,18 +124,8 @@ Client                                     Server
 
 ## Tóm tắt
 
-```
-Network Latency
-│
-├── 2 loại mạng
-│     ├── Internet  (Browser ↔ Web App): xa, nhiều hop, chậm, kém ổn định
-│     └── Intranet  (nội bộ): nhanh, ổn định hơn (không phải 100%)
-│
-└── Nguồn gây latency
-      ├── 1. Data transfer latency: dữ liệu đi vật lý trên dây từ A → B
-      └── 2. Connection creation (chỉ xét TCP; HTTP chạy trên TCP)
-            ├── TCP:     1 round trip  → overhead ~100%
-            └── SSL/TLS: 3 round trip  → overhead ~300%  (rất tốn kém!)
-```
+![Tóm tắt Network Latency](images/08-04-network-latency-summary.png)
+
+<sub>Nguồn Mermaid: [images/08-04-network-latency-summary.mmd](images/08-04-network-latency-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Network latency có **2 nguồn chính**: **truyền dữ liệu trên dây** (internet chậm hơn intranet rất nhiều) và **tạo kết nối**. Tạo **TCP connection mất 1 round trip** (overhead ~100%), còn tạo **SSL/TLS connection mất 3 round trip** (overhead ~300%). Vì vậy **tạo kết nối, nhất là SSL, là việc rất tốn kém**, đặc biệt khi phải gọi nhiều lần. Bài tiếp theo sẽ bàn **các chiến lược giảm overhead mạng**.

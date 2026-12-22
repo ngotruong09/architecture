@@ -17,16 +17,9 @@
 
 ## 2. Bốn loại distributed database
 
-```
-                          DISTRIBUTED DATABASES
-                                   │
-      ┌────────────────┬───────────┴────────────┬───────────────────┐
-      ▼                ▼                        ▼                   ▼
-  KEY-VALUE       COLUMN FAMILY           DOCUMENT-ORIENTED       GRAPH
-  ✅ DynamoDB     ✅ Bigtable              ✅ MongoDB              ⏭ KHÔNG bàn
-                  ✅ Cassandra
-                  ✅ HBase
-```
+![Các loại distributed database](images/28-01-distributed-db-types.png)
+
+<sub>Nguồn Mermaid: [images/28-01-distributed-db-types.mmd](images/28-01-distributed-db-types.mmd)</sub>
 
 | Loại | Sản phẩm sẽ bàn | Có bàn không? |
 |---|---|---|
@@ -52,13 +45,9 @@
 
 ## 4. Đích đến: biết đặt database nào vào đâu
 
-```
-   DynamoDB ──► Bigtable ──► Cassandra ──► HBase ──► MongoDB
-                                                        │
-                                                        ▼
-                     HIỂU: MỖI database được thiết kế cho MỘT USE CASE nhất định
-                           ──► biết NÊN đặt database nào vào ĐÂU
-```
+![Lộ trình học các database](images/28-02-learning-path.png)
+
+<sub>Nguồn Mermaid: [images/28-02-learning-path.mmd](images/28-02-learning-path.mmd)</sub>
 
 - Khi **đã đi qua hết** các database này, ta sẽ **hiểu nên đặt một database cụ thể vào đâu**.
 - **Mỗi database được thiết kế cho một use case nhất định**. Ta muốn hiểu **use case đó là gì**, nơi **database đó phù hợp**.

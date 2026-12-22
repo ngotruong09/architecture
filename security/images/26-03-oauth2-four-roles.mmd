@@ -1,0 +1,12 @@
+flowchart TB
+  ro["<b>RESOURCE OWNER</b><br/>(User: bạn)"]
+  ua["<b>USER AGENT</b><br/>(Browser)"]
+  rs["<b>RESOURCE SERVER</b><br/>(Google: identity,<br/>mail, ảnh…)"]
+  cl["<b>CLIENT</b><br/>(Stack Overflow<br/>= bên thứ 3)"]
+  as["<b>AUTHORIZATION SERVER</b><br/>(Google, = Identity<br/>Provider)"]
+  ro -->|"dùng"| ua
+  ro -->|"sở hữu"| rs
+  ua -->|"truy cập gián tiếp qua"| cl
+  cl -->|"token"| rs
+  cl -->|"xin authorize"| as
+  as -->|"tin token do<br/>AS cấp"| rs

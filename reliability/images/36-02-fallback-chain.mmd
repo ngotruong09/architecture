@@ -1,0 +1,10 @@
+flowchart TB
+  r["Request cần Service A (circuit OPEN)"] --> q1{"① Có GIÁ TRỊ MẶC ĐỊNH (default value) dùng được?"}
+  q1 -->|"CÓ"| a1["dùng default ✅"]
+  q1 -->|"KHÔNG"| q2{"② Có GIÁ TRỊ ĐÃ CACHE (vừa gọi Service A với<br/>cùng tham số, giá trị còn trong cache)?"}
+  q2 -->|"CÓ"| a2["dùng cached value ✅"]
+  q2 -->|"KHÔNG"| q3["③ Gửi THÔNG BÁO LỖI về cho client của chính mình"] --> a3["error message ⚠️"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class a1,a2 good
+  class a3 warn

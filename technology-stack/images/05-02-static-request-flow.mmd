@@ -1,0 +1,5 @@
+flowchart LR
+  c["Client"] --> k["connection"] --> t["thread"]
+  t --> m["MEMORY<br/>(nếu file đã được cache)"] --> r["trả về client"]
+  t --> d["DISK: đọc file (CSS, JPEG…)"] --> r
+  t --> l["DISK: ghi log (có thể)"]

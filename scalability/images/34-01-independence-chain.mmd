@@ -1,0 +1,12 @@
+flowchart TB
+  is["Independent Services"]
+  vhs["Very High Scalability<br/><i>(EXTERNAL)</i>"]
+  idv["Independent Development<br/><i>(INTERNAL)</i>"]
+  idp["Independent Deployment<br/><i>(INTERNAL)</i>"]
+  fd["Frequent Deployment<br/><i>(EXTERNAL)</i>"]
+  is --> vhs
+  is -->|"là điều kiện cho"| idv
+  idv -->|"là điều kiện cho"| idp
+  idp -->|"dẫn tới"| fd
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class vhs,fd good

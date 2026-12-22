@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph MO["MONOLITH"]
+    direction TB
+    c1["Client"] -->|"session ID"| app["[ Ứng dụng ]"]
+    app -->|"tra user + role"| db[("[ DB / session ]")]
+    db --- m1["Stateful auth + RBAC là ĐỦ"]
+  end
+  subgraph MS["HỆ THỐNG LỚN (microservices)"]
+    direction TB
+    c2["Client"] -->|"token"| sa["Service A"]
+    c2 --> sb["Service B"]
+    c2 --> sc["Service C"]
+    c2 --> sn["... Service N"]
+    sb --- m2["Mỗi service phải TỰ authorize client<br/>→ cần stateless auth + một chuẩn chung"]
+  end
+  MO ~~~ MS
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class m1 good
+  class m2 warn

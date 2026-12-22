@@ -1,0 +1,7 @@
+flowchart TB
+  c["Client"] -->|"ghi"| r["REDIS (memory)"] --> d["cũng ghi xuống DISK"]
+  d --> b["BACKUP"]
+  d --> rn["restart NODE:<br/>nạp lại từ disk/backup"]
+  d --> rc["restart CẢ CLUSTER:<br/>nạp lại từ disk/backup<br/>→ KHÔNG phải warm-up lại"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class rc good

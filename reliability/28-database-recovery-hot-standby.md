@@ -43,22 +43,9 @@ Hot Standby dùng khi ta muốn:
 
 ## 4. Cách Synchronous Replication hoạt động
 
-```
-  Client                 Instance 1 (PRIMARY)          Instance 2 (SECONDARY)
-    │                            │                              │
-    │ ① Ghi (transaction)        │                              │
-    │───────────────────────────►│                              │
-    │                            │ ② Gửi transaction            │
-    │                            │─────────────────────────────►│
-    │                            │                              │ ③ Ghi vào
-    │                            │                              │   log file
-    │                            │ ④ ACK ("đã ghi xong")        │
-    │                            │◄─────────────────────────────│
-    │                            │ ⑤ Primary coi                │
-    │                            │   transaction là DONE        │
-    │ ⑥ ACK "transaction xong"   │                              │
-    │◄───────────────────────────│                              │
-```
+![Trình tự sync replication](images/28-01-sync-replication-sequence.png)
+
+<sub>Nguồn Mermaid: [images/28-01-sync-replication-sequence.mmd](images/28-01-sync-replication-sequence.mmd)</sub>
 
 Chi tiết:
 1. Client gửi **mọi request** tới **Primary**.
@@ -74,15 +61,9 @@ Chi tiết:
 
 ## 5. Khi Primary sập
 
-```
-   ┌──────────────┐              ┌──────────────────────────┐
-   │ PRIMARY  ✗   │   failover   │ SECONDARY → PRIMARY MỚI  │
-   │ (state = S)  │  ─────────►  │ (state = S, y hệt)       │
-   └──────────────┘              └──────────────────────────┘
-                                         ▲
-                                  Client chuyển sang
-                                  (VIP / Registry / DNS / Router – bài 26)
-```
+![Failover sang hot standby cùng state](images/28-02-hot-standby-failover.png)
+
+<sub>Nguồn Mermaid: [images/28-02-hot-standby-failover.mmd](images/28-02-hot-standby-failover.mmd)</sub>
 
 - Failover diễn ra, và Secondary **sẵn sàng phục vụ ngay lập tức**.
 - Downtime **chỉ gồm**:
@@ -111,10 +92,9 @@ Chi tiết:
 - Transaction chỉ được tuyên bố thành công khi ghi **thành công trên cả hai DB**.
 - Vì thế **hiệu năng ghi giảm** đi một chút.
 
-```
- Không replication:   Client ─► Primary ghi ─► ACK                     (nhanh)
- Sync replication:    Client ─► Primary ghi ─► Secondary ghi ─► ACK ─► ACK  (chậm hơn 1 round-trip)
-```
+![Chi phí độ trễ của sync replication](images/28-03-sync-latency-cost.png)
+
+<sub>Nguồn Mermaid: [images/28-03-sync-latency-cost.mmd](images/28-03-sync-latency-cost.mmd)</sub>
 
 ---
 

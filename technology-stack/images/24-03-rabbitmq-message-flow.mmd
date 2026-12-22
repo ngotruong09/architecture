@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant P as Producer
+  participant E as EXCHANGE
+  participant M as MASTER QUEUE
+  participant S as SLAVE QUEUE
+  participant C as Consumer
+  rect rgb(232, 240, 254)
+  Note over P,S: ═══════ LUỒNG ĐỒNG BỘ (synchronous) ═══════
+  P->>E: ① publish
+  E->>M: route
+  M->>M: ② lưu xuống DISK (bỏ qua nếu TRANSIENT)
+  M->>S: ③ REPLICATE (SLAVE lưu vào queue của nó)
+  M-->>P: ④ ACK: 'queue nhận trách nhiệm giao message'
+  end
+  rect rgb(232, 245, 233)
+  Note over M,C: ═══════ LUỒNG BẤT ĐỒNG BỘ (asynchronous) ═══════
+  M->>C: ⑤ lấy message từ memory, PUSH (Consumer chưa sẵn sàng thì CHỜ)
+  C->>C: xử lý xong
+  C-->>M: ⑥ ACK: 'đã nhận, đã xử lý'
+  M->>M: ⑦ XÓA message khỏi MEMORY + DISK
+  M->>S: báo SLAVE
+  S->>S: SLAVE cũng XÓA
+  end

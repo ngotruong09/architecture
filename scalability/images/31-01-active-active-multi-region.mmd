@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph na["North America DC"]
+    direction TB
+    wa1["Web App → Services"] --> m1[("MASTER")]
+    m1 -->|"sync"| b1[("Backup")]
+    m1 -->|"async"| r11[("Read Rep.")] & r12[("Read Rep.")]
+  end
+  subgraph ap["APAC DC"]
+    direction TB
+    wa2["Web App → Services"] --> m2[("MASTER")]
+    m2 -->|"sync"| b2[("Backup")]
+    m2 -->|"async"| r21[("Read Rep.")] & r22[("Read Rep.")]
+  end
+  una["Users North America"] --> wa1
+  uap["Users APAC"] --> wa2
+  m1 <==>|"MASTER–MASTER<br/>ASYNC"| m2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class m1,m2 good

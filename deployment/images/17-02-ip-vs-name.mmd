@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph BAD["❌ Code phụ thuộc IP"]
+    direction TB
+    b1["http://10.0.2.21:8080/orders"]
+    b2["HỎNG 💥"]
+    b1 -->|"IP thay đổi (instance mới, máy mới)"| b2
+  end
+  subgraph GOOD["✅ Code dùng TÊN"]
+    direction TB
+    g1["http://order-service:8080/orders"]
+    g2["order-service → 10.0.2.xx (IP hiện tại) ✅"]
+    g1 -->|"DNS nội bộ resolve"| g2
+  end
+  BAD ~~~ GOOD
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class b1,b2 bad
+  class g1,g2 good

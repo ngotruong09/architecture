@@ -1,0 +1,10 @@
+flowchart TB
+  o["Output"] --> es["Elasticsearch: ĐÃ nhận ✓"]
+  es -.->|"ack đang trên đường về..."| dead["Logstash CHẾT ✗<br/>(chưa nhận ack, chưa xóa khỏi queue)"]
+  dead --> rs["Logstash khởi động lại"] --> re["gửi LẠI event đó"] --> dup["Elasticsearch nhận LẦN 2 (trùng!)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class es good
+  class dead bad
+  class dup warn

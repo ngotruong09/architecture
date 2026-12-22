@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph R1["Request #1: cần file .jpeg"]
+    direction LR
+    c1["Client"] --> a1["Apache"] --> m1{"RAM? ✗"} --> d1["HARD DISK<br/>(I/O chậm)"] --> s1["lưu vào RAM"] --> r1["trả về client"]
+  end
+  subgraph R2["Request #2: cùng file .jpeg"]
+    direction LR
+    c2["Client"] --> a2["Apache"] --> m2{"RAM? ✓"} --> r2["trả về client (NHANH)"]
+  end
+  R1 --> R2
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d1 bad
+  class r2 good

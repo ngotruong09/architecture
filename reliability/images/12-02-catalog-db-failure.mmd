@@ -1,0 +1,12 @@
+flowchart LR
+  w1["Web App"] --> cs["Catalog Svc<br/>✘ không hiển thị được sản phẩm"] --> cdb[("[Catalog DB] ✘ SẬP")]
+  w2["Web App"] --> os["Order Svc"] --> odb[("[Order DB] ✔<br/>(vẫn chạy được một số chức năng)")]
+  r["⇒ Hệ thống hoạt động MỘT PHẦN ⇒ business bị ảnh hưởng"]
+  cdb ~~~ r
+  odb ~~~ r
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class cs,cdb bad
+  class odb good
+  class r warn

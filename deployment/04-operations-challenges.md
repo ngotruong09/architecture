@@ -6,24 +6,9 @@
 
 ## 1. Bức tranh tổng thể: từ Development sang Operations
 
-```
- ════════════════ DEVELOPMENT ════════════════        ═══════════════════════════ OPERATIONS ═══════════════════════════
+![Vòng đời Development và Operations](images/04-01-dev-ops-lifecycle.png)
 
-  ┌──────┐  ┌───────┐  ┌──────┐  ┌──────────┐  ship  ┌───────────┐  ┌───────────┐  ┌───────────────────────────────────┐
-  │ Code │─►│ Build │─►│ Test │─►│ Package  │───────►│ Provision │─►│ Configure │─►│ DEPLOY (rollout)                  │
-  └──────┘  └───────┘  └──────┘  │ jar/war/ │        │ HW + SW   │  │ software  │  └────────────────┬──────────────────┘
-                                 │ container│        └───────────┘  └───────────┘                   │
-                                 │ /VM image│                                                      ▼
-                                 └──────────┘                       ┌───────────────────────────────────────────────┐
-                                      ▲                             │ LOGGING  ──►  MONITORING                      │
-                                      │                             │               • liveness  • load              │
-                                      │  sửa lỗi (khi cần gấp)       │               • performance • security events │
-                                      │  → deliverable mới → rollout │               • correctness                   │
-                                      │                             └──────┬──────────────┬──────────────┬──────────┘
-                                      │                                    ▼              ▼              ▼
-                                      └────────────────────────────── ROLLBACK        SCALE          BACKUP /
-                                                                      (khi có lỗi)    up / down      RESTORE
-```
+<sub>Nguồn Mermaid: [images/04-01-dev-ops-lifecycle.mmd](images/04-01-dev-ops-lifecycle.mmd)</sub>
 
 ### 1.1. Phía Development (quen thuộc)
 
@@ -67,19 +52,9 @@ Cũng bắt đầu **ngay lập tức**. Có thể dựa trên **log**, hoặc *
 
 ## 3. Rollout và Rollback
 
-```
-  ROLLOUT (deploy bản mới)
-       │
-       ▼
-  MONITOR "QUYẾT LIỆT" (aggressively)
-       │
-       ├── ổn ✅ ──► tiếp tục vận hành
-       │
-       └── có lỗi ❌ ──► ROLLBACK ngay (hành động TỨC THỜI duy nhất)
-                              │
-                              ├── lỗi cần sửa GẤP ──► Development sửa nhanh ──► deliverable mới ──► ROLLOUT lại
-                              └── không gấp ──────► Development sửa khi thuận tiện
-```
+![Rollout, monitor và rollback](images/04-02-rollout-monitor-rollback.png)
+
+<sub>Nguồn Mermaid: [images/04-02-rollout-monitor-rollback.mmd](images/04-02-rollout-monitor-rollback.mmd)</sub>
 
 - Một lần deploy gọi là **rollout**. Việc **đầu tiên** sau rollout là **giám sát hệ thống thật sát sao**.
 - **Phát hiện vấn đề** thì hệ thống **rollback** về bản cũ.
@@ -127,18 +102,9 @@ Các bài tiếp theo sẽ xem **cách thiết kế hoặc kiến trúc hệ th�
 
 Nếu **ghép** quy trình **phát triển** và **vận hành** lại, cho chúng chạy trong **một vòng khép kín (closed loop)** và **tự động**, ta có **DevOps**.
 
-```
-                 ┌──────────── PHÁT TRIỂN (tự động) ────────────┐
-                 │  develop → test → package → ship              │
-                 ▼                                               │
-     ┌──────────────────────┐                        ┌───────────┴──────────┐
-     │   DEV                │      VÒNG KHÉP KÍN     │   OPS                │
-     │                      │◄──── phản hồi lỗi ─────│                      │
-     └──────────────────────┘                        └──────────────────────┘
-                 │                                               ▲
-                 └──────────── VẬN HÀNH (tự động) ───────────────┘
-                    deploy → log → monitor → scale → failover → rollback
-```
+![Vòng khép kín DevOps](images/04-03-devops-closed-loop.png)
+
+<sub>Nguồn Mermaid: [images/04-03-devops-closed-loop.mmd](images/04-03-devops-closed-loop.mmd)</sub>
 
 | Bước | Tự động thế nào |
 |---|---|

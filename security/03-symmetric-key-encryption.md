@@ -6,13 +6,9 @@
 
 ## 1. Bối cảnh: giao tiếp qua mạng công cộng
 
-```
-  ┌──────────┐                 PUBLIC INTERNET                 ┌─────────────────┐
-  │ Browser  │ ◄─────────────────────────────────────────────► │ Web Application │
-  │(external │          👤 👤 👤  ai có quyền truy cập          │ (của ta)        │
-  │ client)  │              đường mạng đều đọc được dữ liệu     │                 │
-  └──────────┘                                                 └─────────────────┘
-```
+![Browser và Web App qua Internet công cộng](images/03-01-public-internet.png)
+
+<sub>Nguồn Mermaid: [images/03-01-public-internet.mmd](images/03-01-public-internet.mmd)</sub>
 
 - Một component của hệ thống (ở đây là **Web Application**) giao tiếp với một **client bên ngoài** (**Browser**).
   - Tình huống này cũng có thể xảy ra giữa **hai component nội bộ** (private) bất kỳ.
@@ -35,18 +31,9 @@
 
 ### 2.2. Mã hóa và giải mã
 
-```
-                 ┌──────────────────────┐
-  PLAIN TEXT ──► │ Thuật toán mã hóa     │ ──► CIPHER TEXT
-  "password123"  │ (cipher algorithm)   │     "x9#Lq2@vR8..."
-                 │        + 🔑 KEY       │     (encrypted text)
-                 └──────────────────────┘
+![Mã hóa và giải mã](images/03-02-encrypt-decrypt.png)
 
-                 ┌──────────────────────┐
-  CIPHER TEXT ─► │ Thuật toán giải mã    │ ──► PLAIN TEXT
-  "x9#Lq2@vR8..."│        + 🔑 KEY       │     "password123"
-                 └──────────────────────┘
-```
+<sub>Nguồn Mermaid: [images/03-02-encrypt-decrypt.mmd](images/03-02-encrypt-decrypt.mmd)</sub>
 
 | Thuật ngữ | Nghĩa |
 |-----------|-------|
@@ -62,28 +49,17 @@
 
 > Nếu dùng **CÙNG MỘT KEY** để **mã hóa** và **giải mã**, key đó gọi là **Symmetric Key** (khóa đối xứng).
 
-```
-        🔑 KEY A                         🔑 KEY A  (cùng một khóa)
-           │                                │
-  plain ──[mã hóa]──► cipher ──────► [giải mã]──► plain
-```
+![Mã hóa đối xứng dùng cùng một khóa](images/03-03-symmetric-same-key.png)
+
+<sub>Nguồn Mermaid: [images/03-03-symmetric-same-key.mmd](images/03-03-symmetric-same-key.mmd)</sub>
 
 ---
 
 ## 3. Dùng Symmetric Key để bảo mật giao tiếp Client ↔ Server
 
-```
-  ┌──────────┐                                                   ┌─────────────────┐
-  │ Browser  │   🔑 giữ KEY A                     🔑 giữ KEY A    │ Web Application │
-  │          │                                                   │                 │
-  │ "pass123"│──mã hóa──► "x9#Lq2@..." ──────────────────────────►│──giải mã──►     │
-  │          │                  ▲                                │   "pass123" ✅  │
-  │          │                  │ 👤 MITM chặn được,             │                 │
-  │          │                  │    nhưng KHÔNG hiểu            │                 │
-  │          │                                                   │                 │
-  │ "OK" ✅  │◄──giải mã── "7Fk!pQ..." ◄────────────────mã hóa───│ "OK"            │
-  └──────────┘                                                   └─────────────────┘
-```
+![Trao đổi dữ liệu bằng khóa đối xứng](images/03-04-symmetric-browser-webapp.png)
+
+<sub>Nguồn Mermaid: [images/03-04-symmetric-browser-webapp.mmd](images/03-04-symmetric-browser-webapp.mmd)</sub>
 
 **Client gửi lên Server:**
 1. Browser gửi thông tin bí mật, ví dụ **password**.
@@ -113,15 +89,9 @@
 
 ### Vấn đề
 
-```
-                                        ┌──────────────────┐
-  👤 Client 1 (lạ) ◄── 🔑 KEY A ─────────│                  │
-  👤 Client 2 (lạ) ◄── 🔑 KEY A ─────────│ Web Application  │
-  😈 Kẻ xấu (cũng là "client") ◄─ 🔑 KEY A│  (bí mật = KEY A)│
-  👤 Client N (lạ) ◄── 🔑 KEY A ─────────│                  │
-                                        └──────────────────┘
-        ⚠️ Bí mật đã phát cho TẤT CẢ mọi người ⇒ không còn là bí mật!
-```
+![Vấn đề phân phối khóa đối xứng](images/03-05-shared-key-problem.png)
+
+<sub>Nguồn Mermaid: [images/03-05-shared-key-problem.mmd](images/03-05-shared-key-problem.mmd)</sub>
 
 - Dùng symmetric key nghĩa là phải **chia sẻ key** (bí mật) cho **client không đáng tin**.
 - Trường hợp ứng dụng chỉ có **rất ít client** và **tất cả đều đáng tin**: **có thể** chia sẻ key.

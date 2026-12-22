@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph F1[" "]
+    direction LR
+    p["10.000 người chơi"] --> s["server tính điểm liên tục"]
+  end
+  subgraph F2[" "]
+    direction LR
+    pb["PUBLISH 'leaderboard mới'"] --> r["Redis Pub/Sub"] --> pu["PUSH tới mọi người chơi<br/>(đang kết nối)"]
+  end
+  subgraph QA[" "]
+    direction LR
+    q1["Lỡ 1 bản cập nhật?"] --> a1["KHÔNG SAO: bản tiếp theo<br/>đến ngay và MỚI HƠN"]
+    q2["Giao lại bản CŨ?"] --> a2["VÔ NGHĨA: cái cần là<br/>TRẠNG THÁI MỚI NHẤT"]
+  end
+  F1 -->|"leaderboard (TOP 10) đổi MỖI GIÂY"| F2
+  F2 ~~~ QA
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class a1 good
+  class a2 bad

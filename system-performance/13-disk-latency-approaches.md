@@ -8,14 +8,9 @@ Bài trước ([12-disk-latency.md](12-disk-latency.md)) đã chỉ ra **3 nơi 
 
 ## Sequential I/O và Random I/O
 
-```
-Sequential I/O (tuần tự):           Random I/O (ngẫu nhiên):
-┌──┬──┬──┬──┬──┬──┬──┬──┐           ┌──┬──┬──┬──┬──┬──┬──┬──┐
-│1 │2 │3 │4 │5 │6 │  │  │           │  │2 │  │  │1 │  │3 │  │
-└──┴──┴──┴──┴──┴──┴──┴──┘           └──┴──┴──┴──┴──┴──┴──┴──┘
- ghi lần lượt, nối tiếp nhau          ghi/đọc nhảy lung tung các vị trí
-        ⚡ RẤT NHANH                           🐢 CHẬM
-```
+![Sequential I/O so với Random I/O](images/13-01-sequential-vs-random-io.png)
+
+<sub>Nguồn Mermaid: [images/13-01-sequential-vs-random-io.mmd](images/13-01-sequential-vs-random-io.mmd)</sub>
 
 | | **Sequential I/O** | **Random I/O** |
 |-|------------------|---------------|
@@ -34,13 +29,9 @@ Sequential I/O (tuần tự):           Random I/O (ngẫu nhiên):
 
 **Vấn đề:** CPU đang tính toán thì phải ghi log, rồi lại tính toán, rồi lại ghi log...
 
-```
-❌ Xen kẽ:   [Tính] → [Log] → [Tính] → [Log] → [Tính] → [Log] → [Tính] → [Log]
-             ↑ context switch nhiều lần → rất kém hiệu quả
+![Ghi log xen kẽ so với gộp lại](images/13-02-batch-logging.png)
 
-✅ Gộp lại:  [Tính] → [Tính] → [Tính] → [Tính] → [Log ×4 một lần]
-             ↑ ít context switch hơn
-```
+<sub>Nguồn Mermaid: [images/13-02-batch-logging.mmd](images/13-02-batch-logging.mmd)</sub>
 
 - Xen kẽ **tính toán, ghi log, tính toán, ghi log...** gây **context switching nhiều lần**, và đó là cách ghi log **rất kém hiệu quả**.
 - 👉 **Ghi được càng nhiều dữ liệu log trong một lần càng tốt**. Ví dụ: thay vì gọi **4 lệnh log riêng lẻ**, hãy **gộp thành 1 lệnh**. Việc này **giảm chi phí context switching**.
@@ -49,15 +40,9 @@ Sequential I/O (tuần tự):           Random I/O (ngẫu nhiên):
 
 ### Cơ chế
 
-```
-Main thread (xử lý chính)              Logger thread (chuyên ghi log)
-    │                                        │
-    │ ── tính toán ──                        │
-    │ ── cần log → đẩy data ──────────────▶  │ ── ghi xuống disk (có thể bị block)
-    │ ── tính toán tiếp (KHÔNG rời CPU) ──   │
-    │ ── cần log → đẩy data ──────────────▶  │ ── ghi xuống disk
-    │ ── tính toán tiếp ──                   │
-```
+![Main thread đẩy log cho logger thread](images/13-03-async-logger-thread.png)
+
+<sub>Nguồn Mermaid: [images/13-03-async-logger-thread.mmd](images/13-03-async-logger-thread.mmd)</sub>
 
 - **Main thread** đang tính toán mà cần ghi log, thì **chuyển dữ liệu cần log sang một thread khác**.
 - **Logger thread** làm việc ghi log:
@@ -105,17 +90,9 @@ Main thread (xử lý chính)              Logger thread (chuyên ghi log)
 
 Thêm một thành phần đặc biệt là **Reverse Proxy** (sẽ bàn kỹ ở phần **Scalability**). Có thể coi nó là **một máy khác đứng ở giữa**.
 
-```
-TRƯỚC:
-Browser ──▶ Web App  (phục vụ CẢ static lẫn dynamic)
+![Trước và sau khi dùng Reverse Proxy cho static content](images/13-04-reverse-proxy-static.png)
 
-SAU:
-                         ┌──────────────── static (JS/CSS/img/HTML) ──▶ phục vụ từ
-                         │                                              Memory (hoặc Disk)
-Browser ──▶ Reverse Proxy ┤
-                         │
-                         └──────────────── dynamic ──▶ Web App ──▶ Service ──▶ DB
-```
+<sub>Nguồn Mermaid: [images/13-04-reverse-proxy-static.mmd](images/13-04-reverse-proxy-static.mmd)</sub>
 
 | Loại dữ liệu | Là gì | Ai phục vụ |
 |-------------|------|-----------|
@@ -181,13 +158,9 @@ Chúng **chuyên về việc phục vụ web content**.
 
 **Vì sao denormalize giúp giảm disk I/O?**
 
-```
-Normalized:                          Denormalized:
-Table A ──┐                          ┌───────────────────────┐
-Table B ──┼── JOIN → nhiều I/O       │ 1 bảng, 1 dòng chứa   │ → 1 I/O
-Table C ──┘   (disk phải quay        │ đủ dữ liệu cần lấy    │
-              tới nhiều chỗ)         └───────────────────────┘
-```
+![Normalized so với Denormalized: số I/O](images/13-05-normalized-vs-denormalized.png)
+
+<sub>Nguồn Mermaid: [images/13-05-normalized-vs-denormalized.mmd](images/13-05-normalized-vs-denormalized.mmd)</sub>
 
 - Dữ liệu **nằm rải ở nhiều bảng** thì lấy ra **phải vào nhiều bảng**. Việc này cần **disk quay (disk rotation)** tới nhiều chỗ, tức **nhiều I/O riêng biệt**, và **tốn thời gian hơn nhiều** so với **một I/O duy nhất**.
 - **Denormalize** thì **lấy được dữ liệu từ một dòng của một bảng**.
@@ -204,13 +177,9 @@ Table C ──┘   (disk phải quay        │ đủ dữ liệu cần lấy  
 
 - Index giúp **bỏ qua rất nhiều dữ liệu không cần duyệt** khi lấy dữ liệu.
 
-```
-❌ Không có index:  Full Table Scan, duyệt TOÀN BỘ bảng trên disk để tìm 1 dòng
-                    [█][█][█][█][█][█][█][█][█][█] ... → rất nhiều I/O
+![Full table scan so với dùng index](images/13-06-index-vs-full-scan.png)
 
-✅ Có index:        Index → biết CHÍNH XÁC vị trí trên disk → đi thẳng tới bản ghi
-                    [Index] ───────────────▶ [█]   → rất ít I/O
-```
+<sub>Nguồn Mermaid: [images/13-06-index-vs-full-scan.mmd](images/13-06-index-vs-full-scan.mmd)</sub>
 
 - **Trường hợp xấu nhất:** bảng **không có index** cho tiêu chí đang tìm, nên phải **quét toàn bộ bảng (full table scan)**.
 - **Có index** trên **tiêu chí lọc (filter criteria)**:
@@ -256,13 +225,9 @@ Table C ──┘   (disk phải quay        │ đủ dữ liệu cần lấy  
 - **Lợi ích:** cho phép **đọc dữ liệu song song**, nên **I/O nhanh hơn**.
 - ⚠️ RAID **không trực tiếp giảm latency** của từng thao tác. Nhưng vì latency đó giờ được **song song hóa**, **tổng thời gian tiêu tốn giảm xuống**.
 
-```
-1 đĩa:      [Disk] ── đọc A, B, C, D tuần tự ──▶ 4 × t
-RAID:       [Disk1] ── A ─┐
-            [Disk2] ── B ─┤ song song ──▶ ~1 × t
-            [Disk3] ── C ─┤
-            [Disk4] ── D ─┘
-```
+![Đọc tuần tự 1 đĩa so với RAID song song](images/13-07-raid-parallel-read.png)
+
+<sub>Nguồn Mermaid: [images/13-07-raid-parallel-read.mmd](images/13-07-raid-parallel-read.mmd)</sub>
 
 ---
 
@@ -286,31 +251,8 @@ RAID:       [Disk1] ── A ─┐
 
 ## Tóm tắt
 
-```
-Giảm Disk Latency
-│
-├── 1. Logging
-│     ├── Sequential write → bản chất đã nhanh (khác random I/O)
-│     ├── Gộp nhiều log thành một lần ghi → ít context switching
-│     └── Async logging → giao cho logger thread, main thread giữ CPU
-│           ⚠️ crash có thể mất vài log cuối
-│
-├── 2. Web content (static files)
-│     └── Reverse Proxy (Nginx, Varnish)
-│           ├── Tách static (proxy) / dynamic (web app)
-│           ├── Phục vụ static từ memory
-│           └── Có sẵn page cache, zero copy
-│
-├── 3. Database
-│     ├── Caching → không đến DB
-│     ├── Denormalization → CHỈ khi load test cho thấy disk I/O là vấn đề
-│     ├── Indexes → tránh full table scan, tránh index sai
-│     └── Query optimization → đi đôi với schema optimization
-│
-└── 4. Phần cứng
-      ├── SSD → latency rất thấp
-      ├── IOPS cao → cho random I/O
-      └── RAID (striping + mirroring) → đọc song song
-```
+![Tóm tắt cách giảm Disk Latency](images/13-08-reduce-disk-latency.png)
+
+<sub>Nguồn Mermaid: [images/13-08-reduce-disk-latency.mmd](images/13-08-reduce-disk-latency.mmd)</sub>
 
 > 💡 **Ý chính:** **Logging** bản chất đã nhanh vì là ghi tuần tự, chỉ cần **gộp log** và **ghi bất đồng bộ**. **Static content** nên được phục vụ bởi **reverse proxy chuyên dụng** (Nginx, Varnish), thứ phục vụ từ memory. **Database** thì **cache** để tránh truy cập, tối ưu **index và query**, và chỉ **denormalize khi load test chứng minh disk I/O là vấn đề**. Ở mức **phần cứng** thì dùng **SSD**, ổ **IOPS cao**, và **RAID** để đọc song song. Đây chưa phải là tất cả, nhưng là **điểm khởi đầu tốt** để nghĩ về việc giảm disk latency.

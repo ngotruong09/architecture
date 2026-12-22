@@ -1,0 +1,12 @@
+flowchart LR
+  req["Requests<br/>(không routing)"]
+  i1["Web App Instance 1"]
+  i2["Web App Instance 2"]
+  i3["Web App Instance 3"]
+  sc[("<b>SHARED CACHE (external)</b><br/>Redis / Memcached<br/>[A][B][C][D] ← KHÔNG trùng<br/>(có thể cluster, scale out)")]
+  req --> i1 & i2 & i3
+  i1 & i2 & i3 --> hop["+1 network hop"] --> sc
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class sc good
+  class hop warn

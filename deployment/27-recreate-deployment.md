@@ -15,20 +15,9 @@
 
 ## 2. Các bước
 
-```
- ① Ban đầu          [v1] [v1] [v1] [v1]          ← đang phục vụ
-                          │
- ② TẮT toàn bộ v1   [ ✖ ] [ ✖ ] [ ✖ ] [ ✖ ]       ┐
-                          │                        │
- ③ CHỜ mọi request  ⏳ request trong hệ thống      │
-    được xử lý hết       được "xả" hết (flush)     │  ⛔ DOWNTIME
-                          │                        │
- ④ MIGRATION        🗄️ migrate database /          │
-                       biến đổi dữ liệu,           │
-                       hoàn tất mọi cấu hình       │
-                          │                        ┘
- ⑤ BẬT v2           [v2] [v2] [v2] [v2]          ← phục vụ trở lại
-```
+![Các bước recreate deployment](images/27-01-recreate-steps.png)
+
+<sub>Nguồn Mermaid: [images/27-01-recreate-steps.mmd](images/27-01-recreate-steps.mmd)</sub>
 
 1. Ví dụ có **4 node** đang chạy **v1** (bản cũ).
 2. **Tắt toàn bộ** các node đó.

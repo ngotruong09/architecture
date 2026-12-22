@@ -6,15 +6,9 @@ Bài trước ([18-concurrency-amdahl-law.md](18-concurrency-amdahl-law.md)) cho
 
 ### Serial portion dẫn đến Queuing như thế nào?
 
-```
-                     ┌─────────────────────────┐
-Thread 1 ──(lock) ──▶│  SYNCHRONIZED PORTION   │──▶
-Thread 2 ── chờ ──┐  │  (chỉ 1 thread mỗi lúc) │
-Thread 3 ── chờ ──┤  └─────────────────────────┘
-Thread 4 ── chờ ──┘
-          ▲
-       QUEUING (xếp hàng chờ lock)
-```
+![Queuing chờ lock vào synchronized portion](images/19-01-lock-queuing.png)
+
+<sub>Nguồn Mermaid: [images/19-01-lock-queuing.mmd](images/19-01-lock-queuing.mmd)</sub>
 
 - Code có **đoạn synchronized (serialized portion)**.
 - **Mỗi thread phải lấy lock** thì **mới vào được** đoạn đó.
@@ -36,21 +30,9 @@ Thread 4 ── chờ ──┘
 
 ### Bối cảnh: kiến trúc bộ nhớ đa processor
 
-```
-┌──────────────┐   ┌──────────────┐   ┌──────────────┐
-│  Processor 1 │   │  Processor 2 │   │  Processor 3 │
-│   Thread 1   │   │   Thread 2   │   │   Thread 3   │
-│ ┌──────────┐ │   │ ┌──────────┐ │   │ ┌──────────┐ │
-│ │ L1/L2    │ │   │ │ L1/L2    │ │   │ │ L1/L2    │ │  ◀── RIÊNG cho từng processor
-│ │ cache    │ │   │ │ cache    │ │   │ │ cache    │ │      (không dùng chung)
-│ │  x = 5   │ │   │ │  x = 5   │ │   │ │  x = 5   │ │
-│ └──────────┘ │   │ └──────────┘ │   │ └──────────┘ │
-└──────┬───────┘   └──────┬───────┘   └──────┬───────┘
-       └──────────────────┼──────────────────┘
-                 ┌────────▼─────────┐
-                 │   MAIN MEMORY    │  ◀── DÙNG CHUNG
-                 └──────────────────┘
-```
+![Cache L1/L2 riêng và main memory dùng chung](images/19-02-cpu-caches-main-memory.png)
+
+<sub>Nguồn Mermaid: [images/19-02-cpu-caches-main-memory.mmd](images/19-02-cpu-caches-main-memory.mmd)</sub>
 
 - Ứng dụng **multi-threaded**, có **nhiều thread chạy trên nhiều processor** (ví dụ 3 thread trên 3 processor).
 - Các thread **dùng chung main memory**.
@@ -67,14 +49,9 @@ Thread 4 ── chờ ──┘
 - Khi muốn biến **luôn có giá trị hiện tại thống nhất giữa mọi thread**, ta **khai báo nó là `volatile`**.
 - Khi đó, nếu biến bị **sửa ở một processor**, thì **cache của các processor khác cũng phải được làm mới (refresh)**.
 
-```
-Thread 1 (P1) sửa: x = 10
-        │
-        ├──▶ P2 cache: x = 5  ──refresh──▶ x = 10
-        └──▶ P3 cache: x = 5  ──refresh──▶ x = 10
-                     ▲
-            CHI PHÍ COHERENCE
-```
+![Chi phí coherence khi sửa biến dùng chung](images/19-03-coherence-refresh.png)
+
+<sub>Nguồn Mermaid: [images/19-03-coherence-refresh.mmd](images/19-03-coherence-refresh.mmd)</sub>
 
 > 🔑 **Coherence** là việc **giữ giá trị của biến dùng chung nhất quán giữa cache của nhiều processor**, và việc này **tốn chi phí hiệu năng**.
 
@@ -90,21 +67,9 @@ Khi ứng dụng có **nhiều biến dùng chung (shared variables)** và **s�
 
 ### Queuing và Coherence: khác biệt then chốt
 
-```
-Throughput
-   │
-   │                    ___________________  ← QUEUING: nằm ngang, KHÔNG BAO GIỜ đi xuống
-   │               __──
-   │           _──      ___
-   │        _─      _──    ──__
-   │      _─      _─           ──__          ← COHERENCE: lên tới đỉnh rồi ĐI XUỐNG
-   │    _─      _─                 ──__
-   │   ╱      _─                       ──
-   │  ╱     _─
-   │ ╱    _─
-   │╱   _─
-   └───────────────────────────────────────▶ Số thread / processor / user
-```
+![Đồ thị throughput: queuing và coherence](images/19-04-queuing-vs-coherence-curve.png)
+
+<sub>Nguồn Mermaid: [images/19-04-queuing-vs-coherence-curve.mmd](images/19-04-queuing-vs-coherence-curve.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 | Hiệu ứng | Đồ thị throughput khi tăng thread/processor/user |
 |---------|-----------------------------------------------|
@@ -159,23 +124,8 @@ $$
 
 ## Tóm tắt
 
-```
-Giới hạn Concurrency
-│
-├── 1. QUEUING
-│     ├── Do: serial portion (lock, synchronized) → thread xếp hàng chờ
-│     ├── Định luật: Amdahl's Law
-│     └── Đồ thị: nằm ngang, KHÔNG đi xuống
-│
-├── 2. COHERENCE
-│     ├── Do: biến dùng chung (vd: volatile) phải đồng bộ giữa L1/L2 cache
-│     │       của nhiều processor → sửa 1 nơi, refresh ở mọi nơi
-│     ├── Cao khi: nhiều shared variable + sửa thường xuyên
-│     └── Đồ thị: ĐI XUỐNG khi tăng thread/processor/user  🔴
-│
-└── Universal Scalability Law = Queuing + Coherence
-      C(N) = N / (1 + α(N−1) + βN(N−1))
-      → Muốn highly concurrent: giảm CẢ queuing LẪN coherence
-```
+![Tóm tắt giới hạn Concurrency](images/19-05-concurrency-limits-summary.png)
+
+<sub>Nguồn Mermaid: [images/19-05-concurrency-limits-summary.mmd](images/19-05-concurrency-limits-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Có **2 thứ giới hạn concurrency**. **Queuing** (do lock/synchronized) làm throughput **nằm ngang**, và đã được Amdahl mô tả. **Coherence** (do phải đồng bộ biến dùng chung giữa cache riêng của từng processor) **còn tệ hơn**: nó làm throughput **đi xuống** khi tăng thread hay processor. **Universal Scalability Law** kết hợp cả hai. Nếu thấy **throughput giảm khi tăng song song**, đó là **dấu hiệu của coherence**. Muốn hệ thống **highly concurrent** thì phải **giảm cả queuing lẫn coherence**.

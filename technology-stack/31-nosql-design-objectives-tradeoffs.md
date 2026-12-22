@@ -18,16 +18,9 @@
 
 ## 2. ① Scalability: scale NGANG trên COMMODITY HARDWARE
 
-```
-   RDBMS                                         NoSQL
-   ──────                                        ─────
-   ┌──────────────────────────┐                  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐
-   │  1 MÁY RẤT MẠNH,          │                  │ node │ │ node │ │ node │ │ node │ ...
-   │  RẤT TIN CẬY (đắt)        │                  └──────┘ └──────┘ └──────┘ └──────┘
-   │  scale DỌC                │                  commodity hardware (rẻ), scale NGANG
-   └──────────────────────────┘                  dữ liệu PHÂN VÙNG trên nhiều node
-   reliability nằm ở PHẦN CỨNG                   reliability nằm ở PHẦN MỀM
-```
+![RDBMS scale dọc vs NoSQL scale ngang](images/31-01-rdbms-vs-nosql-hardware.png)
+
+<sub>Nguồn Mermaid: [images/31-01-rdbms-vs-nosql-hardware.mmd](images/31-01-rdbms-vs-nosql-hardware.mmd)</sub>
 
 - **Mục tiêu thiết kế lớn nhất** của NoSQL: **scalability**.
 - Ta biết RDBMS **không scale ngang được**. NoSQL **được tạo ra với scale ngang làm trọng tâm**: **phân vùng dữ liệu trên nhiều node** chạy trên **commodity hardware** (phần cứng phổ thông).
@@ -94,15 +87,9 @@
 
 ## 5. ④ Performance: AGGREGATE SCHEMA phi chuẩn hóa
 
-```
-   Biết trước QUERY PATTERN ──► thiết kế AGGREGATE SCHEMA (phi chuẩn hóa) theo đó
-                                       │
-                     ┌─────────────────┴──────────────────┐
-                     ▼                                    ▼
-      Query DỰA TRÊN KEY, đúng pattern        Query "nghĩ ra SAU" (afterthought),
-      ──► lấy CẢ cấu trúc 1 lần,              không dựa trên key
-          KHÔNG join ✅ NHANH                 ──► chậm, hoặc KHÔNG LÀM ĐƯỢC ❌
-```
+![Query theo key vs query nghĩ ra sau](images/31-02-query-pattern-tradeoff.png)
+
+<sub>Nguồn Mermaid: [images/31-02-query-pattern-tradeoff.mmd](images/31-02-query-pattern-tradeoff.mmd)</sub>
 
 - Để **tăng performance**, NoSQL dùng **Aggregate Schema**, **phi chuẩn hóa cao**.
 - Nó **hợp với một số loại query** cần **cấu trúc phi chuẩn hóa**: lấy được **cả cấu trúc phi chuẩn hóa** đó **mà không cần join**.
@@ -123,13 +110,9 @@
 
 ## 6. ⑤ Chủ yếu dựa trên MEMORY
 
-```
-   node 1: RAM nhỏ ┐
-   node 2: RAM nhỏ │
-   node 3: RAM nhỏ ├──► GỘP LẠI = LƯỢNG MEMORY KHỔNG LỒ
-     ...           │
-   node N: RAM nhỏ ┘
-```
+![Gộp RAM nhiều node thành memory khổng lồ](images/31-03-aggregate-memory.png)
+
+<sub>Nguồn Mermaid: [images/31-03-aggregate-memory.mmd](images/31-03-aggregate-memory.mmd)</sub>
 
 - Một điểm **thông minh** nữa: NoSQL **chủ yếu dựa trên memory**. Có được vì chúng **phân vùng ngang**.
 - Chạy trên **rất nhiều máy** nên **dễ có nhiều memory** dưới dạng **memory gộp (aggregate memory)**.

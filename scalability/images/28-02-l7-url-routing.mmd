@@ -1,0 +1,4 @@
+flowchart LR
+  c["Client"] --> lb["L7 LB: đọc URL"]
+  lb -->|"(hotel.com/reserve)"| wa["Web Application"]
+  lb -->|"(images.hotel.com/*)"| cs["Content Server<br/>(static storage)"]

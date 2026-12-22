@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph UW["User ↔ Web"]
+    direction TB
+    a1["Server: 📜 cert   ✅"] ~~~ a2["Client: (không cert)"] ~~~ a3["⇒ sau handshake: user gửi username/pass"]
+  end
+  subgraph SS["Service ↔ Service"]
+    direction TB
+    b1["Server: 📜 cert   ✅"] ~~~ b2["Client: 📜 cert   ✅  (mutual TLS)"] ~~~ b3["⇒ hai bên xác thực nhau ngay trong TLS"]
+  end
+  UW ~~~ SS

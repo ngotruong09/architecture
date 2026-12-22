@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph CA["Châu lục A (chính)"]
+    direction TB
+    db["DB → [backup]"]
+    x["💥 thảm họa"]
+    db ~~~ x
+  end
+  subgraph CB["Châu lục B (chỉ lưu trữ)"]
+    direction TB
+    bs[("📦 Backup storage")]
+    nd["DB mới dựng lại ✅"]
+    bs -->|"import"| nd
+  end
+  CA -->|"copy backup định kỳ"| CB
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class x bad
+  class nd good

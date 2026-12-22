@@ -1,0 +1,7 @@
+flowchart TB
+  n1["Node 1"] & n2["Node 2"] & n3["Node 3"] --> mc["<b>MEMCACHED</b><br/>key → value"]
+  mc -.- nt["◄── CACHE TẬP TRUNG: key K lưu 1 LẦN,<br/>mọi node đều đọc được"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class mc good
+  class nt note

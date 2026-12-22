@@ -1,0 +1,7 @@
+sequenceDiagram
+  participant C as Client
+  participant M as Master
+  participant S as Slave
+  C->>M: write
+  M-->>C: ACK
+  M--)S: (sau đó, async)

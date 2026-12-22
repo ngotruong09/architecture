@@ -1,0 +1,8 @@
+flowchart TB
+  root(["<b>AUTHENTICATION</b>"])
+  t1["<b>① HAI KIỂU AUTHENTICATION</b><br/>• Stateful<br/>• Stateless"]
+  t2["<b>② TRUYỀN CREDENTIALS</b><br/>Client ──► System<br/>(gửi thế nào?)"]
+  t3["<b>③ XÁC MINH CREDENTIALS</b><br/>Server kiểm tra<br/>credentials<br/>thế nào?"]
+  t4["<b>④ LƯU CREDENTIALS PHÍA SERVER</b><br/>Các lựa chọn lưu trữ<br/>credentials"]
+  t5["<b>⑤ LƯU TOKEN PHÍA CLIENT</b><br/>Cơ chế lưu<br/>security token<br/>phù hợp"]
+  root --> t1 & t2 & t3 & t4 & t5

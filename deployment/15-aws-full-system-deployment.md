@@ -9,38 +9,9 @@
 
 ## 1. Kiến trúc hệ thống ví dụ trên AWS
 
-```
-                               Khách hàng toàn cầu
-                                       │
-               ┌───────────────────────┼─────────────────────────┐
-               ▼                       ▼                         ▼
-       Route 53 (DNS)        CloudFront (CDN: ảnh, video)   Internet
-               │                       │
-               ▼                       ▼
-   ┌────────────────────────── VPC (virtual network) ─────────────────────────────┐
-   │   Elastic Load Balancer (managed)                                            │
-   │        │                                                                     │
-   │        ▼                                                                     │
-   │   Web App  [EC2]  (hoặc Elastic Beanstalk: PaaS)                              │
-   │        │                                                                     │
-   │        ▼                                                                     │
-   │   Amazon API Gateway (gateway cho microservices)                             │
-   │        │                                                                     │
-   │   ┌────┴─────────────┬───────────────────┬──────────────────┐                │
-   │   ▼                  ▼                   ▼                  ▼                │
-   │ Order Svc [EC2]  Catalog Svc [EC2]  Inventory Svc [EC2]  (Lambda: serverless)│
-   │   │   │               │                   │                                  │
-   │   │   └──► Amazon SQS (queue) ──► ...     │                                  │
-   │   ▼                   ▼                   ▼                                  │
-   │ Amazon RDS        ElastiCache        DynamoDB (NoSQL)                        │
-   │ (relational,      (cache)                                                    │
-   │  managed backup,                                                             │
-   │  read replicas)                                                              │
-   │                                                                              │
-   │ Amazon SNS (email / thông báo)      Amazon S3 (backup, content, file lớn)    │
-   └──────────────────────────────────────────────────────────────────────────────┘
-          Logging & Monitoring (CloudWatch) — tự động cho managed services, gắn thêm cho EC2
-```
+![Hệ thống đầy đủ trên AWS](images/15-01-aws-full-system.png)
+
+<sub>Nguồn Mermaid: [images/15-01-aws-full-system.mmd](images/15-01-aws-full-system.mmd)</sub>
 
 ---
 

@@ -23,19 +23,9 @@
 
 Sẽ bàn chi tiết khi học về **token**. Trong bài này **giả định token được ký**.
 
-```
-  ┌────────────────────────────────────────────────────┐
-  │                     TOKEN                          │
-  │  ┌──────────────────────────────┐  ┌────────────┐  │
-  │  │ user id : u-1001             │  │  Chữ ký số │  │
-  │  │ name    : alice              │ +│ (ký bằng   │  │
-  │  │ role    : CUSTOMER           │  │ PRIVATE key│  │
-  │  │ expiry  : 15 phút            │  │ của Auth   │  │
-  │  └──────────────────────────────┘  │ service)   │  │
-  │       ai cũng đọc được             └────────────┘  │
-  │       sửa 1 ký tự → chữ ký sai ❌                    │
-  └────────────────────────────────────────────────────┘
-```
+![Cấu trúc token: nội dung đọc được + chữ ký số bằng private key](images/21-01-token-structure.png)
+
+<sub>Nguồn Mermaid: [images/21-01-token-structure.mmd](images/21-01-token-structure.mmd)</sub>
 
 Đây chính là **chữ ký số** ở [bài 08](08-digital-signatures.md): **thông tin + chữ ký** đi cùng nhau.
 - **Auth service** ký bằng **private key**.
@@ -47,21 +37,9 @@ Sẽ bàn chi tiết khi học về **token**. Trong bài này **giả định t
 
 ### 3.1. Đăng nhập: nhận token
 
-```
- Browser             Web Application            Auth Service          DB / LDAP
-    │ POST /login        │                           │                    │
-    │ (username,password)│                           │                    │
-    │───────────────────►│ Authorization: Basic ...  │                    │
-    │                    │──────────────────────────►│ kiểm tra password  │
-    │                    │                           │───────────────────►│
-    │                    │                           │◄───────────────────│
-    │                    │                           │ TẠO TOKEN          │
-    │                    │                           │ {id,name,role,exp} │
-    │                    │      token (đã ký)        │ + ký bằng PRIVATE  │
-    │                    │◄──────────────────────────│   key              │
-    │ Set-Cookie: token  │                           │                    │
-    │◄───────────────────│                           │                    │
-```
+![Luồng đăng nhập stateless: Auth Service tạo token đã ký](images/21-02-stateless-login-flow.png)
+
+<sub>Nguồn Mermaid: [images/21-02-stateless-login-flow.mmd](images/21-02-stateless-login-flow.mmd)</sub>
 
 1. Gửi và kiểm tra credentials **giống hệt** stateful.
 2. **Auth service tạo token** và đưa cho **web app**.
@@ -69,21 +47,9 @@ Sẽ bàn chi tiết khi học về **token**. Trong bài này **giả định t
 
 ### 3.2. Các request sau: service **tự xác minh** token
 
-```
- Browser            Web Application          Business Service (Order, Product...)
-    │ GET /orders        │                              │
-    │ Cookie: token=...  │                              │
-    │───────────────────►│ lấy token từ cookie          │
-    │                    │ chuyển tiếp request          │
-    │                    │ Authorization: Bearer <token>│
-    │                    │─────────────────────────────►│
-    │                    │                              │ ① VERIFY chữ ký bằng
-    │                    │                              │    PUBLIC key của Auth service
-    │                    │                              │ ② chữ ký đúng → tin nội dung
-    │                    │                              │ ③ cho phép theo ROLE
-    │                    │◄─────────────────────────────│
-    │◄───────────────────│                              │
-```
+![Business Service tự verify chữ ký token bằng public key](images/21-03-stateless-request-verify.png)
+
+<sub>Nguồn Mermaid: [images/21-03-stateless-request-verify.mmd](images/21-03-stateless-request-verify.mmd)</sub>
 
 1. Client gửi request, **token nằm trong cookie**.
 2. Web app **lấy token** ra và chuyển tiếp request tới **business service**, đặt token trong **header `Authorization`**.
@@ -99,17 +65,9 @@ Sẽ bàn chi tiết khi học về **token**. Trong bài này **giả định t
 
 ## 4. Đạt được gì? **Phi tập trung hóa** việc xác thực
 
-```
-                 Auth Service (tạo token MỘT LẦN)
-                         │
-                         ▼ token
-                      Client
-          ┌──────────┬───┴──────┬──────────┬───────────┐
-          ▼          ▼          ▼          ▼           ▼
-      Service 1  Service 2  Service 3   ...      Service 100
-      (tự verify)(tự verify)(tự verify)        (tự verify)
-            Không cần đi qua một điểm xác thực trung tâm
-```
+![Token tạo một lần, mọi service tự verify](images/21-04-token-fanout-services.png)
+
+<sub>Nguồn Mermaid: [images/21-04-token-fanout-services.mmd](images/21-04-token-fanout-services.mmd)</sub>
 
 - Token được **tạo một lần** ở Auth service rồi giao cho client.
 - Client dùng token đó để truy cập **bất kỳ service nào**. Kể cả khi có **hàng trăm service**, client **có thể gọi trực tiếp**.
@@ -131,11 +89,9 @@ So với stateful: nếu cả trăm service đều **phụ thuộc vào một we
 
 ### Cách 1: **Thời hạn token ngắn (short expiry)**
 
-```
-  Token 1 ──────┤ hết hạn        Token 2 ──────┤ hết hạn       Token 3 ...
-  [  15 phút   ]                 [  15 phút   ]
-                ▲ client phải lấy token mới    ▲
-```
+![Token hết hạn sau 15 phút, client phải lấy token mới](images/21-05-token-expiry-timeline.png)
+
+<sub>Nguồn Mermaid: [images/21-05-token-expiry-timeline.mmd](images/21-05-token-expiry-timeline.mmd)</sub>
 
 - **Thời điểm hết hạn** (expiry) **nằm ngay trong token**. Đặt nó **ngắn** để client phải **lấy token mới thường xuyên**.
 - Token **không thể dùng lại** trong nhiều ngày hay khoảng thời gian dài.
@@ -145,16 +101,9 @@ So với stateful: nếu cả trăm service đều **phụ thuộc vào một we
 
 ### Cách 2: **Kho lưu token đã bị thu hồi (revocation list)**
 
-```
-  Client ──token──► Web App / Gateway ──── token còn hợp lệ? ───► Business Service
-                          │                                       (verify chữ ký)
-                          ▼
-                  ┌──────────────────┐
-                  │ Cache/Registry   │   chỉ chứa các token
-                  │ token đã REVOKE  │   ĐÃ BỊ THU HỒI (nhỏ)
-                  └──────────────────┘
-                   có trong danh sách → từ chối ❌
-```
+![Gateway kiểm tra token trong danh sách token đã thu hồi](images/21-06-revoked-token-registry.png)
+
+<sub>Nguồn Mermaid: [images/21-06-revoked-token-registry.mmd](images/21-06-revoked-token-registry.mmd)</sub>
 
 - Thêm **một cache/registry nhỏ** lưu **các token đã bị thu hồi**.
 - Khi client tới **web app hoặc gateway** (điểm trung tâm), chỗ này kiểm tra token **có bị thu hồi không**:

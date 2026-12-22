@@ -1,0 +1,10 @@
+flowchart TB
+  rmq["<b>RABBITMQ</b><br/>(đa dụng, PUSH)"]
+  kf["<b>KAFKA</b><br/>(throughput rất cao, PULL)"]
+  sqs["AWS: SQS"]
+  kin["AWS: KINESIS"]
+  ps["<b>GOOGLE: PUB/SUB</b><br/>(Google: hợp CẢ HAI kịch bản)"]
+  rmq --> sqs
+  kf --> kin
+  sqs --> ps
+  kin --> ps

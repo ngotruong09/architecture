@@ -6,13 +6,9 @@
 
 ## 1. Memcached cluster
 
-```
-              MEMCACHED CLUSTER
-   ┌────────────────┐   ┌────────────────┐
-   │  Node 1        │   │  Node 2        │   ... (bao nhiêu node cũng được,
-   │  IP: 10.0.0.1  │   │  IP: 10.0.0.2  │        tùy lượng dữ liệu cần cache)
-   └────────────────┘   └────────────────┘
-```
+![Memcached cluster gồm nhiều node](images/20-01-memcached-cluster.png)
+
+<sub>Nguồn Mermaid: [images/20-01-memcached-cluster.mmd](images/20-01-memcached-cluster.mmd)</sub>
 
 - Memcached có thể cài **thành một cluster nhiều node**.
 - Ví dụ có **2 node**, nhưng có thể có **bao nhiêu node tùy ý**, **tùy lượng dữ liệu** muốn lưu trong cache.
@@ -23,21 +19,9 @@
 
 ## 2. Client biết thông tin cluster bằng cách nào?
 
-```
-   MEMCACHED CLIENT (service)
-   └── client library
-         │
-         │ ① DNS call ──► DNS trả IP của 1 (hoặc vài) node, vd Node 1
-         │
-         │ ② gọi Node 1: "cho tôi cluster info"
-         ▼
-       Node 1 trả về: • cluster có BAO NHIÊU node
-                      • IP của TẤT CẢ các node
-         │
-         │ ③ client library CACHE thông tin này
-         ▼
-       Client biết TOÀN BỘ thông tin cần để làm việc với cluster
-```
+![Client library tự khám phá thông tin cluster](images/20-02-auto-discovery.png)
+
+<sub>Nguồn Mermaid: [images/20-02-auto-discovery.mmd](images/20-02-auto-discovery.mmd)</sub>
 
 1. Memcached client dùng **client library**.
 2. Client library **gọi DNS** để lấy **IP của một node Memcached bất kỳ**.
@@ -56,15 +40,9 @@
 - **Memcached client** có thể là **bất kỳ service nào muốn dùng cache**; ở đây nó dùng Memcached.
 - Memcached theo **pattern cache-aside**: client **chỉ lấy được từ cache** **những key mà chính client đã đưa vào** Memcached.
 
-```
-   LẦN 1 (cache trống):
-   Client ──GET key3──► Memcached ──► ❌ MISS (không có gì)
-   Client ──query────► DATABASE ──► lấy value của key3
-   Client ──SET key3─► Memcached (vào MỘT node trong cluster)
+![Lần 1 miss lấy từ database, lần 2 hit](images/20-03-cache-aside-miss-hit.png)
 
-   LẦN 2:
-   Client ──GET key3──► Memcached ──► ✅ HIT ──► có value, KHÔNG cần tới database
-```
+<sub>Nguồn Mermaid: [images/20-03-cache-aside-miss-hit.mmd](images/20-03-cache-aside-miss-hit.mmd)</sub>
 
 1. Client **tìm key 3**: value của key 3 là gì?
 2. Giả sử **mới khởi động**, **Memcached chưa có gì** → **cache miss**: client **không nhận được gì**.
@@ -86,15 +64,9 @@
 
 ### Cách làm: hash(key) mod số node
 
-```
-   node_index = hash(key) mod (tổng số node)
+![Hash key để chọn node, giống hash table](images/20-04-hash-key-to-node.png)
 
-   key3 ──► hash(key3) = 8137 ──► 8137 mod 2 = 1 ──► Node 1 ──► IP 10.0.0.1
-
-   GIỐNG HASH TABLE:
-   Hash table:   key ──hash──► BUCKET
-   Memcached:    key ──hash──► NODE
-```
+<sub>Nguồn Mermaid: [images/20-04-hash-key-to-node.mmd](images/20-04-hash-key-to-node.mmd)</sub>
 
 1. Client **tính hash của key**.
 2. Lấy hash **chia lấy dư (modulo)** cho **tổng số node** → ra **một giá trị** nằm trong **khoảng từ 1 đến tổng số node**.
@@ -111,11 +83,9 @@
 
 ### Điểm quan trọng: CLIENT quản lý trạng thái
 
-```
-   Client A ──┐   cùng client library
-   Client B ──┼── cùng thông tin số node  ──► cùng phép tính hash(key) mod N
-   Client C ──┘   cùng IP các node            ──► CÙNG node cho CÙNG key
-```
+![Mọi client tính cùng node cho cùng key](images/20-05-consistent-clients.png)
+
+<sub>Nguồn Mermaid: [images/20-05-consistent-clients.mmd](images/20-05-consistent-clients.mmd)</sub>
 
 - **Chính client quản lý trạng thái** của **tất cả các node**: **dữ liệu nào nằm trong Memcached** là do **client chịu trách nhiệm lưu**.
 - Kể cả có **rất nhiều client** dùng các node này, chúng đều **ra cùng kết quả**, vì:
@@ -146,13 +116,9 @@
 
 ## 6. Multi-get: lấy nhiều key qua MỘT API, SONG SONG
 
-```
-   Client: get_multi([key1, key2])
-       │
-       ├── hash(key1) ──► Node 2 ──► IP Node 2 ─┐
-       │                                        ├──► lấy SONG SONG
-       └── hash(key2) ──► Node 1 ──► IP Node 1 ─┘
-```
+![get_multi lấy song song từ nhiều node](images/20-06-get-multi-parallel.png)
+
+<sub>Nguồn Mermaid: [images/20-06-get-multi-parallel.mmd](images/20-06-get-multi-parallel.mmd)</sub>
 
 - Có thể **lấy nhiều key** chỉ qua **một API**: đưa vào **N key**, ví dụ **key 1 và key 2**.
 - Client **tính hash cho key 1 và key 2 độc lập**, làm hết các phép hashing, và **lấy ra index node**:
@@ -167,16 +133,9 @@
 
 ## 7. Vì sao throughput RẤT CAO?
 
-```
-   100 service node (= 100 client) ──► truy cập SONG SONG các node Memcached
-                                         │
-           mỗi node Memcached: MULTI-CORE ──► càng nhiều thao tác song song
-                                         │
-           KEY ĐƯỢC PHÂN VÙNG (partitioned): mỗi node giữ TẬP KEY KHÁC NHAU
-                                         │
-                                         ▼
-                        thao tác SONG SONG THỰC SỰ ──► THROUGHPUT RẤT CAO
-```
+![Thao tác song song cho throughput rất cao](images/20-07-throughput-parallel.png)
+
+<sub>Nguồn Mermaid: [images/20-07-throughput-parallel.mmd](images/20-07-throughput-parallel.mmd)</sub>
 
 - Thật ra **thao tác song song vốn đã xảy ra**: ví dụ service có **100 node**, tức **100 client** của Memcached cluster. **Tất cả** có thể **truy cập các node song song**, và mọi key đều **lấy được độc lập**.
 - Có thể cho **mỗi node chạy nhiều core** → **tăng thêm thao tác song song**.
@@ -222,18 +181,9 @@
 
 ### Nhược điểm LỚN NHẤT: mất dữ liệu khi node crash hoặc restart
 
-```
-   Node crash / restart (tệ nhất: RESTART TOÀN HỆ THỐNG)
-        │
-        ▼
-   MẤT TOÀN BỘ dữ liệu trong cache
-        │
-        ▼
-   Cache phải "ấm" lại dần (fill lại key) ──► trong thời gian đó PERFORMANCE GIẢM
-        │
-        ▼
-   Hệ thống KHÔNG HỎNG: client miss thì vẫn lấy từ NGUỒN GỐC (database)
-```
+![Ảnh hưởng khi node Memcached crash/restart](images/20-08-node-crash-impact.png)
+
+<sub>Nguồn Mermaid: [images/20-08-node-crash-impact.mmd](images/20-08-node-crash-impact.mmd)</sub>
 
 - **Dữ liệu bị mất** nếu **một node crash** hoặc **bị restart**.
 - **Tệ nhất**: vì lý do nào đó phải **restart toàn bộ hệ thống** → **mất mọi thứ** trong cache.

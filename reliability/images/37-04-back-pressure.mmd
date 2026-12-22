@@ -1,0 +1,15 @@
+sequenceDiagram
+  box SYSTEM BOUNDARY (ta kiểm soát cả client)
+  participant C as Client (code của ta)
+  participant S as Service
+  end
+  C->>S: request
+  Note right of S: quá tải → SHED LOAD (từ chối)
+  S-->>C: ❌ rejected
+  Note left of C: ⏳ chờ 1s (exponential backoff)
+  C->>S: request
+  Note right of S: vẫn quá tải → ❌
+  Note left of C: ⏳ chờ 2s, rồi 4s, ...
+  C->>S: request
+  Note right of S: đã ổn → ✅
+  Note over C,S: ⇒ Service shed load ⇒ client tự CHẬM LẠI<br/>⇒ tốc độ request giảm ⇒ 'áp lực ngược' lên client

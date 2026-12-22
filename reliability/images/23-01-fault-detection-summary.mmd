@@ -1,0 +1,4 @@
+flowchart TB
+  fd["<b>FAULT DETECTION</b>"] --> hb & em
+  hb["<b>HEARTBEAT (self-monitoring)</b><br/>├ Load balancers<br/>├ Content servers<br/>└ Databases (Oracle RAC, NoSQL)<br/>(cơ chế có sẵn từ vendor)"]
+  em["<b>EXTERNAL MONITORING</b><br/>├ Stateless web apps<br/>├ Stateless services<br/>└ + giám sát LOAD ⇒ auto scaling"]

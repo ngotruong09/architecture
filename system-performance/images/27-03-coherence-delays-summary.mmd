@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>Coherence Delays</b>"]
+  a["Gắn với: SHARED DATA giữa nhiều thread chạy trên nhiều CPU<br/>Mỗi CPU có cache riêng (L1/L2/registers) → mỗi CPU có BẢN SAO riêng"]
+  b["Không synchronized / volatile:<br/>→ Thay đổi ở CPU này KHÔNG đảm bảo hiển thị ở CPU kia<br/>→ vd: cờ 'stop' → thread kia có thể không bao giờ dừng → SAI nghiêm trọng"]
+  c["<b>synchronized</b> = LOCKING + VISIBILITY<br/>→ Sửa ở CPU 2 → đẩy xuống main memory → cache CPU 1 bị DIRTY → đọc lại từ RAM<br/>→ Chi phí: lock + coherence (RAM 100 ns vs L2 7 ns, ~14–15× chậm hơn)"]
+  d["<b>volatile</b> = CHỈ VISIBILITY<br/>→ Bỏ được chi phí locking/synchronization<br/>→ VẪN còn chi phí coherence (đọc từ main memory)"]
+  e["Giảm coherence delay:<br/>(Bắt buộc thì chấp nhận; tiết kiệm được thì tiết kiệm)"]
+  root --> a & b & c & d & e
+  e --> e1["Giảm chia sẻ dữ liệu giữa các thread"] & e2["Giảm tần suất sửa/đọc shared variable"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class b bad

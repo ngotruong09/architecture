@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph DEN["Không chuẩn hóa (trùng lặp): tốn nhiều buffer memory"]
+    t1["Order | Cust | Address<br/>1 | An | HN ...<br/>2 | An | HN ...<br/>3 | An | HN ..."]
+  end
+  subgraph NOR["Chuẩn hóa: tiết kiệm buffer memory"]
+    direction LR
+    t2["Order | Cust<br/>1 | An<br/>2 | An<br/>3 | An"] ~~~ t3["Cust | Address<br/>An | HN ..."]
+  end
+  DEN ==> NOR
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class t1 bad
+  class t2,t3 good

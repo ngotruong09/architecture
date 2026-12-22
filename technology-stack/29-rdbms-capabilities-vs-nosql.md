@@ -37,10 +37,9 @@
 
 ### Nhưng: chỉ đảm bảo được vì CHỈ CÓ MỘT NODE
 
-```
-   RDBMS 1 NODE  ──► transaction ACID HOÀN HẢO, dữ liệu NHẤT QUÁN ✅
-   RDBMS NHIỀU NODE ──► tính NHẤT QUÁN bắt đầu bị NỚI LỎNG ⚠ (xem bài sau)
-```
+![RDBMS 1 node vs nhiều node](images/29-01-rdbms-consistency-nodes.png)
+
+<sub>Nguồn Mermaid: [images/29-01-rdbms-consistency-nodes.mmd](images/29-01-rdbms-consistency-nodes.mmd)</sub>
 
 - RDBMS **đảm bảo được** mọi tính chất này **vì chỉ có một node**.
 - **Đưa thêm node** vào RDBMS thì **tính nhất quán bắt đầu bị nới lỏng** (sẽ thấy ở bài sau).
@@ -61,12 +60,9 @@
 
 ### Thứ tự thiết kế: RDBMS vs NoSQL
 
-```
-   RDBMS:   SCHEMA trước ─────────────► QUERY tiến hóa SAU
-            (lúc thiết kế chưa biết sẽ có những query nào)
+![Schema trước (RDBMS) vs query trước (NoSQL)](images/29-02-schema-vs-query-first.png)
 
-   NoSQL:   biết ACCESS PATTERN / QUERY trước ─────────► thiết kế SCHEMA theo đó
-```
+<sub>Nguồn Mermaid: [images/29-02-schema-vs-query-first.mmd](images/29-02-schema-vs-query-first.mmd)</sub>
 
 | | RDBMS | NoSQL |
 |---|---|---|
@@ -90,19 +86,9 @@
 
 ### NoSQL: AGGREGATE OBJECT, không cần join
 
-```
-   RDBMS (chuẩn hóa, phải JOIN):
-   ORDERS ──┐
-            ├── JOIN ──► kết quả      ⏳ chậm
-   ITEMS ───┤
-   CUSTOMER ┘
+![JOIN trong RDBMS vs aggregate object trong NoSQL](images/29-03-join-vs-aggregate.png)
 
-   NoSQL (aggregate object, KHÔNG JOIN):
-   { order_id: 1,
-     customer: { name: "An", ... },       ◄── object NGUYÊN DẠNG như ở
-     items: [ {sku: "A", qty: 2}, ... ] }      tầng business / application
-                                          ⚡ đọc 1 lần là đủ
-```
+<sub>Nguồn Mermaid: [images/29-03-join-vs-aggregate.mmd](images/29-03-join-vs-aggregate.mmd)</sub>
 
 - Như đã nói, trong NoSQL **đã biết trước sẽ chạy query nào**. Vậy **sao không đổi cấu trúc schema** sao cho **tối ưu cho query**, để **không phải join**?
 - NoSQL làm điều đó bằng **aggregate object**: object **nguyên dạng như ở tầng business / application** được **đưa thẳng vào NoSQL database** (sẽ thấy ở các bài sau).
@@ -134,14 +120,9 @@
 
 ## 7. ⑤ Ghi đè khi update vs tạo row mới (versioning)
 
-```
-   RDBMS:   UPDATE price = 120  ──► GHI ĐÈ giá trị cũ trên đĩa
-            [ id=1 | price=100 ]  ──►  [ id=1 | price=120 ]      (bản cũ MẤT)
+![Ghi đè (RDBMS) vs versioning bằng timestamp (NoSQL)](images/29-04-overwrite-vs-versioning.png)
 
-   NoSQL (một số):  tạo ROW MỚI kèm TIMESTAMP
-            [ id=1 | price=100 | t1 ]
-            [ id=1 | price=120 | t2 ]  ◄── row HIỆN TẠI          (bản cũ VẪN CÒN → VERSIONING)
-```
+<sub>Nguồn Mermaid: [images/29-04-overwrite-vs-versioning.mmd](images/29-04-overwrite-vs-versioning.mmd)</sub>
 
 | | RDBMS | Một số NoSQL database |
 |---|---|---|

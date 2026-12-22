@@ -1,0 +1,11 @@
+flowchart LR
+  in["100 request/giây"] --> svc
+  subgraph svc["Service (năng lực: 60 rps)"]
+    direction TB
+    a["60 request ──► ✅ xử lý"]
+    r["40 request ──► ❌ TỪ CHỐI<br/>(không xếp hàng!)"]
+  end
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class a good
+  class r bad

@@ -1,0 +1,5 @@
+flowchart TB
+  a["Memcached hết memory"] --> b["① Loại bỏ dữ liệu ĐÃ HẾT HẠN (biết nhờ TTL)"]
+  b -->|"vẫn chưa đủ chỗ?"| c["② Loại bỏ dữ liệu ÍT ĐƯỢC DÙNG GẦN ĐÂY NHẤT<br/>(LRU: Least Recently Used)"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class a warn

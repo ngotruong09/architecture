@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph ENC["Mã hóa"]
+    direction LR
+    p1["PLAIN TEXT<br/>'password123'"] --> a1["Thuật toán mã hóa<br/>(cipher algorithm)<br/>+ 🔑 KEY"] --> c1["CIPHER TEXT<br/>'x9#35;Lq2@vR8...'<br/>(encrypted text)"]
+  end
+  subgraph DEC["Giải mã"]
+    direction LR
+    c2["CIPHER TEXT<br/>'x9#35;Lq2@vR8...'"] --> a2["Thuật toán giải mã<br/>+ 🔑 KEY"] --> p2["PLAIN TEXT<br/>'password123'"]
+  end
+  ENC ~~~ DEC

@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C->>S: TCP Handshake — 1 round trip (100 ms)
+  C->>S: TLS: trao đổi key — 1 round trip (100 ms)
+  C->>S: TLS: trao đổi tham số mã hóa — 1 round trip (100 ms)
+  Note over C,S: ═══▶ Overhead = 3 round trip = 300 ms
+  C->>S: Request
+  S->>C: Response — 1 round trip (100 ms) ← công việc thật

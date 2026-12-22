@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph cs["client side"]
+    b["Browser / Proxy<br/>(static data)"]
+  end
+  rp["Reverse Proxy<br/>(static data)"]
+  wa["Web Application<br/>(session cache,<br/>global data)"]
+  sv["Services<br/>(object<br/>cache)"]
+  db[("Database")]
+  cs --> rp --> wa --> sv --> db

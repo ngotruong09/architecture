@@ -1,0 +1,9 @@
+flowchart TB
+  root["<b>SCALABILITY</b>"]
+  root --> pr["<b>NGUYÊN TẮC</b><br/>├ Decentralization<br/>└ Independence"]
+  root --> tech["<b>KỸ THUẬT</b><br/>├ Modularity → Services<br/>├ Replication (stateless!)<br/>├ Caching (giảm READ)<br/>├ Async (làm phẳng WRITE)<br/>└ Partitioning<br/>&nbsp;&nbsp;&nbsp;├ Vertical (microservices)<br/>&nbsp;&nbsp;&nbsp;└ Horizontal (range/hash) ← LAST RESORT"]
+  root --> inf["<b>HẠ TẦNG</b><br/>├ Load Balancer (HW L4/L7, SW L7)<br/>├ Discovery Service (+ health check)<br/>├ DNS / GSLB (global)<br/>└ Auto Scaling"]
+  tech --> ms["<b>MICROSERVICES (extreme)</b><br/>├ Shared nothing (DB + schema riêng)<br/>├ Transaction: 2PC ✘ → SAGA ✔ (compensating)<br/>├ Event-based SAGA (orchestrator + queue)<br/>└ NoSQL (aggregate) + Kafka (partition key)"]
+  ms --> ec["⚠ Cái giá: EVENTUAL CONSISTENCY"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class ec warn

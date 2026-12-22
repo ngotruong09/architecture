@@ -1,0 +1,20 @@
+flowchart TB
+  f["node_index = hash(key) mod (tổng số node)"]
+  subgraph EX[" "]
+    direction LR
+    k["key3"] --> h["hash(key3) = 8137"] --> m["8137 mod 2 = 1"] --> n["Node 1"] --> ip["IP 10.0.0.1"]
+  end
+  subgraph HT["GIỐNG HASH TABLE:"]
+    direction LR
+    subgraph A["Hash table:"]
+      direction LR
+      ak["key"] -->|"hash"| ab["BUCKET"]
+    end
+    subgraph B["Memcached:"]
+      direction LR
+      bk["key"] -->|"hash"| bn["NODE"]
+    end
+    A ~~~ B
+  end
+  f --> EX
+  EX ~~~ HT

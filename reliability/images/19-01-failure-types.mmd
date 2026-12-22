@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C-xS: ✘ không tới được
+  Note right of S: ① Response Failure (không tới được)
+  C->>S: request
+  Note over S: ⏳⏳⏳ (quá tải)
+  Note right of S: ② Timeout Failure
+  C->>S: request
+  S->>C: 501 (≠ 200)
+  Note right of S: ③ Incorrect Response
+  S->>C: OK
+  Note over S: ... 💥 biến mất
+  Note right of S: ④ Crash Failure
+  S->>C: 'kết quả giả' 😈
+  Note right of S: ⑤ Arbitrary (Byzantine) – ngoài phạm vi

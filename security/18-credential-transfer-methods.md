@@ -6,15 +6,9 @@
 
 ## 1. Tổng quan 4 phương pháp
 
-```
-                    CÁCH TRUYỀN CREDENTIALS
-                              │
-   ┌──────────────┬───────────┴────────┬──────────────────────┐
-   ▼              ▼                    ▼                      ▼
-① HTML Form   ② HTTP Basic        ③ HTTP Digest        ④ Certificate-based
-(người dùng)  (máy + trình duyệt)  (giống Basic,        (client có chứng chỉ,
-                                    gửi hash)            không gửi mật khẩu)
-```
+![Các cách truyền credentials](images/18-01-credential-transfer-methods.png)
+
+<sub>Nguồn Mermaid: [images/18-01-credential-transfer-methods.mmd](images/18-01-credential-transfer-methods.mmd)</sub>
 
 | # | Phương pháp | Ai dùng? | Gửi gì qua mạng? | Bắt buộc TLS? | Độ an toàn | Độ phức tạp |
 |---|---|---|---|---|---|---|
@@ -34,22 +28,9 @@
 
 Bạn vào một trang web, ví dụ hệ thống e-commerce, và gặp **trang đăng nhập**. Trang đó chính là **HTML form**.
 
-```
- ┌──────────────────────────────┐
- │  🔒 https://shop.example.com  │      ← trang được bảo vệ bằng HTTPS
- │                              │
- │   Username: [ alice       ]  │
- │   Password: [ ••••••••    ]  │
- │                              │
- │          [  Submit  ]        │
- └──────────────┬───────────────┘
-                │  HTTP POST /login     (đi bên trong TLS)
-                │  username=alice&password=...
-                ▼
-           ┌─────────┐
-           │ Server  │
-           └─────────┘
-```
+![Đăng nhập bằng HTML form](images/18-02-html-form-login.png)
+
+<sub>Nguồn Mermaid: [images/18-02-html-form-login.mmd](images/18-02-html-form-login.mmd)</sub>
 
 **Cách hoạt động:**
 1. Người dùng nhập **username** và **password** vào form.
@@ -77,18 +58,9 @@ Bản thân Basic **không có cơ chế bảo mật nào**. Nếu không có TL
 
 ### 3.2. Cách đóng gói credentials
 
-```
-  Bước 1: ghép chuỗi           userId : password
-                               "alice:secret123"
-                                      │
-  Bước 2: mã hóa Base64               ▼
-                               "YWxpY2U6c2VjcmV0MTIz"
-                                      │
-  Bước 3: đặt vào header              ▼
-          Authorization: Basic YWxpY2U6c2VjcmV0MTIz
-                         ─────  ────────────────────
-                         scheme   credentials (Base64)
-```
+![Mã hóa Basic auth](images/18-03-basic-auth-encoding.png)
+
+<sub>Nguồn Mermaid: [images/18-03-basic-auth-encoding.mmd](images/18-03-basic-auth-encoding.mmd)</sub>
 
 Ví dụ HTTP request:
 
@@ -109,44 +81,17 @@ Authorization: Basic YWxpY2U6c2VjcmV0MTIz
 
 Client lập trình **đã biết trước** resource cần Basic auth. Nó lấy username/password từ **cấu hình** rồi gửi ngay trong request đầu tiên:
 
-```
- Programmatic Client                                  Server
-        │                                               │
-        │  GET /resource                                │
-        │  Authorization: Basic <Base64(user:pass)>     │
-        │──────────────────────────────────────────────►│
-        │                                               │ kiểm tra credentials
-        │◄──────────────────────────────────────────────│
-        │  ✅ 200 OK + resource        (đúng)            │
-        │  ❌ 401 Unauthorized         (sai, xem ghi chú) │
-```
+![Basic auth với programmatic client](images/18-04-basic-auth-programmatic.png)
+
+<sub>Nguồn Mermaid: [images/18-04-basic-auth-programmatic.mmd](images/18-04-basic-auth-programmatic.mmd)</sub>
 
 ### 3.4. Luồng cho Trình duyệt (người dùng)
 
 Trình duyệt **không biết trước** resource có được bảo vệ hay không, nên thực hiện theo kiểu **challenge-response**:
 
-```
- Browser (người dùng)                                 Server
-        │                                               │
-   ①    │  GET /page                (chưa có credentials)│
-        │──────────────────────────────────────────────►│
-        │                                               │ resource được bảo vệ!
-   ②    │  401 Unauthorized                             │
-        │  WWW-Authenticate: Basic realm="Shop"         │
-        │◄──────────────────────────────────────────────│
-        │                                               │
-   ③  ┌─┴──────────────────────┐                        │
-      │ Hộp thoại đăng nhập     │  trình duyệt tự hiện   │
-      │ Username: [       ]    │  form cho người dùng   │
-      │ Password: [       ]    │                        │
-      └─┬──────────────────────┘                        │
-   ④    │  GET /page                                    │
-        │  Authorization: Basic <Base64(user:pass)>     │
-        │──────────────────────────────────────────────►│
-        │                                               │
-   ⑤    │  ✅ 200 OK + page    hoặc   ❌ 401 (sai)        │
-        │◄──────────────────────────────────────────────│
-```
+![Basic auth với trình duyệt](images/18-05-basic-auth-browser.png)
+
+<sub>Nguồn Mermaid: [images/18-05-basic-auth-browser.mmd](images/18-05-basic-auth-browser.mmd)</sub>
 
 **Ý nghĩa của mã 401 ở bước ②:**
 - **Không** có nghĩa là người dùng **bị cấm** vào hệ thống.
@@ -211,20 +156,9 @@ Khi nhận phản hồi này:
 1. **Chứng chỉ số (certificate)** của client, chứa **public key** của client và có chữ ký của **CA** (xem [bài 09](09-digital-certificates.md), [bài 10](10-certificate-chain-of-trust.md)).
 2. **Một mẩu dữ liệu** mà client đã xử lý bằng **private key** của mình, để **chứng minh** nó thực sự **sở hữu private key** ứng với chứng chỉ đó.
 
-```
- Client (có cert + private key)                       Server
-        │                                               │
-        │  ① Certificate (public key, CA ký)            │
-        │──────────────────────────────────────────────►│ kiểm tra: CA có đáng tin?
-        │                                               │
-        │  ② Dữ liệu được KÝ bằng private key của client  │
-        │──────────────────────────────────────────────►│ dùng public key trong cert
-        │                                               │ để kiểm tra chữ ký
-        │                                               │
-        │                       ✅ Server biết được 2 điều:│
-        │      (a) Client có cert do CA mà server tin cấp │
-        │      (b) Client đang giữ private key tương ứng   │
-```
+![Xác thực bằng certificate](images/18-07-certificate-based-auth.png)
+
+<sub>Nguồn Mermaid: [images/18-07-certificate-based-auth.mmd](images/18-07-certificate-based-auth.mmd)</sub>
 
 **Server biết được 2 điều:**
 - **(a)** Client trình ra một chứng chỉ có public key cụ thể, được **CA mà server tin tưởng** xác nhận.
@@ -255,14 +189,9 @@ Khi nhận phản hồi này:
 
 ## 6. So sánh nhanh 4 cách
 
-```
- Độ an toàn   ▲
-              │                                   ④ Certificate
-              │
-              │                 ③ Digest
-              │   ① Form  ② Basic   (khi KHÔNG có TLS; có TLS thì ≈ Basic)
-              └──────────────────────────────────────────────►  Độ phức tạp
-```
+![Độ an toàn so với độ phức tạp](images/18-08-security-vs-complexity.png)
+
+<sub>Nguồn Mermaid: [images/18-08-security-vs-complexity.mmd](images/18-08-security-vs-complexity.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 | Tiêu chí | Form | Basic | Digest | Certificate |
 |---|---|---|---|---|

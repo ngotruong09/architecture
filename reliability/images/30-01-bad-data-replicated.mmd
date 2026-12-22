@@ -1,0 +1,9 @@
+flowchart TB
+  bug["Câu lệnh sai / bug / xóa nhầm"] --> p
+  subgraph chain[" "]
+    direction LR
+    p["PRIMARY ☠️"] -->|"replicate"| h["HOT STANDBY ☠️"] -->|"replicate"| w["WARM / DR ☠️"]
+  end
+  chain ~~~ n["Tất cả đều hỏng! Redundancy KHÔNG bảo vệ khỏi dữ liệu sai."]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class p,h,w,n bad

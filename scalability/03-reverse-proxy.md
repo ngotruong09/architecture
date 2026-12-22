@@ -13,12 +13,9 @@ Nhưng điều đó **chỉ làm được nếu client nhớ địa chỉ IP c�
   - Ta sẽ muốn **scale ứng dụng**, tức là thêm hoặc bớt instance.
   - Nên **số lượng IP mà client phải nhớ là một thuộc tính động (dynamic)**. Nó **tăng hoặc giảm liên tục** và **có thể thay đổi bất cứ lúc nào**.
 
-```
-   Client ──?──► Instance 1 (IP 1)
-          ──?──► Instance 2 (IP 2)
-          ──?──► Instance 3 (IP 3)
-          ──?──► ...  (số lượng thay đổi liên tục)
-```
+![Client không biết gọi instance nào](images/03-01-client-without-proxy.png)
+
+<sub>Nguồn Mermaid: [images/03-01-client-without-proxy.mmd](images/03-01-client-without-proxy.mmd)</sub>
 
 ---
 
@@ -26,12 +23,9 @@ Nhưng điều đó **chỉ làm được nếu client nhớ địa chỉ IP c�
 
 Ta đặt thêm **một thành phần mới ở giữa** client và các instance, gọi là **reverse proxy**.
 
-```
-                              ┌──► Instance 1
-   Client ───► Reverse Proxy ─┼──► Instance 2
-                              └──► Instance 3
-   (chỉ cần nhớ 1 địa chỉ)
-```
+![Client gọi qua Reverse Proxy](images/03-02-reverse-proxy.png)
+
+<sub>Nguồn Mermaid: [images/03-02-reverse-proxy.mmd](images/03-02-reverse-proxy.mmd)</sub>
 
 ### Proxy vs Reverse Proxy
 
@@ -63,10 +57,9 @@ Ta đặt thêm **một thành phần mới ở giữa** client và các instanc
 - Client này **không phải nhớ IP**. Nó chỉ nhớ **tên DNS (DNS name)**, ví dụ `www.example.com`.
 - **DNS** sẽ **phân giải (resolve)** tên đó thành **IP của reverse proxy**.
 
-```
-   Browser ──(DNS name)──► DNS ──(trả về IP của reverse proxy)
-   Browser ──────────────► Reverse Proxy ──► Instances
-```
+![Browser phân giải DNS rồi gọi Reverse Proxy](images/03-03-dns-to-reverse-proxy.png)
+
+<sub>Nguồn Mermaid: [images/03-03-dns-to-reverse-proxy.mmd](images/03-03-dns-to-reverse-proxy.mmd)</sub>
 
 > Với client bên ngoài, **địa chỉ IP cuối cùng nằm trong DNS**. DNS sẽ được bàn kỹ hơn ở phần sau.
 

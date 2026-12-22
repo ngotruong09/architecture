@@ -1,0 +1,4 @@
+flowchart LR
+  u["User 2 (Bắc Mỹ, lát sau, cùng sản phẩm)"] --> c{"CDN edge Bắc Mỹ:<br/>có ảnh? ✅ HIT"} --> r["trả ảnh NGAY từ CDN local"] --> l["latency TỐI THIỂU"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class l good

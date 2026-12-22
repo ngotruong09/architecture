@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph PRE["ĐIỀU KIỆN TIÊN QUYẾT (làm thủ công, cần chuyên môn)"]
+    direction TB
+    p1["👷 Có KỸ SƯ ĐƯỢC ĐÀO TẠO dựng MẠNG cho các host machine"]
+    p2["🖥️ Có sẵn HOST MACHINE để đưa vào mạng đó"]
+    p1 ~~~ p2
+  end
+  subgraph AUTO["SAU ĐÓ mới tự động hóa được"]
+    direction TB
+    a1["Vagrant, Chef, Ansible<br/>→ provisioning + configuration"]
+  end
+  PRE --> AUTO
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p1,p2 warn
+  class a1 good

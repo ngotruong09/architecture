@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph M["MÁY PRIMARY (còn sống)"]
+    direction TB
+    dbi["├ DB instance ✗"]
+    lf["└ log file [T4,T5] ✅"]
+    dbi ~~~ lf
+  end
+  s["SECONDARY<br/>apply phần còn<br/>thiếu → catch-up<br/>→ PRIMARY MỚI ✅"]
+  M -->|"chuyển log"| s
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class dbi bad
+  class lf,s good

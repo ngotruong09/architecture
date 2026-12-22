@@ -1,0 +1,12 @@
+flowchart LR
+  root["<b>3 Nguyên tắc Performance</b>"]
+  e["<b>1. EFFICIENCY</b><br/>bối cảnh: Serial / Single request"]
+  c["<b>2. CONCURRENCY</b><br/>bối cảnh: Concurrent requests"]
+  k["<b>3. CAPACITY</b>"]
+  root --> e & c & k
+  e --> e1["Efficient Resource Utilization (CPU, Memory, Network, Disk)"] & e2["Efficient Logic (algorithms, DB queries) → giao cho developer"] & e3["Efficient Data Storage (Map vs List, DB index)"] & e4["Caching (sửa ít code, tăng hiệu năng nhiều)"]
+  e1 & e2 & e3 & e4 --> er["➜ Kết quả: giảm Latency / Response time"]
+  c --> c1["Cần: hardware + code + OS hỗ trợ chạy song song"] & c2["Không cần lo efficiency nữa (đã xử lý ở nguyên tắc 1)"] & c3["Chỉ quan tâm: Queuing + Coherence<br/>(Queuing = bị chặn vì request KHÁC đang chiếm tài nguyên,<br/>không phải vì external call)"]
+  k --> k1["Tăng/nâng cấp phần cứng → cải thiện nếu phần cứng là bottleneck"] & k2["Không phải trọng tâm khóa học"] & k3["Quan trọng: nhận diện đúng đây là vấn đề capacity"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class er good

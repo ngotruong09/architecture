@@ -30,11 +30,9 @@
 
 ### Điều then chốt: MongoDB "nhìn thấy" từng field
 
-```
-   DynamoDB (theo bài giảng):   key ──► [ value HỘP ĐEN ]       DB không biết bên trong
-   MongoDB:                     key ──► { item, qty, size: { h, w, uom }, status }
-                                         ▲ DB BIẾT TỪNG FIELD, kể cả field LỒNG NHAU
-```
+![DynamoDB value hộp đen vs MongoDB biết từng field](images/39-01-dynamodb-vs-mongodb-value.png)
+
+<sub>Nguồn Mermaid: [images/39-01-dynamodb-vs-mongodb-value.mmd](images/39-01-dynamodb-vs-mongodb-value.mmd)</sub>
 
 - **Điều then chốt**: MongoDB **biết từng field** trong **JSON document** mà ta **chèn vào MongoDB**.
 

@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as Client
+  participant A as Apache
+  participant B as Backend web server
+  C->>A: request
+  A->>A: chọn 1 backend web server
+  A->>B: gửi request
+  Note over A: THREAD BỊ BLOCK trong suốt thời gian chờ ⏳
+  B-->>A: response từ backend
+  A-->>C: (trả lại ĐÚNG response nhận được)

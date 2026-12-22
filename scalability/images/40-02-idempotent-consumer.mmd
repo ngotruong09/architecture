@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant Q as Queue
+  participant O as Order Svc
+  participant N as Order Svc (instance mới)
+  participant D as DB
+  Q->>O: Create Order(id=101)
+  O->>D: order 101 ✔
+  Note over O: ✘ sập trước khi ACK
+  Q->>N: Create Order(id=101)
+  Note over N: 'id=101 đã xử lý rồi' ⇒ bỏ qua, chỉ ACK ✔
+  N-->>Q: ACK ✔

@@ -1,0 +1,14 @@
+flowchart LR
+  root["<b>Giảm Disk Latency</b>"]
+  a["1. Logging"]
+  b["2. Web content (static files)"]
+  c["3. Database"]
+  d["4. Phần cứng"]
+  root --> a & b & c & d
+  a --> a1["Sequential write → bản chất đã nhanh (khác random I/O)"] & a2["Gộp nhiều log thành một lần ghi → ít context switching"] & a3["Async logging → giao cho logger thread, main thread giữ CPU<br/>⚠️ crash có thể mất vài log cuối"]
+  b --> b0["Reverse Proxy (Nginx, Varnish)"]
+  b0 --> b1["Tách static (proxy) / dynamic (web app)"] & b2["Phục vụ static từ memory"] & b3["Có sẵn page cache, zero copy"]
+  c --> c1["Caching → không đến DB"] & c2["Denormalization → CHỈ khi load test cho thấy disk I/O là vấn đề"] & c3["Indexes → tránh full table scan, tránh index sai"] & c4["Query optimization → đi đôi với schema optimization"]
+  d --> d1["SSD → latency rất thấp"] & d2["IOPS cao → cho random I/O"] & d3["RAID (striping + mirroring) → đọc song song"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class a3 warn

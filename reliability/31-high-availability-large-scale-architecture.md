@@ -6,26 +6,9 @@
 
 ## 1. Bức tranh tổng thể: 3 Data Center
 
-```
-                              USERS
-                                │
-                       ┌────────┴────────┐
-                       │       DNS       │  (bình thường: chia cho Mumbai 1 & 2)
-                       └───┬─────────┬───┘  (thảm họa: chuyển hết sang Singapore)
-                           │         │                         ┆
-          ┌────────────────▼──┐   ┌──▼────────────────┐   ┌────▼─────────────────┐
-          │   MUMBAI 1 (DC1)  │   │   MUMBAI 2 (DC2)  │   │  SINGAPORE 1 (DR)    │
-          │     🟢 ACTIVE      │   │     🟢 ACTIVE      │   │  ⚪ KHÔNG active      │
-          │                   │   │                   │   │                      │
-          │ Services (N+1)    │   │ Services (N+1)    │   │ Services: 🧊 COLD    │
-          │ DB PRIMARY ●──────┼SYNC┼──► DB SECONDARY  │   │ (chỉ provision, tắt) │
-          │ Queue PRIMARY ●───┼SYNC┼──► Queue SECOND. │   │                      │
-          └────────┬──────────┘   └────────┬──────────┘   │ DB: 🌡️ WARM (chạy)   │
-                   │      ≤ 10 dặm (~16 km)  │              │ Queue: 🌡️ WARM (chạy)│
-                   └──────────────┬─────────┘              └──────────▲───────────┘
-                                  │          ASYNC (xa, hàng nghìn km)  │
-                                  └─────────────────────────────────────┘
-```
+![Kiến trúc HA: Mumbai 1, Mumbai 2 và Singapore DR](images/31-01-multi-dc-ha-architecture.png)
+
+<sub>Nguồn Mermaid: [images/31-01-multi-dc-ha-architecture.mmd](images/31-01-multi-dc-ha-architecture.mmd)</sub>
 
 | Data Center | Vai trò | Trạng thái |
 |-------------|---------|-----------|
@@ -106,21 +89,9 @@ Giống mọi thiết lập HA, thách thức lớn nhất là **duy trì state 
 
 ### 5.1. Bố trí Primary và Secondary (ví dụ Inventory DB)
 
-```
-       MUMBAI 1                                   MUMBAI 2
- ┌──────────────────────┐                  ┌──────────────────────┐
- │ Inventory Service    │                  │ Inventory Service    │
- │        │ ghi         │                  │        │ ghi         │
- │        ▼             │ ◄────────────────┼────────┘ (ghi sang   │
- │ ┌──────────────────┐ │                  │           M1, KHÔNG  │
- │ │ Inventory DB     │ │   SYNC           │           ghi vào    │
- │ │ ● PRIMARY        │─┼─────────────────►│ ┌──────────────────┐ │
- │ └──────────────────┘ │  (cùng 1 trans-  │ │ Inventory DB     │ │
- │ (+ read replicas –   │   action)        │ │ ○ SECONDARY      │ │
- │   không dùng để      │                  │ └──────────────────┘ │
- │   failover)          │                  │                      │
- └──────────────────────┘                  └──────────────────────┘
-```
+![Inventory DB sync giữa Mumbai 1 và Mumbai 2](images/31-02-inventory-sync-across-dc.png)
+
+<sub>Nguồn Mermaid: [images/31-02-inventory-sync-across-dc.mmd](images/31-02-inventory-sync-across-dc.mmd)</sub>
 
 **Nguyên tắc:**
 

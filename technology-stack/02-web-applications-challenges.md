@@ -6,14 +6,9 @@
 
 ## 1. Phạm vi: chỉ quan tâm phía SERVER
 
-```
-   ┌────────────────────────── FRONT END ──────────────────────────┐
-   │                                                               │
-   │   ✗ User interface (giao diện)        ✓ SERVER SIDE           │
-   │   ✗ Phần scripting (client-side)        của web application   │
-   │     → KHÔNG đề cập                      → TRỌNG TÂM           │
-   └───────────────────────────────────────────────────────────────┘
-```
+![Phạm vi front end: server side là trọng tâm](images/02-01-front-end-scope.png)
+
+<sub>Nguồn Mermaid: [images/02-01-front-end-scope.mmd](images/02-01-front-end-scope.mmd)</sub>
 
 - Web applications là **phần front-end** của ứng dụng.
 - Ta **chủ yếu quan tâm cách xây dựng phía server (server side)** của hệ thống.
@@ -25,17 +20,9 @@
 
 ### Thách thức ① (quan trọng nhất): TẢI LỚN NHẤT hệ thống
 
-```
-        tải (request load)
-          ▲
-   WEB    │████████████████████████  ◄── MỌI request đều đi qua đây
-          │
- SERVICES │██████████████            ◄── có thể có hoặc không đi xuống
-          │
-DATABASES │██████                    ◄── tải ÍT NHẤT
-          └──────────────────────────►
-       Càng đi xuống sâu trong hệ thống → tải GIẢM DẦN
-```
+![Tải giảm dần từ Web xuống Services và Databases](images/02-02-load-by-layer.png)
+
+<sub>Nguồn Mermaid: [images/02-02-load-by-layer.mmd](images/02-02-load-by-layer.mmd)</sub>
 
 - **Thách thức quan trọng nhất** mà mọi web application phải đối mặt: chúng **nhận lượng tải lớn nhất** mà hệ thống nhận được.
 - **Càng đi xuống sâu** trong hệ thống, tải **giảm dần (progressively)**. Tải ở **databases** là **ít nhất**.
@@ -55,13 +42,9 @@ DATABASES │██████                    ◄── tải ÍT NHẤT
 
 ### Thách thức ②: Client ở XA, kết nối qua INTERNET
 
-```
-   Client của DATABASES  = SERVICES          ──► client CỤC BỘ (local)
-   Client của SERVICES   = WEB APPLICATION   ──► client CỤC BỘ (local)
-   Client của WEB APP    = NGƯỜI DÙNG        ──► KHÔNG cục bộ:
-                                                 ở KHOẢNG CÁCH XA,
-                                                 kết nối qua INTERNET
-```
+![Client của từng lớp: cục bộ và không cục bộ](images/02-03-clients-per-layer.png)
+
+<sub>Nguồn Mermaid: [images/02-03-clients-per-layer.mmd](images/02-03-clients-per-layer.mmd)</sub>
 
 | Lớp | Client của lớp đó là ai? | Vị trí client |
 |---|---|---|

@@ -10,14 +10,9 @@ Triển khai hệ thống (deployment) **thuộc phạm vi của đội vận h�
 
 ### Lý do 1: DevOps
 
-```
-   ┌──────────────────┐   phối hợp nhịp nhàng    ┌──────────────────┐
-   │ DEVELOPMENT team │◄────────────────────────►│ OPERATIONS team  │
-   │ (viết code)      │        = DevOps          │ (vận hành)       │
-   └──────────────────┘                          └──────────────────┘
-     phải HIỂU hệ thống được deploy            
-     và vận hành THẾ NÀO                       
-```
+![Dev và Ops phối hợp = DevOps](images/00-01-dev-ops-devops.png)
+
+<sub>Nguồn Mermaid: [images/00-01-dev-ops-devops.mmd](images/00-01-dev-ops-devops.mmd)</sub>
 
 - Muốn **phát triển và triển khai linh hoạt (agile)**, cần **phối hợp** giữa **đội phát triển** và **đội vận hành**. Đó là **DevOps**.
 - Khi đó, **đội phát triển phải biết** hệ thống **được deploy và vận hành ra sao**.
@@ -41,19 +36,9 @@ Khi phát triển hay **thiết kế kiến trúc** một hệ thống lớn, ki
 
 ## 2. Lộ trình module
 
-```
-                                 SYSTEM DEPLOYMENT
-                                         │
-        ┌────────────────────────────────┼──────────────────────────────────┐
-        ▼                                ▼                                  ▼
- ① THÁCH THỨC (Challenges)        ② GIẢI PHÁP (Solutions)          ③ NÂNG CẤP (Upgrades)
- • Triển khai ứng dụng            • Virtual Machines                • Rolling upgrade
-   (application deployment)       • Docker containers               • Blue-Green deployment
- • Triển khai hạ tầng               (cải tiến so với VM)            • Recreate deployment
-   (cloud / on-premises)          • Kubernetes ⭐                    • Canary deployment
- • Vận hành production              (trọng tâm lớn)
-   (operations)
-```
+![Cấu trúc khóa học System Deployment](images/00-02-system-deployment-structure.png)
+
+<sub>Nguồn Mermaid: [images/00-02-system-deployment-structure.mmd](images/00-02-system-deployment-structure.mmd)</sub>
 
 ### ① Thách thức của deployment quy mô lớn
 
@@ -67,10 +52,9 @@ Khi phát triển hay **thiết kế kiến trúc** một hệ thống lớn, ki
 
 Hiểu xong các thách thức của deployment quy mô lớn, ta xem **giải pháp**:
 
-```
-   Virtual Machines  ──►  Docker Containers  ──►  Kubernetes
-   (deploy dễ hơn)        (cải tiến so với VM)    (xử lý deploy QUY MÔ LỚN)
-```
+![Tiến hóa VM → Docker → Kubernetes](images/00-03-vm-docker-k8s.png)
+
+<sub>Nguồn Mermaid: [images/00-03-vm-docker-k8s.mmd](images/00-03-vm-docker-k8s.mmd)</sub>
 
 - **Virtual Machines**: giúp deploy **dễ dàng hơn** thế nào.
 - **Docker containers**: **cải tiến** so với VM ra sao.

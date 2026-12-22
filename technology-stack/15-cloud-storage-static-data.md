@@ -21,17 +21,9 @@
 
 ## 2. Tổng quan các tính năng
 
-```
-                              CLOUD STORAGE
-                                    │
- ┌──────────┬──────────┬────────────┼────────────┬─────────────┬────────────┬─────────────┐
- ▼          ▼          ▼            ▼            ▼             ▼            ▼             ▼
-① Dung    ② Version ③ Access    ④ Low        ⑤ High       ⑥ Chia file  ⑦ High        ⑧ Static
- lượng      control    control     latency      throughput    lớn thành    availability  website
- vô hạn                (fine-      (key-value,  (replicate,   chunk        & reliability
-                       grained)    không thư    đọc song                  (nhiều nơi,
-                                   mục)         song)                      nhiều region)
-```
+![Các tính năng của cloud storage](images/15-01-cloud-storage-features.png)
+
+<sub>Nguồn Mermaid: [images/15-01-cloud-storage-features.mmd](images/15-01-cloud-storage-features.mmd)</sub>
 
 ---
 
@@ -61,16 +53,9 @@
 
 ### ④ Low latency: lưu dạng KEY-VALUE, không có cấu trúc thư mục
 
-```
-   FILE SYSTEM truyền thống                 CLOUD STORAGE
-   /                                        ┌─────────────────────────┐
-   ├── images/                              │ KEY            → VALUE  │
-   │   └── products/                        │ product-1.jpg  → <data> │
-   │       └── product-1.jpg                │ style.css      → <data> │
-   └── css/                                 │ guide.pdf      → <data> │
-       └── style.css                        └─────────────────────────┘
-   overhead duyệt cấu trúc THƯ MỤC          KHÔNG có overhead thư mục
-```
+![File system truyền thống và cloud storage key-value](images/15-02-filesystem-vs-key-value.png)
+
+<sub>Nguồn Mermaid: [images/15-02-filesystem-vs-key-value.mmd](images/15-02-filesystem-vs-key-value.mmd)</sub>
 
 - File trên cloud storage **không lưu theo cấu trúc thư mục**.
 - Chúng **giống dữ liệu dạng cặp key-value** hơn.
@@ -78,18 +63,9 @@
 
 ### ⑤ High throughput: replicate trên nhiều server
 
-```
-   Server A        Server B        Server C        Server D        Server E
-  ┌────────┐      ┌────────┐      ┌────────┐      ┌────────┐      ┌────────┐
-  │ File 1 │      │ File 1 │      │ File 2 │      │ File 1 │      │ File 3 │
-  │ File 2 │      │ File 3 │      │ File 3 │      │ File 2 │      │        │
-  └────────┘      └────────┘      └────────┘      └────────┘      └────────┘
-       ▲                               ▲               ▲
-       │                               │               │
-    User 1                          User 2          User 3     ◄── cả 3 cùng đọc FILE 2
-                                                                   từ 3 máy KHÁC NHAU
-                                                                   → đọc SONG SONG
-```
+![Replicate file trên nhiều server để đọc song song](images/15-03-replicated-parallel-reads.png)
+
+<sub>Nguồn Mermaid: [images/15-03-replicated-parallel-reads.mmd](images/15-03-replicated-parallel-reads.mmd)</sub>
 
 - Đạt **high throughput** nhờ **file được replicate trên nhiều server**:
   - **File 1** replicate trên **3 server**,
@@ -107,28 +83,18 @@
 
 ### ⑥ Chia file lớn thành chunk
 
-```
-   FILE LỚN ──► [chunk 1] [chunk 2] [chunk 3] [chunk 4]
-                    │         │         │         │
-                    └── ĐỌC SONG SONG ──┴─────────┘
-                                 │
-                                 ▼
-                          GHÉP LẠI ──► trả cho user
-```
+![Chia file lớn thành chunk và đọc song song](images/15-04-chunked-parallel-read.png)
+
+<sub>Nguồn Mermaid: [images/15-04-chunked-parallel-read.mmd](images/15-04-chunked-parallel-read.mmd)</sub>
 
 - **File lớn** có thể **chia thành các chunk**.
 - → **Đọc nhanh hơn**, vì có thể **đọc song song nhiều chunk**, rồi **ghép lại** và **trả cho user**.
 
 ### ⑦ High availability và reliability
 
-```
-   Server A sập ❌ (đang giữ File 1, File 2)
-        │
-        ├──► File 1, File 2 vẫn còn trên 2 máy khác ──► VẪN phục vụ được
-        │
-        └──► sau một thời gian: File 1, File 2 được REPLICATE sang server khác
-             ──► khôi phục đủ số bản sao
-```
+![Server sập và replicate lại bản sao](images/15-05-server-failure-replication.png)
+
+<sub>Nguồn Mermaid: [images/15-05-server-failure-replication.mmd](images/15-05-server-failure-replication.mmd)</sub>
 
 - Giả sử **một máy sập**: **vẫn còn 2 máy nữa** đang phục vụ file đó.
 - **Sau một thời gian**, các file mà server sập từng giữ (vd **file 1** và **file 2**) sẽ **được replicate sang các server khác**.

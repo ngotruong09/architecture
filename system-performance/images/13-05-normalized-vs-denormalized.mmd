@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph NOR["Normalized:"]
+    direction LR
+    ta["Table A"] & tb["Table B"] & tc["Table C"] --> j["JOIN → nhiều I/O<br/>(disk phải quay<br/>tới nhiều chỗ)"]
+  end
+  subgraph DEN["Denormalized:"]
+    direction LR
+    one["1 bảng, 1 dòng chứa<br/>đủ dữ liệu cần lấy"] --> io["→ 1 I/O"]
+  end
+  NOR ~~~ DEN
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class j bad
+  class io good

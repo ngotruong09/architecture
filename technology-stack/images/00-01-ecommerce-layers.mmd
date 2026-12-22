@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph SYS["HỆ THỐNG E-COMMERCE"]
+    direction TB
+    fe["<b>FRONT-END</b> → reverse proxy? web server?"]
+    sv["<b>SERVICES</b> → framework / nền tảng nào?"]
+    db["<b>DATABASES</b> → RDBMS (Oracle, SQL Server)<br/>hay NoSQL?"]
+    an["<b>ANALYTICS</b> → nền tảng phân tích nào?"]
+    fe ~~~ sv ~~~ db ~~~ an
+  end
+  n1["Mỗi lớp ⇒ phải CHỌN một (hoặc vài) SẢN PHẨM cụ thể"]
+  SYS --> n1
+  classDef note fill:#fff4e5,stroke:#ef6c00,color:#222
+  class n1 note

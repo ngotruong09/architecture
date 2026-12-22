@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant U as User 1 (Bắc Mỹ)
+  participant C as CDN edge Bắc Mỹ
+  participant O as ORIGIN (châu Á)
+  U->>C: có ảnh sản phẩm?
+  Note over C: ❌ MISS
+  C->>O: request tới ORIGIN (châu Á)
+  O-->>C: Origin trả ảnh
+  C->>C: CDN cache lại
+  C-->>U: User 1 tải ảnh từ server LOCAL
+  Note over U,O: ⏳ User 1 vẫn chịu NHIỀU latency (chờ CDN tải từ origin trước)

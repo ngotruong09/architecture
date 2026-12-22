@@ -70,15 +70,9 @@
 
 > 📝 Không phải mọi DB đều phải đặt master ở cùng một data center. Mỗi service có thể đặt master ở data center khác nhau.
 
-```
-   ┌─────────── ZONE A ───────────┐   < 10 miles   ┌─────────── ZONE B ───────────┐
-   │ Web · Inventory Svc          │ ◄────────────► │ Web · Inventory Svc          │
-   │      │                       │                │      │ (ghi sang master ở A) │
-   │      ▼                       │   SYNC         │      │                       │
-   │ [Inventory DB MASTER] ═══════╪═══════════════►│ [Inventory DB REPLICA]       │
-   └──────────────────────────────┘  replication   └──────────────────────────────┘
-          ACTIVE                                          ACTIVE
-```
+![Hai zone active-active với sync replication](images/17-01-multi-zone-active-active.png)
+
+<sub>Nguồn Mermaid: [images/17-01-multi-zone-active-active.mmd](images/17-01-multi-zone-active-active.mmd)</sub>
 
 ### State (dữ liệu) làm mọi thứ phức tạp
 
@@ -119,14 +113,9 @@
 - Hai data center **cách xa nhau**, nên replication giữa chúng là **asynchronous** (sync qua khoảng cách xa thì quá chậm).
 - 👉 **Active–Passive setup**: region chính **active**, region dự phòng **passive**.
 
-```
-   ┌──────── REGION 1 (City A) ────────┐                 ┌──────── REGION 2 (Country/Continent B) ────────┐
-   │ Zone 1   Zone 2   Zone 3          │   ASYNC         │ Zone 1   Zone 2   Zone 3                        │
-   │ (Active–Active, sync giữa zones)  │ ═══════════════►│ (PASSIVE / standby cho DR)                      │
-   └───────────────────────────────────┘  replication    └─────────────────────────────────────────────────┘
-            ACTIVE                                                  PASSIVE
-   Động đất cả City A ⇒ chuyển sang Region 2
-```
+![Multi-region: Region 1 active, Region 2 passive cho DR](images/17-02-multi-region-dr.png)
+
+<sub>Nguồn Mermaid: [images/17-02-multi-region-dr.mmd](images/17-02-multi-region-dr.mmd)</sub>
 
 ---
 

@@ -1,0 +1,4 @@
+flowchart TB
+  q["product_id = 1001  AND  size > 'C'  AND  size < 'L'"]
+  q --> a["<b>product_id = 1001</b><br/>chọn PARTITION"]
+  q --> b["<b>size > 'C'  AND  size < 'L'</b><br/>quét ĐOẠN LIÊN TIẾP đã sắp xếp"]

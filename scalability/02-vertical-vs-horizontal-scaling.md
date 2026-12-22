@@ -15,13 +15,9 @@ Muốn scale ứng dụng thì **chuyển (port) ứng dụng từ phần cứng
 - Số lượng người dùng tăng lên, và máy hiện tại **không chịu nổi tải**.
 - Giải pháp là **chuyển nguyên ứng dụng sang máy mạnh hơn**, ví dụ máy **32 CPU, 256 GB RAM**.
 
-```
-  ┌──────────────────┐          ┌──────────────────┐
-  │   Application    │   ───►   │   Application    │
-  │  4 CPU / 16 GB   │          │ 32 CPU / 256 GB  │
-  └──────────────────┘          └──────────────────┘
-      máy nhỏ                    máy mạnh, đắt hơn nhiều
-```
+![Vertical scaling: nâng cấp lên máy mạnh hơn](images/02-01-vertical-scaling.png)
+
+<sub>Nguồn Mermaid: [images/02-01-vertical-scaling.mmd](images/02-01-vertical-scaling.mmd)</sub>
 
 ### Ưu điểm: rất dễ thực hiện
 
@@ -59,13 +55,9 @@ Muốn scale ứng dụng thì **chuyển (port) ứng dụng từ phần cứng
 - Giải pháp là **thêm nhiều máy cùng cấu hình** (4 CPU, 8 GB).
 - **Không cần phần cứng đắt tiền**. Chỉ cần mua thêm máy **cấu hình thấp như cũ**, với **số lượng tùy theo tải** mà ứng dụng đang gặp.
 
-```
-  ┌──────────────┐     ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-  │ Application  │ ──► │ Application  │ │ Application  │ │ Application  │ ...
-  │ 4 CPU / 8 GB │     │ 4 CPU / 8 GB │ │ 4 CPU / 8 GB │ │ 4 CPU / 8 GB │
-  └──────────────┘     └──────────────┘ └──────────────┘ └──────────────┘
-                          nhiều máy rẻ, cùng cấu hình
-```
+![Horizontal scaling: thêm nhiều máy rẻ cùng cấu hình](images/02-02-horizontal-scaling.png)
+
+<sub>Nguồn Mermaid: [images/02-02-horizontal-scaling.mmd](images/02-02-horizontal-scaling.mmd)</sub>
 
 ### Ưu điểm
 

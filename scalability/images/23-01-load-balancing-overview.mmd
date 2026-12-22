@@ -1,0 +1,9 @@
+flowchart LR
+  c["Client"] --> dns["DNS"] --> lb["Load Balancer"]
+  subgraph pool[" "]
+    direction TB
+    i1["Instance 1"] ~~~ i2["Instance 2"] ~~~ id["..."] ~~~ iN["Instance N"]
+  end
+  lb --> pool
+  ds["Discovery Service"] --> lb
+  as["Auto Scaling (thêm/bớt instance)"] --> pool

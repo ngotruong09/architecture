@@ -6,24 +6,9 @@
 
 ## 1. Ví dụ: deploy một hệ thống 3 tầng (three-tier)
 
-```
-                         INTERNET
-                            │  external clients
-                            ▼
-                 ┌────────────────────┐
-                 │  Firewall / LB ?   │  ← có thể cần (bàn sau)
-                 └─────────┬──────────┘
- ═════════════════════════╪══════════════════════════════  NETWORK (mạng kết nối các máy)
-                          │
-   ┌──────────────────────┼──────────────────────────────────────────────────────┐
-   │  Host 1 (IP: 10.0.1.10)    Host 2 (IP: 10.0.2.10)      Host 3 (IP: 10.0.3.10) │
-   │  ┌──────────────────┐      ┌──────────────────┐        ┌──────────────────┐  │
-   │  │ Web Application  │ ───► │ Service          │ ─────► │ Database         │  │
-   │  └──────────────────┘      └──────────────────┘        └──────────────────┘  │
-   │           ▲ phần trong khung = APPLICATION DEPLOYMENT (đã học)                │
-   └──────────────────────────────────────────────────────────────────────────────┘
-              ▲ phần bên ngoài khung = INFRASTRUCTURE (giờ học)
-```
+![Hạ tầng cho hệ thống ba tầng](images/12-01-three-tier-infrastructure.png)
+
+<sub>Nguồn Mermaid: [images/12-01-three-tier-infrastructure.mmd](images/12-01-three-tier-infrastructure.mmd)</sub>
 
 Hệ thống 3 tầng gồm **web application**, **service** và **database**. Các thành phần trong khung là **phần application deployment** đã thảo luận.
 

@@ -1,0 +1,5 @@
+flowchart LR
+  a["Client A"] & b["Client B"] & c["Client C"] --> s["cùng client library<br/>cùng thông tin số node<br/>cùng IP các node"]
+  s --> h["cùng phép tính hash(key) mod N"] --> r["CÙNG node cho CÙNG key"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r good

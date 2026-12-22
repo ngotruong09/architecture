@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph STR["◄── DỮ LIỆU CÒN #quot;STREAMING#quot; ──►"]
+    direction LR
+    app["App"] -->|"log (real-time)"| k[("[KAFKA]<br/>(nếu lưu<br/>lượng lớn)")] --> ls["LOGSTASH / FLUENTD"]
+  end
+  subgraph STO["◄── KHÔNG còn streaming: dữ liệu đi vào STORAGE ──►"]
+    direction LR
+    hd[("HDFS")] -->|"tích lũy ≥ 1 giờ, có khi vài ngày"| mr["MapReduce / Spark"] --> ui["SQL / giao diện đồ họa"]
+    es[("ELASTICSEARCH")] --> se["search trên TOÀN BỘ dữ liệu"]
+  end
+  STR --> STO

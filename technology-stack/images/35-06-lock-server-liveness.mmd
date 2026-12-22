@@ -1,0 +1,11 @@
+flowchart TB
+  ts["Tablet server"] -->|"gửi message ĐỊNH KỲ để giữ lock"| lock["LOCK SERVER"]
+  lock --> chk["<b>Master kiểm tra:</b>"]
+  chk --> alive["• tablet server GIỮ được lock → còn sống ✓"]
+  chk --> dead["• tablet server KHÔNG giữ được lock → coi là CHẾT ✗<br/>(KỂ CẢ khi master vẫn kết nối được tới nó!)"]
+  dead --> kill["Master #quot;giết#quot; tablet server đó"]
+  kill --> move["chuyển dữ liệu (tablet) sang tablet server khác"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class alive good
+  class dead bad

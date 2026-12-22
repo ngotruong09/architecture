@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph POD["Pod: Web"]
+    direction LR
+    wapp["Web app"]
+    logf["📄<br/>(log lưu trong Pod)"]
+    ship["Log shipper<br/>(sidecar)"]
+    wapp -->|"ghi log"| logf
+    logf -->|"đọc log"| ship
+  end
+  remote[("máy chủ log từ xa")]
+  ship --> remote

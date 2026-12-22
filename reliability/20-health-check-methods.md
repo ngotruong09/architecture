@@ -15,13 +15,9 @@
 - Cấu hình nó **gửi ping request định kỳ (periodically)** tới **tất cả service instance**.
 - Dựa vào **response nhận được**, nó **xác định instance nào khỏe, instance nào không**.
 
-```
-                          ping ──► Service Instance #1 ──► ✔ response (healthy)
-   ┌──────────────────┐   ping ──► Service Instance #2 ──► ✔ response (healthy)
-   │ EXTERNAL         │   ping ──► Service Instance #3 ──► ✘ không response (unhealthy)
-   │ MONITORING SVC   │
-   └──────────────────┘   ⇒ #3 cần được thay thế
-```
+![External monitoring ping các service instance](images/20-01-external-monitoring-ping.png)
+
+<sub>Nguồn Mermaid: [images/20-01-external-monitoring-ping.mmd](images/20-01-external-monitoring-ping.mmd)</sub>
 
 ---
 
@@ -38,21 +34,9 @@
 - Nếu **Node 3 không nhận được heartbeat** từ Node 1, Node 3 **biết** Node 1 **không khỏe** hoặc **đã sập**.
 - 👉 Các node **tự quyết định cần làm gì** khi một node **không khỏe hoặc không sẵn sàng**.
 
-```
-            ┌────────── heartbeat ──────────┐
-            ▼                               │
-        ┌────────┐  heartbeat   ┌────────┐  │
-        │ Node 1 │ ◄──────────► │ Node 2 │  │
-        └────────┘              └────────┘  │
-            ▲  ╲                    ▲       │
-            │   ╲ heartbeat         │       │
-            │    ╲                  │       │
-            │     ▼                 │       │
-            │   ┌────────┐ ◄────────┘       │
-            └── │ Node 3 │ ─────────────────┘
-                └────────┘
-   Node 3 không nhận được heartbeat từ Node 1 ⇒ "Node 1 đã sập" ⇒ cluster xử lý
-```
+![Heartbeat giữa các node trong cluster](images/20-02-cluster-heartbeat.png)
+
+<sub>Nguồn Mermaid: [images/20-02-cluster-heartbeat.mmd](images/20-02-cluster-heartbeat.mmd)</sub>
 
 - Kiểu giám sát này gọi là **internal cluster monitoring**, và nó **dựa trên heartbeat (heartbeat-based)**.
 

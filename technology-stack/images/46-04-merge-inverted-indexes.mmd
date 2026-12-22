@@ -1,0 +1,8 @@
+flowchart LR
+  d1["Doc 1"] --> x1["inverted index (nhỏ, SẮP XẾP)"]
+  d2["Doc 2"] --> x2["inverted index (nhỏ, SẮP XẾP)"]
+  d3["Doc 3"] --> x3["inverted index (nhỏ, SẮP XẾP)"]
+  x1 & x2 & x3 --> m["MERGE (kiểu merge sort)"]
+  m --> one["MỘT inverted index thống nhất"]
+  nr["Thêm row mới"] --> ni["index mới"]
+  ni -->|"tiếp tục MERGE vào"| m

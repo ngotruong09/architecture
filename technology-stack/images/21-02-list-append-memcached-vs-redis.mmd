@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph MC["MEMCACHED (value là blob, không biết đó là list):"]
+    direction TB
+    m1["① GET toàn bộ list (10.000 phần tử)<br/>──► về memory của client<br/>⏳ nhiều dữ liệu"]
+    m2["② client thêm 1 phần tử"]
+    m3["③ SET toàn bộ list (10.001 phần tử)<br/>──► ghi lại vào Memcached<br/>⏳ nhiều dữ liệu"]
+    m4["→ LATENCY CAO"]
+    m1 --> m2 --> m3 --> m4
+  end
+  subgraph RD["REDIS (biết đó là list):"]
+    direction TB
+    r1["① RPUSH key 'phần tử mới'<br/>──► Redis tự append 1 phần tử<br/>⚡ rất ít dữ liệu"]
+  end
+  MC ~~~ RD
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class m4 bad
+  class r1 good

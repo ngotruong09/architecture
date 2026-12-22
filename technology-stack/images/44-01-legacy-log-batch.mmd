@@ -1,0 +1,4 @@
+flowchart LR
+  app["App"] --> lf["log file"] -->|"chờ batch"| ftp["FTP"] --> ae["Analytical engine"] --> rd["đọc log, báo lỗi<br/>(CHẬM, thủ công)"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class rd bad

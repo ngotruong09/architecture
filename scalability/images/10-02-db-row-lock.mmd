@@ -1,0 +1,10 @@
+flowchart TB
+  s1["Service #35;1"] & s2["Service #35;2"] & s3["Service #35;3"] --> lk["lock row<br/>(chỉ 1 thắng)"]
+  subgraph db["Database"]
+    lt["<b>LOCK_TABLE</b><br/>resource = 'shared_file.txt'  ← row lock"]
+  end
+  lk --> lt
+  lk -->|"instance giữ lock"| w["ghi vào shared file"]
+  w --> cm["COMMIT (nhả lock)"] --> nx["instance khác mới được lấy lock"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class lt warn

@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph MAN["THỦ CÔNG: downtime ~7 giờ"]
+    direction LR
+    m1["💥 lỗi 2:00 AM"] --> m2["(không ai thấy)"] --> m3["7:30 AM có người phát hiện"] --> m4["làm từng bước"] --> m5["9:00 AM hồi phục"]
+  end
+  subgraph AUTO["TỰ ĐỘNG: downtime ~1 phút"]
+    direction LR
+    a1["💥 lỗi 2:00 AM"] --> a2["monitor phát hiện"] --> a3["tự failover"] --> a4["2:01 AM hồi phục"]
+  end
+  MAN ~~~ AUTO
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class MAN bad
+  class AUTO good

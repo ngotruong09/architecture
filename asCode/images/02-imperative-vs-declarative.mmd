@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph IMP["IMPERATIVE (làm thế nào)"]
+    direction TB
+    i1["1. Tạo VM web-1"] --> i2["2. Tạo VM web-2"] --> i3["3. Tạo VM web-3"]
+    i3 --> i4["Chạy lại lần 2 → 6 VM ❌<br/>(trừ khi tự viết logic kiểm tra)"]
+  end
+  subgraph DEC["DECLARATIVE (muốn cái gì)"]
+    direction TB
+    d1["'Tôi muốn có 3 VM web,<br/>loại t3.medium, trong subnet A'"] --> d2{"Công cụ so sánh<br/>mong muốn (3) vs thực tế (?)"}
+    d2 --> d3["Tự tạo/xóa phần chênh lệch ✅<br/>chạy lại bao nhiêu lần vẫn là 3 VM"]
+  end
+  IMP ~~~ DEC
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class i4 bad
+  class d3 good

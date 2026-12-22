@@ -1,0 +1,8 @@
+flowchart LR
+  w["Thread 1 (P1) sửa: x = 10"]
+  w --> a1["P2 cache: x = 5"] -->|"refresh"| a2["x = 10"]
+  w --> b1["P3 cache: x = 5"] -->|"refresh"| b2["x = 10"]
+  cost["▲ CHI PHÍ COHERENCE"]
+  a2 & b2 -.- cost
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class cost bad

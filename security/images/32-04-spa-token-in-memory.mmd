@@ -1,0 +1,8 @@
+flowchart LR
+  a["SPA đăng nhập"] --> b["nhận token"] --> c["giữ trong BIẾN JavaScript (RAM)"]
+  c --> d["dùng suốt phiên SPA"]
+  c --> e["tải lại trang / đóng tab → token MẤT → đăng nhập lại"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class d good
+  class e warn

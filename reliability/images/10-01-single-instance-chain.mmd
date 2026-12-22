@@ -1,0 +1,5 @@
+flowchart LR
+  u["Users"] --> w["Web App<br/>(1 instance)"] --> b["Business App<br/>(1 instance)<br/>✘ sập"] --> db[("Database<br/>(1 instance)")]
+  b -.-> res["⇒ toàn bộ ứng dụng KHÔNG SẴN SÀNG<br/>(với mọi request cần business app xử lý)"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class b,res bad

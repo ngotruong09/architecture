@@ -1,0 +1,12 @@
+gantt
+  title Pessimistic Locking — Thời gian ──▶
+  dateFormat x
+  axisFormat %s
+  section Thread 1
+  🔒 SELECT FOR UPDATE ── process ── UPDATE ── COMMIT 🔓 : crit, a1, 0, 10000
+  section Thread 2
+  ⏳ BLOCKED ... : done, b0, 0, 10000
+  🔒 ... COMMIT 🔓 : crit, b1, 10000, 20000
+  section Thread 3
+  ⏳ BLOCKED ... : done, c0, 0, 20000
+  🔒 ... : crit, c1, 20000, 26000

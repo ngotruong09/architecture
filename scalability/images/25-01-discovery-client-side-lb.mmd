@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph entry[" "]
+    direction LR
+    inet["Internet"] --> lb1["LB"] --> wa["Web App"] --> lb2["LB"]
+  end
+  subgraph gs["Gateway Service"]
+    elb["Embedded LB<br/>(library)"]
+  end
+  entry --> gs
+  ds["DISCOVERY SERVICE"]
+  subgraph inst[" "]
+    direction TB
+    o["Order #35;1  Order #35;2 ..."]
+    c["Catalog #35;1  Catalog #35;2 ..."]
+    u["User #35;1 ...  Inventory #35;1 ..."]
+  end
+  elb -->|"(2) query danh sách<br/>instance còn sống"| ds
+  elb -->|"(3) gọi thẳng<br/>instance đã chọn"| inst
+  inst -->|"(1) register<br/>+ heartbeat"| ds
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class ds warn

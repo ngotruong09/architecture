@@ -27,14 +27,9 @@ Bài trước ([14-cpu-latency.md](14-cpu-latency.md)) đã chỉ ra **2 nguyên
 - Không chỉ gây **network overhead**,
 - mà còn gây **vấn đề cho CPU**: process/thread thực hiện các lần gọi này phải **nhả CPU nhiều lần**, nên **chịu nhiều lần context switching**.
 
-```
-❌ Nhiều lần gọi:
-Thread: [CPU]─call─(evict)─[CPU]─call─(evict)─[CPU]─call─(evict)─[CPU]
-                  ▲ context switch       ▲               ▲
+![Nhiều lần gọi I/O so với gộp 1 lần](images/15-01-batch-io-calls.png)
 
-✅ Gộp 1 lần:
-Thread: [CPU]─── 1 batch call ───(evict 1 lần)───[CPU]
-```
+<sub>Nguồn Mermaid: [images/15-01-batch-io-calls.mmd](images/15-01-batch-io-calls.mmd)</sub>
 
 **Giải pháp:** **gộp nhiều lần gọi thành một lần**, và được lợi **cả hai mặt**:
 - ✅ Giảm **network latency**
@@ -50,12 +45,9 @@ Thread: [CPU]─── 1 batch call ───(evict 1 lần)───[CPU]
 
 **Giải pháp:** **Async I/O trên một thread riêng**.
 
-```
-Main thread:    [████ xử lý ████████ xử lý ████████ xử lý ████]  ← KHÔNG rời CPU
-                      │ log            │ log
-                      ▼                ▼
-Logger thread:  ......[ghi log]........[ghi log]......           ← bị evict cũng không sao
-```
+![Main thread và logger thread](images/15-02-async-logging-threads.png)
+
+<sub>Nguồn Mermaid: [images/15-02-async-logging-threads.mmd](images/15-02-async-logging-threads.mmd)</sub>
 
 - **Main thread** **tiếp tục chạy**.
 - Việc **ghi log vào file** được **giao cho một thread riêng**.
@@ -80,17 +72,9 @@ Logger thread:  ......[ghi log]........[ghi log]......           ← bị evict 
 
 Áp dụng cho các process **nhiều thread** và **làm nhiều I/O**. Cách chạy hiệu quả là: **mọi việc xử lý trên CPU chỉ do MỘT thread làm**.
 
-```
-                     ┌──────────────────────────────────────┐
-Req 1, 2, 3... ────▶ │          MAIN THREAD (duy nhất)       │ ◀── luôn ở trên CPU
-                     │  xử lý Req1 → Req2 → Req3 → Req1 ...  │
-                     └───────┬───────────────────▲───────────┘
-                             │ giao I/O           │ trả kết quả
-                             ▼                    │
-                     ┌──────────────────────────────────────┐
-                     │   ASYNC THREADS (làm I/O bất đồng bộ) │ ◀── bị evict cũng không sao
-                     └──────────────────────────────────────┘
-```
+![Mô hình single-threaded với async threads](images/15-03-single-threaded-model.png)
+
+<sub>Nguồn Mermaid: [images/15-03-single-threaded-model.mmd](images/15-03-single-threaded-model.mmd)</sub>
 
 1. Process có **nhiều thread**, trong đó **một thread là main thread**.
 2. **Mọi request đều đi vào main thread**.
@@ -123,12 +107,9 @@ Req 1, 2, 3... ────▶ │          MAIN THREAD (duy nhất)       │ �
 - Rất có thể **các thread này không được chạy đủ trên CPU**.
 - OS sẽ cố **chia thời gian cho từng thread lần lượt**, nên **context switching rất nhiều**.
 
-```
-2 CPU + 200 threads:
-CPU1: [T1][T2][T3][T4][T5]...[T100]  ← liên tục đổi thread → context switch liên tục
-CPU2: [T101][T102]...[T200]
-      → mỗi thread chạy rất ít → "đói" CPU (starved)
-```
+![2 CPU + 200 threads gây đói CPU](images/15-04-thread-pool-starvation.png)
+
+<sub>Nguồn Mermaid: [images/15-04-thread-pool-starvation.mmd](images/15-04-thread-pool-starvation.mmd)</sub>
 
 ### Giải pháp
 
@@ -155,14 +136,9 @@ CPU2: [T101][T102]...[T200]
 - **Tạo virtual environment** (môi trường ảo) trên máy, để **mỗi process chạy với hạn mức (quota) CPU và memory riêng**.
 - Nhờ vậy các process **không ảnh hưởng lẫn nhau**.
 
-```
-❌ Không cách ly:                    ✅ Virtual environments:
-┌──────────────────────────┐         ┌──────────────────────────────────┐
-│ P1(hog!) P2  P3  P4      │         │ [VE1: P1] [VE2: P2] [VE3: P3]... │
-│ ← P1 chiếm hết CPU,      │         │  quota     quota     quota       │
-│   P2–P4 bị đói           │         │  CPU/Mem   CPU/Mem   CPU/Mem     │
-└──────────────────────────┘         └──────────────────────────────────┘
-```
+![Không cách ly so với virtual environments](images/15-05-virtual-environments.png)
+
+<sub>Nguồn Mermaid: [images/15-05-virtual-environments.mmd](images/15-05-virtual-environments.mmd)</sub>
 
 ### Khi nào cần?
 
@@ -188,27 +164,8 @@ CPU2: [T101][T102]...[T200]
 
 ## Tóm tắt
 
-```
-Giảm CPU Latency
-│
-├── 0. Thuật toán + Query hiệu quả (ngoài phạm vi module)
-│
-└── Giảm Context Switching
-      ├── 1. Batch I/O  → gộp nhiều call DB / file I/O thành 1
-      │                   (lợi cả network latency + CPU latency)
-      │    Async I/O  → logging trên thread riêng, main thread không rời CPU
-      │
-      ├── 2. Single-threaded model (Node.js, Nginx, VoltDB, JS engine)
-      │       → 1 main thread luôn trên CPU, giao I/O cho async threads
-      │       → dùng khi tải cao + nhiều I/O
-      │
-      ├── 3. Thread pool size hợp lý
-      │       → 2 CPU + 200 threads = đói CPU, context switch liên tục
-      │       → không có công thức, tự tìm kích thước tối ưu
-      │
-      └── 4. Virtual environments
-              → quota CPU/memory riêng, tránh process "hog" CPU
-              → hệ thống nhạy cảm hiệu năng: lý tưởng 1 process chính / máy
-```
+![Tóm tắt cách giảm CPU Latency](images/15-06-reduce-cpu-latency.png)
+
+<sub>Nguồn Mermaid: [images/15-06-reduce-cpu-latency.mmd](images/15-06-reduce-cpu-latency.mmd)</sub>
 
 > 💡 **Ý chính:** Ngoài việc viết **thuật toán và query hiệu quả**, chìa khóa giảm CPU latency là **giảm context switching**. Có 4 cách: **gộp I/O (batch)** và **đẩy I/O sang thread riêng (async)**; dùng **single-threaded model** cho hệ thống tải cao và nhiều I/O, nơi main thread không bao giờ rời CPU; giữ **thread pool vừa đủ** để thread không bị đói CPU; và **cách ly process bằng virtual environment** khi chạy nhiều process trên cùng một máy.

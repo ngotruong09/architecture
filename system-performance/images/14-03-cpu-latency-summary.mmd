@@ -1,0 +1,13 @@
+flowchart LR
+  root["<b>CPU Latency</b>"]
+  a["1. Inefficient algorithms → developer xử lý, thường hiển nhiên"]
+  b["2. Context switching (TRỌNG TÂM, không hiển nhiên)"]
+  root --> a & b
+  b --> b1["Xảy ra khi: nhiều process/thread trên một máy (gần như mọi máy)"]
+  b --> b2["Kích hoạt bởi: process làm I/O (disk, network call)"]
+  b --> b3["OS phải:"]
+  b3 --> b31["Evict P1: lưu PCB vào memory"] & b32["Restore P2: nạp PCB từ memory lên CPU"]
+  b --> b4["→ Khoảng trễ giữa P1 dừng và P2 chạy = THỜI GIAN LÃNG PHÍ"]
+  b --> b5["Hậu quả: process 100 ms bị evict 2–3 lần → có thể thêm ~100 ms"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class b4,b5 bad

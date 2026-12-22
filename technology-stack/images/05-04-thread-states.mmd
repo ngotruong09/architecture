@@ -1,0 +1,5 @@
+flowchart TB
+  t["THREAD (tại một thời điểm bất kỳ)"]
+  p["<b>① XỬ LÝ (processing)</b><br/>tiêu tốn CPU + MEMORY"]
+  io["<b>② I/O</b><br/>truy cập NETWORK hoặc DISK<br/>+ tiêu tốn MEMORY"]
+  t --> p & io

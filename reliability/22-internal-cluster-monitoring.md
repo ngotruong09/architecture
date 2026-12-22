@@ -11,12 +11,9 @@
   - **Secondary LB** cũng **gửi heartbeat** tới **Primary LB**.
 - **Heartbeat** chỉ là **message báo cho bên nhận** rằng **người gửi (sender) còn sống**.
 
-```
-   ┌──────────────┐   heartbeat ("tôi còn sống")   ┌────────────────┐
-   │ PRIMARY LB   │ ─────────────────────────────► │ SECONDARY LB   │
-   │              │ ◄───────────────────────────── │                │
-   └──────────────┘   heartbeat ("tôi còn sống")   └────────────────┘
-```
+![Heartbeat giữa primary LB và secondary LB](images/22-01-lb-heartbeat.png)
+
+<sub>Nguồn Mermaid: [images/22-01-lb-heartbeat.mmd](images/22-01-lb-heartbeat.mmd)</sub>
 
 ---
 
@@ -57,17 +54,9 @@
   - Node 1 **đã tạo replica** dữ liệu của nó trên **Node 2 và Node 3**. Đó là các **secondary replica** của những partition đó.
   - Giờ Node 2 và Node 3 **chuyển sang active** và **bắt đầu phục vụ dữ liệu đó**.
 
-```
-   ┌────────┐   ✘ heartbeat   ┌────────┐
-   │ Node 1 │ ◄──── ✘ ─────── │ Node 2 │ ─┐
-   │ (P: A) │                 │ (S: A) │  │ "Node 1 sập thật?" ⇒ ĐỒNG Ý
-   └────────┘ ◄──── ✘ ─────── └────────┘  │
-       💥                     ┌────────┐  │
-                              │ Node 3 │ ─┘
-                              │ (S: A) │
-                              └────────┘
-   ⇒ Replica của partition A trên Node 2/3 chuyển sang ACTIVE, phục vụ dữ liệu của Node 1
-```
+![Replica partition chuyển sang active khi node sập](images/22-02-partition-failover.png)
+
+<sub>Nguồn Mermaid: [images/22-02-partition-failover.mmd](images/22-02-partition-failover.mmd)</sub>
 
 👉 Nhờ heartbeat, **các node khác phát hiện** một node sập và **xử lý**.
 
@@ -80,13 +69,9 @@
 3. Chuyển VIP xong, **Secondary đảm nhận vai trò Primary**, tức là **trở thành primary**.
 4. Sau đó **primary cũ sống lại** thì **trở thành secondary**.
 
-```
-   TRƯỚC:   Clients ──► VIP 10.0.0.100 ──► [PRIMARY LB]      [SECONDARY LB]
-                                               💥 sập  ── ✘ heartbeat ──►
-   SAU:     Clients ──► VIP 10.0.0.100 ──────────────────► [SECONDARY ⇒ PRIMARY mới]
-                         (VIP được chuyển sang)
-   Primary cũ sống lại ⇒ trở thành SECONDARY
-```
+![Chuyển VIP từ primary LB sang secondary LB](images/22-03-vip-failover.png)
+
+<sub>Nguồn Mermaid: [images/22-03-vip-failover.mmd](images/22-03-vip-failover.mmd)</sub>
 
 > 🔗 Bổ sung cho [bài 15](15-redundancy-load-balancers.md): đây chính là cơ chế **VIP + heartbeat** (ví dụ **VRRP / keepalived**).
 
@@ -122,14 +107,9 @@
 - 👉 **Monitoring service tự nó trở thành high availability service.**
 - 👉 Từ đó nó **giám sát các service khác một cách tin cậy**.
 
-```
-   ┌────────── MONITORING SERVICE CLUSTER (HA) ──────────┐
-   │   Mon #1 ◄──heartbeat──► Mon #2 ◄──heartbeat──► Mon #3 │
-   └─────────────────────────────┬────────────────────────┘
-                                 │ external monitoring (ping)
-                                 ▼
-                    Service instances (stateless)
-```
+![Monitoring service cluster HA giám sát service instances](images/22-04-monitoring-cluster-ha.png)
+
+<sub>Nguồn Mermaid: [images/22-04-monitoring-cluster-ha.mmd](images/22-04-monitoring-cluster-ha.mmd)</sub>
 
 ---
 

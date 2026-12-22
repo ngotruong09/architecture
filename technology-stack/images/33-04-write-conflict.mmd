@@ -1,0 +1,8 @@
+flowchart TB
+  u1["User 1"] -->|"ghi Key 1 = 'X'"| nb["Node B"]
+  u2["User 2"] -->|"ghi Key 1 = 'Y'"| nd["Node D"]
+  nb & nd --> c["XUNG ĐỘT: hai giá trị khác nhau cho CÙNG key<br/>(cuối cùng phải lan tới MỌI bản sao)"]
+  c --> s["Giải quyết: ① TIMESTAMP  /  ② VECTOR CLOCK  (hoặc cả hai)"]
+  s -->|"③ vẫn không được"| br["BUSINESS RULE tự đặt để HỢP NHẤT"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c bad

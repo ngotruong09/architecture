@@ -61,17 +61,9 @@
   4. User **kết nối tới data center North America**.
 - **User ở APAC** nhận **IP của data center APAC**, nên **kết nối tới data center APAC**.
 
-```
-                          ┌───────────────┐
-   User (North America) ─►│     DNS       │◄─ User (Asia-Pacific)
-           │              │ (geo-aware)   │            │
-           │  IP NA DC    └───────────────┘   IP APAC DC │
-           ▼                                           ▼
-   ┌──────────────────────┐   data sync    ┌──────────────────────┐
-   │ North America DC     │ ◄────────────► │ Asia-Pacific DC      │
-   │ [LB] → Web/Svc/DB    │                │ [LB] → Web/Svc/DB    │
-   └──────────────────────┘                └──────────────────────┘
-```
+![GSLB: DNS geo-aware trả IP data center gần nhất](images/30-01-gslb-geo-dns.png)
+
+<sub>Nguồn Mermaid: [images/30-01-gslb-geo-dns.mmd](images/30-01-gslb-geo-dns.mmd)</sub>
 
 ### DNS không phải load balancer điển hình mà là routing
 

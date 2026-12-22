@@ -1,0 +1,7 @@
+flowchart LR
+  a["RDBMS 1 NODE"] --> a2["transaction ACID HOÀN HẢO,<br/>dữ liệu NHẤT QUÁN ✅"]
+  b["RDBMS NHIỀU NODE"] --> b2["tính NHẤT QUÁN bắt đầu bị NỚI LỎNG ⚠<br/>(xem bài sau)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class a2 good
+  class b2 warn

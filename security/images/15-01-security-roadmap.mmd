@@ -1,0 +1,12 @@
+flowchart TB
+  a["① NETWORK SECURITY  ✅<br/>(đã xong: mã hóa, hashing, chữ ký số, certificate, TLS, firewall)"]
+  b["② IDENTITY MANAGEMENT  ◄── bắt đầu từ bài này"]
+  c["③ AUTHORIZATION (RBAC, OAuth 2.0, JWT)"]
+  d["④ COMMON VULNERABILITIES (SQL Injection, XSS, CSRF)"]
+  a --> b
+  b -->|"'Hệ thống XÁC THỰC (authenticate) user như thế nào?'"| c
+  c --> d
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class a good
+  class b warn

@@ -56,13 +56,9 @@ Với loại tự động hóa này, **thường nên dùng** công cụ như **
 
 **Ví dụ vấn đề với shell script:**
 
-```
-  Lần chạy 1:  ① cài JDK ✅  →  ② mkdir /opt/jetty-base/webapps ✅  →  ③ tải file ... 💥 MẤT MẠNG / MÁY SẬP
-                                                                         │
-  Lần chạy 2 (chạy lại script từ đầu):                                    │
-               ① cài JDK ✅  →  ② mkdir /opt/jetty-base/webapps ❌ LỖI: "File exists"
-                                  (thư mục ĐÃ được tạo ở lần 1)
-```
+![Script không idempotent khi chạy lại](images/07-01-non-idempotent-script.png)
+
+<sub>Nguồn Mermaid: [images/07-01-non-idempotent-script.mmd](images/07-01-non-idempotent-script.mmd)</sub>
 
 - Script cần **tạo một thư mục**. Đang chạy thì **bị lỗi giữa chừng**, ví dụ **mất kết nối Internet** hay **máy sập**.
 - Muốn **chạy lại** quy trình. Script **lại cố tạo thư mục** đã tạo trước đó, nên **báo lỗi**.
@@ -107,15 +103,9 @@ Ví dụ **Ansible playbook** tương đương *(bổ sung)*:
 
 Có thể chạy script/lệnh của các công cụ này **trên máy từ xa**, nhờ **agent** cài trên các máy đó.
 
-```
-            Máy điều khiển
-           (Chef server / Puppet master / Ansible control node)
-                      │
-       ┌──────────────┼──────────────┬──────────────┐
-       ▼              ▼              ▼              ▼
-    Server 1       Server 2       Server 3   ...  Server N
-    (agent)        (agent)        (agent)         (agent)
-```
+![Máy điều khiển và các agent](images/07-02-control-node-agents.png)
+
+<sub>Nguồn Mermaid: [images/07-02-control-node-agents.mmd](images/07-02-control-node-agents.mmd)</sub>
 
 ---
 

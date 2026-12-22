@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant B as Browser
+  participant D as DNS
+  participant L as External Load Balancer
+  B->>D: 1. www.abc.com?
+  D-->>B: 2. 203.0.113.10
+  B->>L: 3. connect 203.0.113.10
+  Note over L: external IP: 203.0.113.10<br/>internal IP: 10.0.0.5

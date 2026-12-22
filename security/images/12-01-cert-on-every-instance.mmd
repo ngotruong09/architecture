@@ -1,0 +1,7 @@
+flowchart LR
+  c["Client"] ==>|"HTTPS"| lb["LB"]
+  lb --> w1["Web App #35;1 📜🔐"] & w2["Web App #35;2 📜🔐"] & w3["Web App #35;3 📜🔐"] & wd["..."] & w100["Web App #35;100 📜🔐"]
+  warn["⚠️ Scale-out lên HÀNG TRĂM instance ⇒ quản lý cert/key trên TỪNG máy = quá tải"]
+  w100 ~~~ warn
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class warn warn

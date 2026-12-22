@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph TT["Thời gian ──▶"]
+    direction TB
+    subgraph R1["T1"]
+      direction LR
+      a1["🔒 lock(X) ✅"] --> a2["lock(Y) ⏳ chờ T2 nhả Y...  ∞"]
+    end
+    dl["✖ DEADLOCK ✖"]
+    subgraph R2["T2"]
+      direction LR
+      b1["🔒 lock(Y) ✅"] --> b2["lock(X) ⏳ chờ T1 nhả X...  ∞"]
+    end
+    R1 ~~~ dl ~~~ R2
+  end
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class dl bad
+  class a2,b2 warn

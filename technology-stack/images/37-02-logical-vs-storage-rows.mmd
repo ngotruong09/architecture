@@ -1,0 +1,27 @@
+---
+config:
+  flowchart:
+    wrappingWidth: 420
+---
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    subgraph L1["LOGIC (1 row, 2 cột có giá trị)"]
+      l1["1001 │ L │ name │ quantity"]
+    end
+    subgraph S1["LƯU TRỮ (2 row)"]
+      s1["1001 │ L │ name │ #lt;value#gt;<br/>1001 │ L │ quantity │ #lt;value#gt;"]
+    end
+    L1 --> S1
+  end
+  subgraph R2[" "]
+    direction LR
+    subgraph L2["LOGIC (1 row, 3 cột có giá trị)"]
+      l2["1002 │ M │ name │ quantity │ discount"]
+    end
+    subgraph S2["LƯU TRỮ (3 row)"]
+      s2["1002 │ M │ name │ #lt;value#gt;<br/>1002 │ M │ quantity │ #lt;value#gt;<br/>1002 │ M │ discount │ #lt;value#gt;"]
+    end
+    L2 --> S2
+  end
+  R1 ~~~ R2

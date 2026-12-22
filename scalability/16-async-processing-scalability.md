@@ -51,16 +51,9 @@ thì ta **không phải từ chối (reject)** những request **vượt quá n�
 - 👉 **10.000 request/giây dư ra phải bị từ chối.**
 - 👉 Hệ thống **không scale được** lên mức 20.000 request/giây.
 
-```
-  req/s
-  20k ┤      ████████            ← 10k req/s dư ra BỊ TỪ CHỐI
-      │      ████████
-  10k ┼──────████████──────────  ← năng lực tối đa của DB
-      │  ▄▄▄▄████████▄▄▄▄
-      │▄▄████████████████▄▄▄▄
-      └──────────────────────────► thời gian
-           peak (1 giờ)
-```
+![Tải đỉnh vượt năng lực DB khi không có queue](images/16-01-load-without-queue.png)
+
+<sub>Nguồn Mermaid: [images/16-01-load-without-queue.mmd](images/16-01-load-without-queue.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 ### Có message queue và order processing server
 
@@ -77,17 +70,9 @@ thì ta **không phải từ chối (reject)** những request **vượt quá n�
 - Request đến 20.000/giây còn DB xử lý 10.000/giây, nên **tồn đọng (backlog)** **tích lũy trong message queue**.
 - Khi **tổng request rate giảm xuống dưới 10.000**, DB và order processing server **đuổi kịp (catch up)** phần backlog.
 
-```
-  req/s
-  20k ┤      ┌──────┐            ← request vào queue (không bị từ chối)
-      │      │      │
-  10k ┼──────┼══════┼═══════╗    ← DB luôn xử lý ≤ 10k req/s
-      │  ▄▄▄▄│      │▄▄▄▄   ║       (backlog được xử lý dần
-      │▄▄████│      │████▄▄▄║        trong giờ thấp điểm)
-      └──────────────────────────► thời gian
-          backlog TÍCH LŨY   backlog GIẢM DẦN
-          (giờ cao điểm)     (giờ thấp điểm)
-```
+![Queue làm phẳng tải ghi vào DB](images/16-02-load-with-queue.png)
+
+<sub>Nguồn Mermaid: [images/16-02-load-with-queue.mmd](images/16-02-load-with-queue.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 > 💡 **Backlog tích lũy trong giờ cao điểm** và **được xử lý hết trong giờ thấp điểm**.
 

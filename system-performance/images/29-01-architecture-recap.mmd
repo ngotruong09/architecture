@@ -1,0 +1,27 @@
+flowchart LR
+  br["Browser"]
+  subgraph WA["Web Application"]
+    direction TB
+    wa["• Persistent conn.<br/>• Response compress.<br/>• Efficient encoding<br/>• Thread pool<br/>• Connection pool"]
+    wc["Static content cache<br/>Session cache<br/>SSL session cache"]
+    wa ~~~ wc
+  end
+  subgraph SV["Services"]
+    direction TB
+    sv["• Thread pool<br/>• DB connection pool<br/>• Efficient locking<br/>(optimistic / pessimistic)<br/>• Async logging<br/>• Sequential & batch I/O"]
+    sc["Data cache"]
+    sv ~~~ sc
+  end
+  subgraph DB["Database"]
+    direction TB
+    db["• Query optimization<br/>• Normalization /<br/>Denormalization<br/>• Indexing"]
+    dc["Buffer cache<br/>(DB tự quản lý)"]
+    db ~~~ dc
+  end
+  br --> WA --> SV --> DB
+  n["▲ các phần cache sẽ được bàn trong phần Caching"]
+  WA ~~~ n
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class wc,sc,dc good
+  class n note

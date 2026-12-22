@@ -1,0 +1,9 @@
+flowchart LR
+  u["Users"] --> lbw["[LB Web]"] --> w["Web App"] --> lbs["[LB Services]"]
+  lbs --> cs["Catalog Svc"] --> cdb[("[Catalog DB]")]
+  lbs --> os["Order Svc"] --> odb[("[Order DB]")]
+  lbs --> more["..."]
+  cache[("[Cache]")]
+  mq[["[Message Queue]"]]
+  lbs ~~~ cache
+  lbs ~~~ mq

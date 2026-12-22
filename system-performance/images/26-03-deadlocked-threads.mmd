@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph S["Server có 20 threads:"]
+    direction LR
+    t["[T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][T]"] ~~~ d["[💀][💀]<br/>▲ 2 thread deadlock"]
+  end
+  S --> r["→ Thực tế chỉ còn 18 thread hoạt động"]
+  r --> m["Càng nhiều deadlock → càng mất nhiều thread → hiệu năng GIẢM NGHIÊM TRỌNG"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d,m bad
+  class t good

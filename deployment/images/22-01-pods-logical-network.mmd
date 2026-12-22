@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph LOGIC["Mạng LOGIC do Kubernetes tạo"]
+    direction LR
+    subgraph PW["Pod: Web — IP 10.244.1.5"]
+      direction TB
+      wapp["Web app<br/>(container chính)"]
+      ship["Log shipper<br/>◄── sidecar (phụ trợ)"]
+      wapp ~~~ ship
+    end
+    subgraph PS["Pod: Service — IP 10.244.2.7"]
+      sapp["Service app<br/>(container)"]
+    end
+    subgraph PD["Pod: DB — IP 10.244.3.9"]
+      dbc[("Database<br/>(container)")]
+    end
+    PW --> PS --> PD
+  end
+  sep["▲ ỨNG DỤNG chỉ thấy phần trên. KHÔNG biết gì về phần dưới"]
+  infra["HẠ TẦNG thật: VM / máy chủ cloud (IP 172.31.x.x), mạng vật lý…"]
+  LOGIC ~~~ sep ~~~ infra
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class sep note
+  class infra warn

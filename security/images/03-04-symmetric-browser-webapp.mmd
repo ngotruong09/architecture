@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant B as Browser (🔑 giữ KEY A)
+  participant W as Web Application (🔑 giữ KEY A)
+  Note over B: "pass123" ──mã hóa──►
+  B->>W: "x9#35;Lq2@..."
+  Note over B,W: 👤 MITM chặn được, nhưng KHÔNG hiểu
+  Note over W: ──giải mã──► "pass123" ✅
+  Note over W: "OK" ──mã hóa──►
+  W->>B: "7Fk!pQ..."
+  Note over B: ──giải mã── "OK" ✅

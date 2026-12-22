@@ -6,18 +6,9 @@
 
 ## 1. Bức tranh tổng thể
 
-```
-                         WEB APPLICATIONS
-                                │
-   ┌────────────────┬───────────┴────────┬──────────────────┬───────────────────┐
-   ▼                ▼                    ▼                  ▼                   ▼
- ① STATIC        ② DYNAMIC            ③ SO SÁNH          ④ CONTENT          ⑤ CONTENT
-   CONTENT         CONTENT              Jetty vs Node.js   CACHING            DISTRIBUTION
- • Apache Web    • Java web containers  ⭐ QUYẾT ĐỊNH     • Nginx (đằng nào   • CDN
-   Server          (Jetty / Tomcat)       CHÍNH             cũng dùng làm
- • Nginx         • Spring Boot (dùng                        reverse proxy)
- • Cloud storage   embedded container)                    • (Varnish Cache)
-```
+![Lộ trình sản phẩm cho web applications](images/03-01-web-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/03-01-web-roadmap.mmd](images/03-01-web-roadmap.mmd)</sub>
 
 | # | Chủ đề | Sản phẩm / giải pháp |
 |---|---|---|
@@ -43,14 +34,9 @@
 - **Web servers** sẽ được bàn trong **bối cảnh static content**. Ở đó ta cũng sẽ hiểu **web server có thể dùng cho dynamic content** thế nào.
 - Nhưng **thông thường**, với dynamic content ta dùng **web containers** như **Jetty** hoặc **Tomcat**.
 
-```
-   Jetty  ≈  Tomcat      ──► gần như KHÔNG có gì để chọn giữa hai cái
-                             → module bàn JETTY
+![Jetty, Tomcat và Spring Boot](images/03-02-jetty-tomcat-spring.png)
 
-   Spring Boot           ──► đã trở nên phổ biến, nhưng DÙNG
-                             EMBEDDED CONTAINER (Jetty / Tomcat) bên trong
-                             → thảo luận vẫn TẬP TRUNG vào JETTY
-```
+<sub>Nguồn Mermaid: [images/03-02-jetty-tomcat-spring.mmd](images/03-02-jetty-tomcat-spring.mmd)</sub>
 
 | Sản phẩm | Nhận xét |
 |---|---|
@@ -80,15 +66,9 @@
 - Xem cách **phân phối nội dung (content distribution)** qua **CDN**.
 - Đặc biệt **quan trọng** khi phải **phủ khoảng cách lớn**.
 
-```
-     Site HOST ở CHÂU Á                         Khách hàng ở CHÂU MỸ
-   ┌──────────────────┐     khoảng cách lớn    ┌──────────────────┐
-   │   Origin server  │ ◄────────────────────► │      Users       │
-   └──────────────────┘                        └──────────────────┘
-            │                                           ▲
-            └──────► CDN edge gần châu Mỹ ──────────────┘
-                     (nhất là khi site có NHIỀU static content)
-```
+![Origin ở châu Á, khách hàng châu Mỹ và CDN edge](images/03-03-cdn-asia-america.png)
+
+<sub>Nguồn Mermaid: [images/03-03-cdn-asia-america.mmd](images/03-03-cdn-asia-america.mmd)</sub>
 
 - Ví dụ: phát triển một site **host ở châu Á** nhưng **có cả khách hàng ở châu Mỹ** → content distribution trở nên **quan trọng**.
 - **Đặc biệt** khi website có **nhiều static content**.

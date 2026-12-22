@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph R["Random read (5 lần seek): = 50 ms → có thể chỉ được MỘT ÍT dữ liệu"]
+    direction LR
+    r1["seek"] --> r2["seek"] --> r3["seek"] --> r4["seek"] --> r5["seek"]
+  end
+  subgraph S["Sequential read (1 lần seek): = 20 ms → được NHIỀU dữ liệu"]
+    direction LR
+    s1["seek"] --> s2["═══ đọc 1 MB liên tục ═══"]
+  end
+  R ~~~ S
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r1,r2,r3,r4,r5 bad
+  class s2 good

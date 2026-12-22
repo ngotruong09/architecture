@@ -1,0 +1,6 @@
+flowchart TB
+  a["Event Loop gặp việc cần làm bất đồng bộ"] --> q["ĐƯA VÀO QUEUE"]
+  q --> nx["chuyển NGAY sang việc tiếp theo<br/>(lấy từ queue khác bằng poll)"]
+  q --> k["Các loại việc được queue:<br/>• outgoing network call<br/>• disk access<br/>• callback"]
+  k --> r["Có response về (sau disk access / network call)"]
+  r --> run["chạy code cần chạy sau response"] --> d["request xong"] --> wr["GHI về network channel"] --> c["client"]

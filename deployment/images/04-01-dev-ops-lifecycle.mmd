@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph DEV["DEVELOPMENT"]
+    direction LR
+    code["Code"] --> build["Build"] --> test["Test"] --> pkg["Package<br/>jar/war/<br/>container<br/>/VM image"]
+  end
+  subgraph OPS["OPERATIONS"]
+    direction LR
+    prov["Provision<br/>HW + SW"] --> conf["Configure<br/>software"] --> dep["DEPLOY (rollout)"]
+    dep --> mon["LOGGING ──► MONITORING<br/>• liveness • load<br/>• performance • security events<br/>• correctness"]
+    mon --> rb["ROLLBACK<br/>(khi có lỗi)"]
+    mon --> sc["SCALE<br/>up / down"]
+    mon --> bk["BACKUP /<br/>RESTORE"]
+  end
+  DEV -->|"ship"| OPS
+  DEV <-.-|"ROLLBACK → sửa lỗi (khi cần gấp)<br/>→ deliverable mới (Package) → rollout"| OPS

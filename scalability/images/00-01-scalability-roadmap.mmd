@@ -1,0 +1,13 @@
+flowchart LR
+  root["<b>System Scalability</b>"]
+  s1["<b>1. Hiểu Scalability</b>"]
+  s2["<b>2. Kỹ thuật Horizontal Scalability</b><br/>← trọng tâm"]
+  s3["<b>3. Load Balancing</b>"]
+  s4["<b>4. Microservices</b>"]
+  root --> s1 & s2 & s3 & s4
+  s1 --> a1["Scalability là gì"] & a2["Vertical scalability (scale up)"] & a3["Horizontal scalability (scale out)"]
+  s2 --> b1["Replication"] & b2["Services"] & b3["Caching"] & b4["Asynchronous processing"] & b5["Partitioning"]
+  s3 --> c1["Các loại load balancer"] & c2["Discovery service"] & c3["DNS"] & c4["Load balancing cho hệ thống global"]
+  s4 --> d1["Kiến trúc microservices"] & d2["Thách thức transaction"] & d3["SAGA pattern & compensating transactions"] & d4["NoSQL databases"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class s2 warn

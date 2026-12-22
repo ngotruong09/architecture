@@ -8,21 +8,9 @@
 
 Lấy ví dụ ta đang xây một **hệ thống thương mại điện tử (e-commerce)**. Hệ thống này có **nhiều lớp (layer)** khác nhau:
 
-```
-   ┌───────────────────────────────────────────────────────────┐
-   │                 HỆ THỐNG E-COMMERCE                       │
-   ├───────────────────────────────────────────────────────────┤
-   │  FRONT-END        → reverse proxy? web server?            │
-   ├───────────────────────────────────────────────────────────┤
-   │  SERVICES         → framework / nền tảng nào?             │
-   ├───────────────────────────────────────────────────────────┤
-   │  DATABASES        → RDBMS (Oracle, SQL Server)            │
-   │                     hay NoSQL?                            │
-   ├───────────────────────────────────────────────────────────┤
-   │  ANALYTICS        → nền tảng phân tích nào?               │
-   └───────────────────────────────────────────────────────────┘
-        Mỗi lớp  ⇒  phải CHỌN một (hoặc vài) SẢN PHẨM cụ thể
-```
+![Các lớp của hệ thống e-commerce và câu hỏi chọn sản phẩm](images/00-01-ecommerce-layers.png)
+
+<sub>Nguồn Mermaid: [images/00-01-ecommerce-layers.mmd](images/00-01-ecommerce-layers.mmd)</sub>
 
 Với **mỗi lớp**, ta phải **chọn những sản phẩm cụ thể**. Ví dụ:
 
@@ -39,9 +27,9 @@ Với **mỗi lớp**, ta phải **chọn những sản phẩm cụ thể**. Ví
 
 ## 2. Các lớp sẽ đi qua trong module
 
-```
-     WEB  ──►  WEB SERVICES  ──►  DATA STORES  ──►  ANALYTICS
-```
+![Chuỗi lớp Web → Web services → Data stores → Analytics](images/00-02-layer-chain.png)
+
+<sub>Nguồn Mermaid: [images/00-02-layer-chain.mmd](images/00-02-layer-chain.mmd)</sub>
 
 Với **mỗi lớp**, ta sẽ **chọn một sản phẩm nền tảng (platform product)** và **phân tích nó** theo quy trình dưới đây.
 
@@ -49,20 +37,9 @@ Với **mỗi lớp**, ta sẽ **chọn một sản phẩm nền tảng (platfor
 
 ## 3. Quy trình đánh giá và lựa chọn một platform product
 
-```
- ① CHỨC NĂNG            ② YÊU CẦU PHI CHỨC NĂNG       ③ SUY RA USE CASE
- (Functionality)        (Non-functional)              phù hợp
- Có đáp ứng ĐỦ   ──►    • Performance          ──►    Sản phẩm này được
- chức năng cần?         • Scalability                 xây ra cho loại
-                        • Availability                bài toán nào?
-                        • Reliability                       │
-                                                            ▼
-                         ⑤ KIẾN TRÚC GIẢI PHÁP    ◄──  ④ SO SÁNH
-                            END-TO-END                 với các sản phẩm
-                                                       khác cùng đáp ứng
-                                                       yêu cầu tương tự
-                                                       → chọn cái PHÙ HỢP NHẤT
-```
+![Năm bước đánh giá và chọn sản phẩm](images/00-03-evaluation-steps.png)
+
+<sub>Nguồn Mermaid: [images/00-03-evaluation-steps.mmd](images/00-03-evaluation-steps.mmd)</sub>
 
 ### ① Chức năng (Functionality)
 

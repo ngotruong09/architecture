@@ -1,0 +1,7 @@
+flowchart TB
+  root(["<b>SECURITY</b>"])
+  n1["<b>① NETWORK SECURITY</b><br/>(Bảo mật mạng)<br/>• Public key cryptography<br/>• Digital certificates & signatures<br/>• HTTPS<br/>• Firewall"]
+  n2["<b>② IDENTITY MANAGEMENT</b><br/>(Định danh)<br/>• Quản lý danh tính user & service<br/>• Truyền credentials<br/>• Xác minh<br/>• Lưu trữ an toàn"]
+  n3["<b>③ AUTHORIZATION</b><br/>(Phân quyền)<br/>• Role-based access (RBAC)<br/>• OAuth 2.0<br/>• JWT token<br/>• Xác minh token"]
+  n4["<b>④ COMMON VULNERABILITIES</b><br/>(Lỗ hổng phổ biến)<br/>• SQL Injection<br/>• XSS (Cross-Site Scripting)<br/>• CSRF (Cross-Site Request Forgery)"]
+  root --> n1 & n2 & n3 & n4

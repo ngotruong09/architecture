@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph kt["KAFKA TOPIC 'orders' · partition key = order_id"]
+    direction LR
+    p0["Partition 0"] ~~~ p1["Partition 1"] ~~~ p2["Partition 2"] ~~~ pd["..."] ~~~ pn["Part N"]
+  end
+  subgraph ns["NoSQL cluster (partition theo order_id)"]
+    direction LR
+    n0[("Node 0")] ~~~ n1[("Node 1")] ~~~ n2[("Node 2")] ~~~ nd["..."] ~~~ nn[("Node N")]
+  end
+  si["Service instances (stateless, scale ngang)"]
+  kt --> ns
+  si --> ns

@@ -1,0 +1,7 @@
+flowchart TB
+  ag["<b>Aggregator Service</b><br/>(orchestrate + transform)"]
+  os["<b>Order Service</b><br/>Order{id, items,<br/>customerId..}"]
+  ss["<b>Shipment Service</b><br/>Order{orderNo,<br/>address, pkgs..}"]
+  ag -->|"(1) create order"| os
+  os -.->|"(2) aggregator nhận order và TRANSFORM<br/>sang định dạng Shipment"| ag
+  ag -->|"(3) send order<br/>(định dạng Shipment)"| ss

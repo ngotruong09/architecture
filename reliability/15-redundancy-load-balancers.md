@@ -19,10 +19,9 @@
 - **Ví dụ**: **LB phục vụ external client** (nằm ngoài cùng) **sập**, thì **không request nào từ bên ngoài vào được hệ thống**.
 - 👉 **Rất quan trọng** phải cung cấp redundancy cho load balancer.
 
-```
-   External Clients ──► [ LB ] ✘ SẬP ──► (không gì đi qua được)
-                         ⇒ TOÀN BỘ hệ thống không truy cập được
-```
+![Load balancer duy nhất sập](images/15-01-single-lb-failure.png)
+
+<sub>Nguồn Mermaid: [images/15-01-single-lb-failure.mmd](images/15-01-single-lb-failure.mmd)</sub>
 
 > 🔗 Khớp với [bài 01](01-failures-in-large-scale-systems.md): load balancer duy nhất sập thì **sập toàn bộ hệ thống** (complete unavailability).
 
@@ -33,15 +32,9 @@
 - Ngoài **primary load balancer**, cung cấp thêm **secondary load balancer**.
 - **Primary sập** thì **secondary tiếp quản**.
 
-```
-                       ┌──────────────────┐
-   External Clients ──►│  PRIMARY LB      │──► Web App instances
-                       └──────────────────┘
-                              ✘ sập
-                       ┌──────────────────┐
-                       │  SECONDARY LB    │──► Web App instances   (tiếp quản)
-                       └──────────────────┘
-```
+![Primary LB và Secondary LB tiếp quản](images/15-02-primary-secondary-lb.png)
+
+<sub>Nguồn Mermaid: [images/15-02-primary-secondary-lb.mmd](images/15-02-primary-secondary-lb.mmd)</sub>
 
 - **Quy trình khôi phục (recovery)**, tức là **secondary tiếp quản như thế nào**, sẽ được bàn ở **phần Recovery**.
 

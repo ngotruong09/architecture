@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph NJ["KHÔNG jitter:"]
+    direction LR
+    n1["tất cả client retry cùng lúc"] --> n2["████████ đổ dồn vào Inst 2"] --> n3["💥 quá tải"]
+    n1 ~~~ n4["t=1s: ████████ · t=2s: ████████ · t=4s: ████████<br/>(dồn thành từng 'đợt sóng')"]
+  end
+  subgraph J["CÓ jitter:"]
+    direction LR
+    j1["mỗi client chờ thêm một khoảng ngẫu nhiên<br/>t≈1s: ██ ██  ██ █ ██   ██ █  ██ ██"] --> j2["tải dàn trải, Inst 2 chịu được ✅"]
+  end
+  NJ ~~~ J
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n3 bad
+  class j2 good

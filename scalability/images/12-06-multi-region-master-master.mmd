@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph na["North America"]
+    direction TB
+    u1["Users NA"]
+    i1[("Instance 1")]
+    u1 -->|"R/W (latency thấp)"| i1
+  end
+  subgraph ap["Asia-Pacific"]
+    direction TB
+    u2["Users APAC"]
+    i2[("Instance 2")]
+    u2 -->|"R/W (latency thấp)"| i2
+  end
+  na <-->|"bidirectional async"| ap

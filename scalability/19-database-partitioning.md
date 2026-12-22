@@ -36,17 +36,9 @@ Bài này đi theo thứ tự:
 - **Chia dữ liệu của order domain thành các tập dữ liệu nhỏ hơn (smaller data sets)**, đặt trên **các node khác nhau**.
 - **Node 1, Node 2, Node 3 gộp lại** chính là **toàn bộ dữ liệu** trước đây nằm trên **một máy**.
 
-```
-                     ┌─────────────────────┐
-   TRƯỚC:            │   Order DB (1 máy)  │   ← quá tải
-                     └─────────────────────┘
+![Partition Order DB ra nhiều node](images/19-01-db-partitioning.png)
 
-   SAU:   ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-          │ Node 1       │ │ Node 2       │ │ Node 3       │
-          │ (1 phần data)│ │ (1 phần data)│ │ (1 phần data)│
-          └──────────────┘ └──────────────┘ └──────────────┘
-           └────────── gộp lại = toàn bộ Order data ─────────┘
-```
+<sub>Nguồn Mermaid: [images/19-01-db-partitioning.mmd](images/19-01-db-partitioning.mmd)</sub>
 
 > 📝 Vertical partitioning **tách theo domain** (các bảng khác nhau sang DB khác nhau). Horizontal partitioning **tách các dòng (row) của cùng một bảng** sang nhiều node. Horizontal partitioning còn gọi là **sharding**.
 
@@ -82,11 +74,9 @@ Khi **insert hoặc truy vấn** dữ liệu, cần **đặt logic này ở đâ
 | Insert | **256** | **Node 3** |
 | Update | **193** | **Node 2** |
 
-```
-   Order ID ──► [ Routing logic: ID thuộc khoảng nào? ] ──┬──► Node 1 (1–100)
-                                                          ├──► Node 2 (101–200)
-                                                          └──► Node 3 (201–300)
-```
+![Routing theo khoảng ID](images/19-02-range-routing.png)
+
+<sub>Nguồn Mermaid: [images/19-02-range-routing.mmd](images/19-02-range-routing.mmd)</sub>
 
 ### Khả năng scale
 
@@ -157,11 +147,9 @@ Vẫn phân vùng bảng order **dựa trên Order ID** (primary key), nhưng **
 4. **Kết quả quyết định node** chứa dữ liệu.
    - Giả sử kết quả trỏ tới **Node 3**, thì **insert order vào Node 3**.
 
-```
-   node = hash(order_id) mod N        (N = số node)
+![Routing theo hash](images/19-03-hash-routing.png)
 
-   order_id = 36 ──► hash(36) ──► mod 3 ──► Node 3
-```
+<sub>Nguồn Mermaid: [images/19-03-hash-routing.mmd](images/19-03-hash-routing.mmd)</sub>
 
 - Áp dụng **cho mọi thao tác**: **get**, **update**, **delete** theo Order ID đều dùng **hash + modulo** để tìm node.
 - Từ đây, nói **"hashing"** thì **ngầm hiểu có cả modulo**.

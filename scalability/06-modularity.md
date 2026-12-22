@@ -35,14 +35,9 @@ Business logic có thể chia thành các module:
 | **Order module** | Đơn hàng |
 | **Inventory module** | Kho hàng / tồn kho |
 
-```
-  ┌──────────────────────── Business Application ────────────────────────┐
-  │  ┌────────┐   ┌─────────┐   ┌────────┐   ┌───────────┐               │
-  │  │  User  │   │ Catalog │   │ Order  │   │ Inventory │  ← loosely    │
-  │  │ module │   │ module  │   │ module │   │  module   │    coupled    │
-  │  └────────┘   └─────────┘   └────────┘   └───────────┘               │
-  └──────────────────────────────────────────────────────────────────────┘
-```
+![Business Application gồm các module loosely coupled](images/06-01-modular-business-app.png)
+
+<sub>Nguồn Mermaid: [images/06-01-modular-business-app.mmd](images/06-01-modular-business-app.mmd)</sub>
 
 ### Lợi ích
 
@@ -60,17 +55,9 @@ Ngoài việc mô-đun hóa business logic, cần đảm bảo:
 - **API / protocol layer** (tầng giao tiếp, cách bên ngoài gọi vào business logic, ví dụ REST hay gRPC) **không gắn chặt** với business logic.
 - **Data access layer** (tầng truy cập dữ liệu, cách business logic truy cập database) **không gắn chặt** với business logic.
 
-```
-  ┌──────────────────────┐
-  │  API / Protocol layer │  ← cách client gọi vào (có thể đổi tự do)
-  ├──────────────────────┤
-  │    Business logic     │  ← các module loosely coupled
-  ├──────────────────────┤
-  │   Data access layer   │  ← cách truy cập DB (có thể đổi tự do)
-  └──────────────────────┘
-            │
-        Database
-```
+![Các lớp bên trong một module](images/06-02-layered-module.png)
+
+<sub>Nguồn Mermaid: [images/06-02-layered-module.mmd](images/06-02-layered-module.mmd)</sub>
 
 ### Lợi ích
 

@@ -8,37 +8,9 @@
 
 > **Subnet** (mạng con): tạm hiểu là **một dải địa chỉ IP bên trong một mạng**. Toàn bộ hệ thống nằm trong **một mạng (domain)**, và trong đó ta tạo ra **4 subnet**, tức 4 dải IP.
 
-```
-                      INTERNET (bên ngoài)
-                            │
-                            │  ✅ CHỈ port 443 (HTTPS/TLS)
-                            │  ❌ mọi port khác (kể cả HTTP 80)
-  ╔═════════════════════════▼═══════════════════════════════════════════════════════╗
-  ║ RANH GIỚI HỆ THỐNG (intranet / domain)                                           ║
-  ║                                                                                  ║
-  ║   ┌─────────────────────────────────────────────────────────────────────────┐    ║
-  ║   │  🟡 DMZ – Demilitarized Zones (truy cập được từ Internet)                 │    ║
-  ║   │   ┌───────────────────────┐        ┌───────────────────────┐            │    ║
-  ║   │   │ SUBNET 1              │        │ SUBNET 2              │            │    ║
-  ║   │   │ (ví dụ: Load Balancer)│        │ (ví dụ: Web Apps)     │            │    ║
-  ║   │   └───────────────────────┘        └───────────────────────┘            │    ║
-  ║   └───────────────────────────────────────┬─────────────────────────────────┘    ║
-  ║                                           │ ✅ CHỈ port 8080                      ║
-  ║                                           ▼                                      ║
-  ║   ┌─────────────────────────────────────────────────────────────────────────┐    ║
-  ║   │  🔵 SERVICES SUBNET (chỉ nội bộ)   Catalog │ Order │ Inventory │ ...   :8080 │    ║
-  ║   └───────────────────────────────────────┬─────────────────────────────────┘    ║
-  ║                                           │ ✅ CHỈ port 1522                      ║
-  ║                                           │ (CHỈ từ Services subnet)              ║
-  ║                                           ▼                                      ║
-  ║   ┌─────────────────────────────────────────────────────────────────────────┐    ║
-  ║   │  🔴 DB SUBNET (chỉ nội bộ)          Database                       :1522 │    ║
-  ║   └─────────────────────────────────────────────────────────────────────────┘    ║
-  ║                                                                                  ║
-  ║   ❌ Web Apps (DMZ) ──X──► DB subnet  (không cần ⇒ không cho)                     ║
-  ║   ❌ Internet ────────X──► Services subnet / DB subnet                            ║
-  ╚══════════════════════════════════════════════════════════════════════════════════╝
-```
+![Các vùng mạng và firewall](images/14-01-network-zones.png)
+
+<sub>Nguồn Mermaid: [images/14-01-network-zones.mmd](images/14-01-network-zones.mmd)</sub>
 
 | Subnet | Loại vùng | Ai được truy cập | Port mở |
 |--------|-----------|------------------|---------|

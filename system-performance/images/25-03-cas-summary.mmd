@@ -1,0 +1,12 @@
+flowchart LR
+  root["<b>Compare-and-Swap (CAS)</b>"]
+  a["Là gì: Optimistic Locking ở TẦNG PHẦN CỨNG<br/>CPU hỗ trợ → OS xây trên đó → Ngôn ngữ cung cấp (Java: java.util.concurrent.atomic)"]
+  b["Cơ chế: compareAndSet(expected, new)"]
+  c["Ví dụ Java (AtomicInteger, dùng cho counter)<br/>ai = 10 → T1: CAS(10,20) ✅ → T2: CAS(10,30) ❌ → T2 đọc lại: CAS(20,30) ✅"]
+  d["Ví dụ Database (Cassandra, HBase...)"]
+  e["Lợi ích: không exclusive lock, lock rất ngắn, không làm việc trên dữ liệu cũ,<br/>hiệu năng RẤT TỐT (vì ở mức phần cứng)"]
+  root --> a & b & c & d & e
+  b --> b1["Hiện tại == expected → ghi new, trả TRUE"] & b2["Hiện tại != expected → không ghi, trả FALSE → đọc lại và thử lại"]
+  d --> d1["NoSQL thường không có transaction → CAS là cách đảm bảo atomicity"] & d2["UPDATE ... IF quantity = 0 → False (thực tế 100)"] & d3["UPDATE ... IF quantity = 100 → True"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class e good

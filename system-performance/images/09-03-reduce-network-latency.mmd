@@ -1,0 +1,13 @@
+flowchart LR
+  root["<b>Giảm Network Latency</b>"]
+  a["1. Connection overhead<br/>(không giảm được chi phí tạo MỚI → tái sử dụng)"]
+  b["2. Data transfer overhead"]
+  root --> a & b
+  a --> a1["Connection Pooling → Web App (HTTP pool), REST App (DB pool)"]
+  a --> a2["Persistent Connection → Browser (mặc định HTTP/1.1),<br/>HTTP client library (phải tự đảm bảo)"]
+  a --> a3["SSL Session Caching → server nhớ tham số SSL → bỏ bớt round trip"]
+  b --> ba["A. Không truyền: CACHING"]
+  b --> bb["B. Truyền ít hơn"]
+  ba --> ba1["REST App: dữ liệu DB ít thay đổi"] & ba2["Web App: dữ liệu user trong session"] & ba3["Browser: static data (JS, image, CSS)"]
+  bb --> bb1["Binary/RPC (gRPC, Thrift, IIOP) → nội bộ; đánh đổi interoperability<br/>(không còn là RESTful)"]
+  bb --> bb2["Compression → tốn ít CPU, lợi nhiều về băng thông"]

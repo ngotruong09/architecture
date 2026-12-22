@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph S1[" "]
+    direction LR
+    hp["header.payload"] -->|"SHA-256"| h["hash"]
+    h -->|"ký bằng PRIVATE KEY của Identity Provider"| sig["signature"]
+  end
+  subgraph S2[" "]
+    direction LR
+    v["Resource Server: verify(signature, header.payload, PUBLIC KEY)"] --> r["✅ / ❌"]
+  end
+  S1 ~~~ S2
+  style S1 fill:#fff,stroke:#fff
+  style S2 fill:#fff,stroke:#fff

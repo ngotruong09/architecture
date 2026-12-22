@@ -1,0 +1,11 @@
+flowchart TB
+  q["Range query: 150 #lt; id #lt; 250"]
+  q ~~~ n1[("Node 1<br/>1–100")]
+  q -->|"chỉ ghé 2 node"| n2[("Node 2<br/>101–200")]
+  q --> n3[("Node 3<br/>201–300")]
+  q ~~~ n4[("Node 4<br/>301–400")]
+  q ~~~ dots["..."]
+  q ~~~ n1000[("Node 1000")]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n2,n3 good
+  style dots fill:none,stroke:none

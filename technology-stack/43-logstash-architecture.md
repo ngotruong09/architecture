@@ -6,10 +6,9 @@
 
 ## 1. Logstash như một "đường ống" (pipe)
 
-```
-   DỮ LIỆU VÀO ══════════════════ PIPE (Logstash) ══════════════════► DỮ LIỆU RA
-   (một đầu)            bên trong: TRANSFORM, FILTER dữ liệu          (đầu kia)
-```
+![Logstash như một đường ống](images/43-01-logstash-pipe.png)
+
+<sub>Nguồn Mermaid: [images/43-01-logstash-pipe.mmd](images/43-01-logstash-pipe.mmd)</sub>
 
 - Có thể coi Logstash **như một đường ống**:
   - **đưa dữ liệu vào một đầu**,
@@ -20,15 +19,9 @@
 
 ## 2. Ví dụ: Apache access log → Elasticsearch
 
-```
-   ┌─────────────────┐  pull / push   ┌──────────────────────────── LOGSTASH ─────────────────────────────┐
-   │  Apache server  │ ─────────────► │ INPUT PLUGIN ──► QUEUE ──► FILTER PLUGIN ──► OUTPUT PLUGIN ───────┼──► Elasticsearch
-   │  access.log     │  (log event)   │  nhận input     (memory    parse: Grok,       gửi tới đích        │
-   │  (+ agent gửi   │ ◄──── ack ──── │                  / file)   Dissect, JSON…                         │
-   │   log)          │                │                    ▲                               │              │
-   └─────────────────┘                │                    └──── ack: XÓA khỏi queue ◄─────┘ ◄── ack ─────┼─── từ Elasticsearch
-                                      └───────────────────────────────────────────────────────────────────┘
-```
+![Pipeline Logstash: input, queue, filter, output và ack](images/43-02-logstash-pipeline-ack.png)
+
+<sub>Nguồn Mermaid: [images/43-02-logstash-pipeline-ack.mmd](images/43-02-logstash-pipeline-ack.mmd)</sub>
 
 - Có **một Apache server** **liên tục ghi log** mọi **access request** tới nó.
 - **Một dòng** trong **Apache log** đó, gọi là **log event**. Vd (định dạng Apache combined log):
@@ -101,13 +94,9 @@
 
 ## 5. At-least-once: có thể TRÙNG LẶP
 
-```
-   Output ──► Elasticsearch: ĐÃ nhận ✓
-                    │ ack đang trên đường về...
-   Logstash CHẾT ✗  (chưa nhận ack, chưa xóa khỏi queue)
-                    │
-   Logstash khởi động lại ──► gửi LẠI event đó ──► Elasticsearch nhận LẦN 2 (trùng!)
-```
+![Logstash chết trước khi nhận ack gây trùng](images/43-03-at-least-once-duplicate.png)
+
+<sub>Nguồn Mermaid: [images/43-03-at-least-once-duplicate.mmd](images/43-03-at-least-once-duplicate.mmd)</sub>
 
 - **Đôi khi**: dữ liệu **đã tới đích**, nhưng **Logstash chết** nên **chưa nhận được ack**. Khi **khởi động lại**, nó **có thể giao lại dữ liệu**.
 - → Trong **một số trường hợp hiếm**, có thể **trùng lặp**: Logstash có thể giao dữ liệu **hai hoặc ba lần**, **tùy nó chết bao nhiêu lần**.
@@ -124,16 +113,9 @@
 
 ## 6. Backpressure: kiểm soát luồng request
 
-```
-   Nguồn ──► INPUT ──► QUEUE ████████████░░ ──► OUTPUT ──► Elasticsearch (CHẬM 🐢)
-                         │ queue PHÌNH RA
-                         │ vượt NGƯỠNG
-                         ▼
-             NGỪNG nhận dữ liệu từ nguồn (BACKPRESSURE)
-                         │ queue VƠI bớt
-                         ▼
-             NHẬN request lại
-```
+![Backpressure khi queue phình ra](images/43-04-backpressure.png)
+
+<sub>Nguồn Mermaid: [images/43-04-backpressure.mmd](images/43-04-backpressure.mmd)</sub>
 
 - **Tính năng hay** khác của Logstash, và **cũng có trong mọi giải pháp streaming**: nó **theo dõi tải hiện tại** trên Logstash.
 - Vd **đích không nhận kịp** **tốc độ** request đang đổ về: **Elasticsearch** **không chịu nổi tải** Logstash đẩy vào.
@@ -189,11 +171,9 @@
 
 ### Mục đích theo đích
 
-```
-                              ┌──► NAGIOS (monitoring)        → ALERT
-   log event ──► LOGSTASH ────┼──► Hadoop / Elasticsearch      → PHÂN TÍCH
-                              └──► Google Cloud Storage / S3   → LƯU TRỮ (archive)
-```
+![Logstash gửi tới nhiều đích](images/43-05-logstash-outputs.png)
+
+<sub>Nguồn Mermaid: [images/43-05-logstash-outputs.mmd](images/43-05-logstash-outputs.mmd)</sub>
 
 | Mục đích | Đích |
 |---|---|

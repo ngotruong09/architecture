@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph P1["Tính chất 1"]
+    direction LR
+    a1["mã hóa bằng PUBLIC key (người NHẬN)"] --> a2["giải mã bằng PRIVATE key (người NHẬN)"] --> a3["⇒ 🔒 Confidentiality"]
+  end
+  subgraph P2["Tính chất 2"]
+    direction LR
+    b1["mã hóa bằng PRIVATE key (người GỬI)"] --> b2["giải mã bằng PUBLIC key (người GỬI)"] --> b3["⇒ 🪪 Authentication + 🛡️ Integrity"]
+  end
+  P1 ~~~ P2

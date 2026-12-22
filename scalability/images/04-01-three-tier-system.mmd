@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph t1["Client"]
+    wb["Web Browser"]
+  end
+  subgraph t2["Web tier"]
+    wa["Web Application"]
+  end
+  subgraph t3["Business tier"]
+    bs["Business App/Service"]
+  end
+  subgraph t4["Data tier"]
+    db[("Database")]
+  end
+  t1 --> t2 --> t3 --> t4

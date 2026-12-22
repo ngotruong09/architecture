@@ -1,0 +1,7 @@
+flowchart LR
+  c["Client"] -->|"① gọi"| i1["Service A – Inst 1 ✗<br/>(sập giữa chừng)"]
+  c -->|"② RETRY"| i2["Service A – Inst 2 ✅<br/>(qua LB, hoặc client tự chọn)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class i1 bad
+  class i2 good

@@ -6,16 +6,9 @@
 
 ## 1. Ba chức năng chính
 
-```
-                       APACHE WEB SERVER
-                              │
-        ┌─────────────────────┼──────────────────────────┐
-        ▼                     ▼                          ▼
- ① LƯU & PHỤC VỤ         ② SINH                    ③ REVERSE PROXY
-   STATIC CONTENT          DYNAMIC CONTENT           LOAD BALANCER
-                           ⭐ nổi tiếng nhờ          ⚠ không nổi tiếng
-                           chức năng này             về mặt này
-```
+![Ba chức năng của Apache Web Server](images/04-01-apache-functions.png)
+
+<sub>Nguồn Mermaid: [images/04-01-apache-functions.mmd](images/04-01-apache-functions.mmd)</sub>
 
 | # | Chức năng | Đánh giá |
 |---|---|---|
@@ -34,13 +27,9 @@
 
 ### Cơ chế: lần đầu đọc từ đĩa, các lần sau phục vụ từ RAM
 
-```
-  Request #1: cần file .jpeg
-  Client ──► Apache ──► RAM? ✗ ──► HARD DISK (I/O chậm) ──► lưu vào RAM ──► trả về client
-                                                                   │
-  Request #2: cùng file .jpeg                                      ▼
-  Client ──► Apache ──► RAM? ✓ ────────────────────────────────► trả về client (NHANH)
-```
+![Phục vụ static content: lần 1 từ đĩa, lần 2 từ RAM](images/04-02-static-ram-cache.png)
+
+<sub>Nguồn Mermaid: [images/04-02-static-ram-cache.mmd](images/04-02-static-ram-cache.mmd)</sub>
 
 1. Một request đến, cần **một file ảnh JPEG**.
 2. Nếu Apache phải **lấy ảnh từ ổ cứng** rồi mới **trả cho client**, đó có thể là **thao tác chậm**, vì Apache phải **thực hiện I/O từ đĩa**.
@@ -61,14 +50,9 @@
 
 ### Giới hạn với website nặng về static content
 
-```
-   ┌─────────────── STATIC CONTENT (vd 200 GB trên đĩa) ───────────────┐
-   │ ┌──── RAM (vd 32 GB) ────┐                                        │
-   │ │  phục vụ từ RAM        │   phần còn lại: phục vụ từ HARD DISK   │
-   │ │  → NHANH               │   → RẤT CHẬM                           │
-   │ └────────────────────────┘                                        │
-   └───────────────────────────────────────────────────────────────────┘
-```
+![Static content phục vụ từ RAM và từ đĩa](images/04-03-static-ram-vs-disk.png)
+
+<sub>Nguồn Mermaid: [images/04-03-static-ram-vs-disk.mmd](images/04-03-static-ram-vs-disk.mmd)</sub>
 
 - Với website **rất nặng về static content**, sẽ có **lượng static content khổng lồ** nằm trên ổ cứng.
 - **Không thể cache hết** lên RAM, nghĩa là:
@@ -85,15 +69,9 @@ Apache làm việc này **khá tốt**, và Apache **nổi tiếng nhờ tính n
 
 ### Cơ chế
 
-```
-  Request cần 1 trang ──► APACHE ──► chạy SCRIPT (PHP / Python / Perl)
-                                         │
-                                         ├──► lấy dữ liệu từ SERVICE
-                                         └──► hoặc từ DATABASE
-                                         │
-                                         ▼
-                              sinh trang HTML ĐỘNG ──► trả về client
-```
+![Apache sinh dynamic content bằng script](images/04-04-dynamic-content.png)
+
+<sub>Nguồn Mermaid: [images/04-04-dynamic-content.mmd](images/04-04-dynamic-content.mmd)</sub>
 
 - Ta viết **script** bằng **PHP**, **Python** hoặc **Perl**, tùy chọn.
 - Dùng các script đó, Apache sẽ **lấy dữ liệu từ một service hoặc từ database**, rồi **sinh động một trang HTML** **mỗi khi nhận request** yêu cầu tạo trang.
@@ -128,14 +106,9 @@ Apache làm việc này **khá tốt**, và Apache **nổi tiếng nhờ tính n
 
 ### Cách hoạt động
 
-```
-                                     ┌──► Web app instance 1
-                                     ├──► Web app instance 2
-   Clients ──► APACHE WEB SERVER ────┼──► Web app instance 3
-   (chỉ cần biết   (reverse proxy    ├──►        ...
-    IP của Apache)  + load balancing)└──► Web app instance 10–15
-                   = ĐIỂM LIÊN HỆ DUY NHẤT
-```
+![Apache làm reverse proxy và load balancer](images/04-05-apache-reverse-proxy.png)
+
+<sub>Nguồn Mermaid: [images/04-05-apache-reverse-proxy.mmd](images/04-05-apache-reverse-proxy.mmd)</sub>
 
 - Apache có thể **đứng trước web application**.
 - Ví dụ web application có **nhiều instance**, cỡ **10–15 instance**: Apache Server **đứng trước** chúng.

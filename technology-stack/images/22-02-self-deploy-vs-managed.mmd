@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph L["ON-PREMISES / TỰ DEPLOY"]
+    direction TB
+    l1["• Tự cài Redis / Memcached"] ~~~ l2["• Tự dựng cluster"] ~~~ l3["• Tự vận hành"]
+  end
+  subgraph R["CLOUD FULLY MANAGED"]
+    direction TB
+    r1["• KHÔNG phải cài đặt / deploy"] ~~~ r2["• SẴN SÀNG dùng ngay"] ~~~ r3["• Chỉ CẤU HÌNH: chọn loại phần cứng<br/>→ cloud LO PHẦN CÒN LẠI"]
+  end
+  L ~~~ R
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class l1,l2,l3 warn
+  class r1,r2,r3 good

@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph A["Request đến: (nhanh)"]
+    a1["████████████████"]
+  end
+  subgraph B["Xử lý: (chậm hơn)"]
+    b1["████████"]
+  end
+  A ~~~ B
+  B --> q["→ Listen queue tăng dần ↑"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class q bad

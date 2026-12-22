@@ -6,25 +6,9 @@
 
 ## Bản đồ tổng quan
 
-```
-SYSTEM PERFORMANCE
-│
-├── 1. NHẬN DIỆN vấn đề hiệu năng ──── tìm nơi HÀNG ĐỢI REQUEST dồn ứ
-│
-├── 2. ĐO LƯỜNG ──── Latency, Throughput, Resource Saturation, Tail Latency
-│
-├── 3. CẢI THIỆN LATENCY (serial request, từng request một)
-│     ├── Resource utilization: CPU, Network, Memory, Disk
-│     └── Caching: dữ liệu đọc nhiều + ít sửa → lấy từ cache
-│
-├── 4. CẢI THIỆN THROUGHPUT (concurrent request, nhiều request cùng lúc)
-│     ├── Giảm serialization → giảm lock contention
-│     │     (lock splitting, lock striping, compare-and-swap)
-│     ├── Optimistic (contention thấp) vs Pessimistic (contention cao)
-│     └── Cẩn thận DEADLOCK
-│
-└── 5. RESOURCE SATURATION ──── tài nguyên bão hòa → thêm phần cứng
-```
+![Bản đồ System Performance](images/34-01-system-performance-map.png)
+
+<sub>Nguồn Mermaid: [images/34-01-system-performance-map.mmd](images/34-01-system-performance-map.mmd)</sub>
 
 ---
 
@@ -93,10 +77,9 @@ Latency được cải thiện bằng cách **dùng tài nguyên hiệu quả h�
 
 ### Thứ tự đúng
 
-```
-① Cải thiện LATENCY của serial request   ──▶   ② MỚI chuyển sang concurrent request
-   (một request một lúc)                          để cải thiện THROUGHPUT
-```
+![Cải thiện latency trước, throughput sau](images/34-02-latency-then-throughput.png)
+
+<sub>Nguồn Mermaid: [images/34-02-latency-then-throughput.mmd](images/34-02-latency-then-throughput.mmd)</sub>
 
 - **Chỉ khi đã cải thiện latency của serial request** thì **mới hợp lý** để chuyển sang **concurrent request** và cải thiện **throughput**.
 - Vì **latency đã được xử lý**, nên khi cải thiện throughput, **phần lớn sự chú ý** sẽ tập trung vào **tăng concurrency** của các request hoặc job đồng thời.
@@ -173,26 +156,9 @@ Latency được cải thiện bằng cách **dùng tài nguyên hiệu quả h�
 
 ## Tóm tắt
 
-```
-RECAP: System Performance
-│
-├── 1. Nhận diện   → tìm nơi REQUEST QUEUE dồn ứ; bắt đầu từ điểm đau lớn nhất
-│
-├── 2. Đo lường    → Latency, Throughput, Saturation (CPU/Disk/Mem/Net)
-│                    + TAIL LATENCY (vấn đề tương lai, lộ ra khi scale)
-│
-├── 3. Saturation  → dễ: thêm phần cứng
-│
-├── 4. Latency (SERIAL request, làm TRƯỚC)
-│     ├── Resource utilization: CPU, Network, Memory, Disk
-│     └── Caching: đọc nhiều + ít sửa → lấy từ cache, không từ disk/network
-│
-└── 5. Throughput (CONCURRENT request, làm SAU)
-      ├── Giảm serialization → giảm lock granularity
-      │     (lock splitting, lock striping, CAS)
-      ├── Contention thấp → Optimistic | cao → Pessimistic
-      └── ⚠️ Pessimistic dễ DEADLOCK → lỗi deadlock trong log = mất hiệu năng
-```
+![Recap System Performance](images/34-03-recap.png)
+
+<sub>Nguồn Mermaid: [images/34-03-recap.mmd](images/34-03-recap.mmd)</sub>
 
 > 💡 **Ý chính:** **Nhận diện** vấn đề hiệu năng bằng cách **tìm nơi hàng đợi request dồn ứ**, và bắt đầu từ điểm đau lớn nhất. **Đo** bằng **latency, throughput, resource saturation**, và đặc biệt là **tail latency**, nơi ẩn chứa các vấn đề sẽ lộ ra khi scale. **Cải thiện latency trước** với **từng request một**: dùng **CPU, network, memory, disk** hiệu quả, và **cache** dữ liệu đọc nhiều, ít sửa. **Sau đó mới cải thiện throughput** với **request đồng thời**: **giảm tuần tự hóa** bằng cách **làm mịn lock** (splitting, striping, CAS), **ưu tiên optimistic locking khi contention thấp**, dùng **pessimistic locking khi contention cao**, nhưng **cẩn thận deadlock**. **Tài nguyên bão hòa** thì chỉ cần **thêm phần cứng**.
 >

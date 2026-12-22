@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph i1["Instance 1"]
+    direction TB
+    a1["User"] ~~~ a2["Catalog"] ~~~ a3["Order"] ~~~ a4["Inv"] ~~~ a5["Notif"]
+  end
+  subgraph i2["Instance 2"]
+    direction TB
+    b1["User"] ~~~ b2["Catalog"] ~~~ b3["Order"] ~~~ b4["Inv"] ~~~ b5["Notif"]
+  end
+  subgraph i3["Instance 3"]
+    direction TB
+    c1["User"] ~~~ c2["Catalog"] ~~~ c3["Order"] ~~~ c4["Inv"] ~~~ c5["Notif"]
+  end
+  i1 ~~~ i2 ~~~ i3

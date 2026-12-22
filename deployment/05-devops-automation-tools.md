@@ -21,15 +21,9 @@
 
 ## 2. Hướng tiếp cận của khóa học
 
-```
-     CÁCH 1: tự viết nhiều kịch bản tự động hóa        CÁCH 2 (khóa học chọn) ✅
-     ──────────────────────────────────────────        ─────────────────────────
-     Vagrant / Ansible / Chef / Puppet                 Docker · Cloud · Kubernetes
-     → tự viết script cho TỪNG bước                     → dùng TỐI ĐA tự động hóa
-       provision, cài đặt, deploy, scale, failover…       CÓ SẴN (out-of-the-box)
-                                                       → GIẢM THIỂU phần phải tự viết
-                                                         bằng công cụ DevOps
-```
+![Hai cách tự động hóa](images/05-01-two-automation-approaches.png)
+
+<sub>Nguồn Mermaid: [images/05-01-two-automation-approaches.mmd](images/05-01-two-automation-approaches.mmd)</sub>
 
 - Khóa học sẽ học về **containers**, **cloud** và **Kubernetes**, xem chúng giúp **vượt qua các thách thức** của application deployment, infrastructure deployment và operations thế nào.
 - **Mục tiêu:**

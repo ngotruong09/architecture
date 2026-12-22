@@ -1,0 +1,11 @@
+flowchart TB
+  req["Order Request"] --> orc["ORDER ORCHESTRATOR"]
+  orc --> resp["(7) async response cho client"]
+  orc -->|"(1)Create Order<br/>(3)Reserve Inventory<br/>(5)Create Shipment"| mq[["MESSAGE QUEUE"]]
+  mq -->|"(2)Order Created<br/>(4)Inventory Reserved<br/>(6)Shipment Created"| orc
+  mq --> os["Order Service"] & is["Inventory Service"] & ss["Shipment Service"]
+  os --> odb[("Order DB")]
+  is --> idb[("Inventory DB")]
+  ss --> sdb[("Shipment DB")]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class orc warn

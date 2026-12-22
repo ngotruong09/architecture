@@ -1,0 +1,29 @@
+flowchart TB
+  title["<b>NGƯỜI NHẬN (Receiver)</b> – có 🔓 PUBLIC KEY của người ký"]
+  signed["📦 TÀI LIỆU ĐÃ KÝ"]
+  title ~~~ signed
+  content["📄 NỘI DUNG"]
+  sig["✍️ CHỮ KÝ (hash đã mã hóa)"]
+  signed -->|"① tách ra"| content
+  signed -->|"① tách ra"| sig
+  hA["#️⃣ HASH A"]
+  dec{"③ giải mã bằng 🔓 PUBLIC KEY<br/>của người ký"}
+  hB["#️⃣ HASH B"]
+  notSigner["❌ không phải người đó ký"]
+  content -->|"② TỰ TÍNH hash<br/>(dùng hàm hash ghi trong<br/>header của chữ ký)"| hA
+  sig --> dec
+  dec -->|"giải mã ĐƯỢC ⇒ ✅ đúng người đó đã ký"| hB
+  dec -->|"KHÔNG được"| notSigner
+  cmp{"④ SO SÁNH:<br/>HASH A == HASH B ?"}
+  hA --> cmp
+  hB --> cmp
+  ok["✅ nội dung KHÔNG bị sửa sau khi ký"]
+  bad["❌ tài liệu ĐÃ BỊ SỬA sau khi ký"]
+  cmp -->|"KHỚP"| ok
+  cmp -->|"KHÔNG KHỚP"| bad
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class ok good
+  class bad,notSigner bad
+  class title note

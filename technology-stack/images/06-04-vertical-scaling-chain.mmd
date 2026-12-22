@@ -1,0 +1,8 @@
+flowchart TB
+  a["Làm reverse proxy"] --> a2["RẤT NHIỀU client connection đổ về Apache"]
+  a2 --> b["Mỗi client cần 1 THREAD"] --> b2["phải TĂNG THREAD POOL"]
+  b2 --> c["Mỗi thread tốn 1 ít memory"] --> c2["TỐN THÊM MEMORY"]
+  c2 --> d["Cách DUY NHẤT để scale = SCALE DỌC (vertical):<br/>tăng memory trên 1 server"]
+  d --> e["Đắt đỏ, có khi KHÔNG KHẢ THI,<br/>có khi KHÔNG hiệu quả chi phí"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class e bad

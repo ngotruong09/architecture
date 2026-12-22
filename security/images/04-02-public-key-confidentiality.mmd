@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph ANY["AI CŨNG ĐƯỢC (có public key của An)"]
+    m["'Lương: 50tr'"]
+  end
+  c["'k#35;8Lp!2x...'"]
+  subgraph AN["CHỈ AN (giữ private key)"]
+    d["giải mã bằng<br/>🔐 PRIVATE KEY<br/>của An"]
+  end
+  r["'Lương: 50tr' ✅"]
+  m -->|"mã hóa bằng<br/>🔓 PUBLIC KEY của An"| c --> d --> r
+  e["👤 Kẻ khác có PUBLIC KEY của An cũng<br/>KHÔNG giải mã được ❌ (public key không giải mã<br/>được thứ do chính nó mã hóa)"] -.-x c
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r good
+  class e bad

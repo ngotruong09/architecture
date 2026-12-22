@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant C as Client
+  participant A as Authorization Server
+  participant R as Resource Server
+  C->>A: ① TLS (BẮT BUỘC): xin token
+  A-->>C: TLS
+  Note over C,A: {<br/>#quot;access_token#quot;:  #quot;#lt;token MÃ HÓA, chứa MAC key bên trong#gt;#quot;,<br/>#quot;token_type#quot;:    #quot;mac#quot;,<br/>#quot;expires_in#quot;:    3600,<br/>#quot;refresh_token#quot;: #quot;8xLOxBtZp8#quot;,<br/>#quot;mac_key#quot;:       #quot;adijq39jdlaska9asud#quot;,   ← KHÓA ĐỐI XỨNG<br/>#quot;mac_algorithm#quot;: #quot;hmac-sha-256#quot;           ← thuật toán<br/>}
+  C->>R: ② (có thể KHÔNG cần TLS)<br/>gửi: access_token (đã mã hóa)<br/>+ request + MAC(request, mac_key)
+  Note over A,R: ③ Resource Server:<br/>• GIẢI MÃ access_token bằng #quot;token encryption key#quot;<br/>(thỏa thuận với Auth Server) → lấy ra mac_key<br/>• tự tính MAC(request, mac_key), so với MAC client gửi<br/>• khớp → dữ liệu toàn vẹn ✅ + đúng client được cấp token ✅

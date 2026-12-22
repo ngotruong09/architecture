@@ -1,0 +1,12 @@
+flowchart TB
+  s1["1. <b>FETCH + LOCK</b> — Lấy dữ liệu và KHÓA NGAY<br/>🔒 bắt đầu giữ lock"]
+  s2["2. <b>PROCESS</b> — Xử lý dữ liệu<br/>🔒"]
+  s3["3. <b>UPDATE</b> — Cập nhật DB với dữ liệu mới<br/>🔒"]
+  s4["4. <b>COMMIT</b> — Commit transaction → NHẢ LOCK<br/>🔓"]
+  s1 --> s2 --> s3 --> s4
+  n["◀── Lock được giữ SUỐT transaction ──▶<br/>(thời gian RẤT DÀI)"]
+  s2 & s3 ~~~ n
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class s1,s2,s3,n bad
+  class s4 good

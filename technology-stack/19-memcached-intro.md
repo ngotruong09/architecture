@@ -24,16 +24,9 @@
 
 ## 2. Cách KÉM scale: cache ngay trong memory của service
 
-```
-   Request (key K) ──► Node 1: tính object (đắt, lấy từ DB) ──► cache K trong RAM Node 1
-   Request (key K) ──► Node 2: KHÔNG có K ──► TÍNH LẠI  ──► cache K trong RAM Node 2
-   Request (key K) ──► Node 3: KHÔNG có K ──► TÍNH LẠI  ──► cache K trong RAM Node 3
+![Cache cục bộ: cùng key K lưu 3 lần trên 3 node](images/19-01-local-cache-duplicate.png)
 
-   ┌──────────┐   ┌──────────┐   ┌──────────┐
-   │  Node 1  │   │  Node 2  │   │  Node 3  │
-   │ cache: K │   │ cache: K │   │ cache: K │   ◄── CÙNG key K lưu 3 LẦN
-   └──────────┘   └──────────┘   └──────────┘
-```
+<sub>Nguồn Mermaid: [images/19-01-local-cache-duplicate.mmd](images/19-01-local-cache-duplicate.mmd)</sub>
 
 - Một trong những cách **kém scale** để cache dữ liệu là **cache ngay trong memory của service**.
 - Giả sử service có **3 node**. Khi một node **tính ra một object** (tốn kém vì phải **lấy từ database**), nó **cache object đó trong memory của nó**, để **lần sau** request đến **node này** thì **trả object thẳng từ cache**.
@@ -48,17 +41,9 @@
 
 ## 3. Memcached: CACHE TẬP TRUNG
 
-```
-   ┌──────────┐   ┌──────────┐   ┌──────────┐
-   │  Node 1  │   │  Node 2  │   │  Node 3  │
-   └────┬─────┘   └────┬─────┘   └────┬─────┘
-        └──────────────┼──────────────┘
-                       ▼
-             ┌───────────────────┐
-             │     MEMCACHED     │   ◄── CACHE TẬP TRUNG: key K lưu 1 LẦN,
-             │  key → value      │       mọi node đều đọc được
-             └───────────────────┘
-```
+![Memcached làm cache tập trung cho mọi node](images/19-02-central-memcached.png)
+
+<sub>Nguồn Mermaid: [images/19-02-central-memcached.mmd](images/19-02-central-memcached.mmd)</sub>
 
 - **Memcached là cache tập trung (centralized cache)**.
 - **Mọi node đều kết nối tới Memcached** và **lưu dữ liệu ở đó** **như thể đó là cache của chính nó**.
@@ -76,12 +61,9 @@
 
 ### Không nên lưu object LỚN vào cache
 
-```
-   Cache có dung lượng cố định:
+![Kích thước value ảnh hưởng tới cache hit](images/19-03-value-size-hit-rate.png)
 
-   value NHỎ:  [k1][k2][k3][k4][k5][k6][k7][k8][k9][k10]...  ──► NHIỀU key ──► cache hit CAO
-   value LỚN:  [   k1   ][   k2   ][   k3   ]                ──► ÍT key    ──► cache hit THẤP
-```
+<sub>Nguồn Mermaid: [images/19-03-value-size-hit-rate.mmd](images/19-03-value-size-hit-rate.mmd)</sub>
 
 - **Không nên dùng bất kỳ cache nào** cho **object lớn**, vì cache sẽ **nhanh chóng đầy** các object **rất lớn**, và ta chỉ **lưu được rất ít object**.
 - **Thông thường**, yêu cầu với cache **không phải như vậy**: ta muốn **lưu càng nhiều key càng tốt**.
@@ -100,15 +82,9 @@
 
 ## 6. Eviction: khi Memcached HẾT MEMORY
 
-```
-   Memcached hết memory
-          │
-          ▼
-   ① Loại bỏ dữ liệu ĐÃ HẾT HẠN (biết nhờ TTL)
-          │  vẫn chưa đủ chỗ?
-          ▼
-   ② Loại bỏ dữ liệu ÍT ĐƯỢC DÙNG GẦN ĐÂY NHẤT (LRU: Least Recently Used)
-```
+![Thứ tự loại bỏ dữ liệu khi Memcached hết memory](images/19-04-eviction-order.png)
+
+<sub>Nguồn Mermaid: [images/19-04-eviction-order.mmd](images/19-04-eviction-order.mmd)</sub>
 
 - **Khi hết memory**, Memcached **loại bỏ (evict)** một số dữ liệu. Thứ tự:
 

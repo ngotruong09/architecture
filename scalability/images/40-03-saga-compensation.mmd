@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as client
+  participant OR as Orchestrator
+  participant O as Order Svc
+  participant I as Inventory Svc
+  OR->>O: Create Order
+  Note over O: ✔
+  O-->>OR: Order Created
+  OR->>I: Reserve Inventory
+  Note over I: ✘ (hết hàng)
+  I-->>OR: Inventory Reservation Failure
+  Note over OR: bắt đầu COMPENSATION
+  OR->>O: Undo Order
+  Note over O: ↩ (revert DB)
+  O-->>OR: Order Undone
+  OR->>C: thông báo 'Order thất bại' cho client

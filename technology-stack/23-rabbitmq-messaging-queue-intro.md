@@ -17,15 +17,9 @@
 
 ## 2. Các cách dùng messaging queue: PUSH và PULL, 1–1 và 1–nhiều
 
-```
-           PUSH (queue đẩy message tới consumer)          PULL (consumer tự kéo message)
-           ─────────────────────────────────────          ──────────────────────────────
- 1–1      Service-1 ──► [ QUEUE ] ──push──► Service-2     Service-1 ──► [ QUEUE ] ◄──pull── Service-2
+![Push vs pull, 1–1 và 1–nhiều](images/23-01-push-vs-pull.png)
 
-                                    ┌─push─► Service-2                          ┌──pull── Service-2
- 1–nhiều  Service-1 ──► [ QUEUE ] ──┼─push─► Service-3    Service-1 ──► [ QUEUE ] ◄─┼──pull── Service-3
-                                    └─push─► Service-4                          └──pull── Service-4
-```
+<sub>Nguồn Mermaid: [images/23-01-push-vs-pull.mmd](images/23-01-push-vs-pull.mmd)</sub>
 
 ### Push
 
@@ -62,12 +56,9 @@
 
 ### ① Đảm bảo giao message (guaranteed delivery)
 
-```
-   Service-1 ──► [ QUEUE (high availability) ] ··· Service-2 đang SẬP ❌
-                         │ giữ message
-                         ▼
-                 Service-2 sống lại ✅ ──► queue giao message
-```
+![Queue giữ message khi consumer sập](images/23-02-queue-holds-message.png)
+
+<sub>Nguồn Mermaid: [images/23-02-queue-holds-message.mmd](images/23-02-queue-holds-message.mmd)</sub>
 
 - Lý do dùng queue và gửi bất đồng bộ: muốn **đảm bảo message được giao ít nhất một lần (at least once)**. Nói cách khác, **việc giao message được đảm bảo**.
 - Khi message **đã tới queue**, và giả sử **queue có high availability**, thì **dù lúc đó Service-2 có sẵn sàng hay không**, **bất cứ khi nào Service-2 sẵn sàng**, queue **đều giao được message**.
@@ -82,13 +73,9 @@
 
 ### ③ Tách rời interface
 
-```
-   KHÔNG có queue:  Service-2 là RESTful ──► Service-1 BẮT BUỘC là RESTful client
+![Queue tách rời giao thức giữa các service](images/23-03-decouple-protocol.png)
 
-   CÓ queue:        Service-1 ──► [ QUEUE ] ──► Service-2 là gì cũng được:
-                    (chỉ cần đưa              RESTful? EJB? SOAP web service? ...
-                     message vào queue)
-```
+<sub>Nguồn Mermaid: [images/23-03-decouple-protocol.mmd](images/23-03-decouple-protocol.mmd)</sub>
 
 - **Service-2**, bên **tiêu thụ message** từ Service-1, **không cần biết** Service-1 dùng **công nghệ giao tiếp** nào.
 - **Không có queue**: nếu Service-2 là **RESTful service**, thì Service-1 **bắt buộc** phải là **RESTful client**, **không có lựa chọn khác**.
@@ -98,14 +85,9 @@
 
 ### ④ Tách rời consumer
 
-```
-   ĐỒNG BỘ:   Service-1 phải biết HOST:PORT của Service-2, Service-3, Service-4 ...
+![Queue tách rời địa chỉ HOST:PORT](images/23-04-location-decoupling.png)
 
-   CÓ QUEUE:  Service-1 chỉ cần biết HOST:PORT của QUEUE
-              Service-1 ──► [ QUEUE ] ──┬──► Service-2
-                                        ├──► Service-3      ◄── queue lo giao cho
-                                        └──► Service-4          MỌI consumer
-```
+<sub>Nguồn Mermaid: [images/23-04-location-decoupling.mmd](images/23-04-location-decoupling.mmd)</sub>
 
 - Service-1 **không biết** nó đang **giao message cho service nào**.
 - **Gửi đồng bộ**: Service-1 phải biết **host và port** của Service-2.
@@ -115,11 +97,9 @@
 
 ### ⑤ Tách rời tốc độ message
 
-```
-   Message đến DỒN DẬP ──► Service-1 ──► [ QUEUE: ▓▓▓▓▓▓▓▓▓▓▓▓ ] ──► Service-2
-                           ack ngay sau     hấp thụ (absorb)         xử lý THEO TỐC ĐỘ
-                           khi đã vào queue mọi message              CỦA MÌNH (vd ghi DB)
-```
+![Queue hấp thụ message dồn dập](images/23-05-load-leveling.png)
+
+<sub>Nguồn Mermaid: [images/23-05-load-leveling.mmd](images/23-05-load-leveling.mmd)</sub>
 
 - Giả sử **producer** (Service-1) **tạo message với tốc độ rất cao**.
 - Queue **hấp thụ mọi message**, rồi **giao cho service theo tốc độ service xử lý được**.
@@ -146,11 +126,9 @@
 
 ### Use case ②: Bộ đệm message (message buffer)
 
-```
-   IoT devices ══▶══▶══▶ (tốc độ RẤT CAO) ──► [ QUEUE / KAFKA: BỘ ĐỆM ] ──┬──► Consumer 1
-                                                lưu TẠM mọi message      ├──► Consumer 2   ◄── không kịp?
-                                                                         └──► Consumer 3       THÊM consumer
-```
+![Queue/Kafka làm bộ đệm cho IoT](images/23-06-iot-buffer.png)
+
+<sub>Nguồn Mermaid: [images/23-06-iot-buffer.mmd](images/23-06-iot-buffer.mmd)</sub>
 
 - Đã bàn ở phần **tách rời tốc độ**: khi Service-1 nhận message **rất nhanh**, Service-2 **không xử lý kịp**, thì queue ở giữa đóng vai **bộ đệm message**, vì nó **lưu tạm mọi message**.
 - Kể cả khi Service-2 **không theo kịp tải**, về sau **tải trên Service-1 giảm** thì Service-2 **cuối cùng cũng xử lý hết** các message **đã dồn trong queue**.
@@ -172,16 +150,9 @@ Nhân lúc nói tới **streaming** và **Kafka**, ta **phân biệt sơ bộ** 
 
 ### Khi nào PUSH hợp lý, khi nào PULL hợp lý?
 
-```
-   Queue LÚC CÓ LÚC KHÔNG message                Queue LUÔN ĐẦY message
-   (service integration)                         (streaming)
-   ─────────────────────────────                 ──────────────────────────────
-   PULL: consumer kéo liên tục,                  PULL: lần nào kéo cũng có việc
-   nhiều lần kéo về TAY KHÔNG                    → hợp lý, lại GIẢM TẢI cho queue
-   → PHÍ CPU vô ích ❌
-   PUSH: queue đẩy khi có message ✅             ✅ KAFKA tỏa sáng ở đây
-   ✅ RABBITMQ hợp ở đây
-```
+![Khi nào RabbitMQ (push), khi nào Kafka (pull)](images/23-07-rabbitmq-vs-kafka-usage.png)
+
+<sub>Nguồn Mermaid: [images/23-07-rabbitmq-vs-kafka-usage.mmd](images/23-07-rabbitmq-vs-kafka-usage.mmd)</sub>
 
 | Tình huống | Cách hợp lý | Lý do |
 |---|---|---|

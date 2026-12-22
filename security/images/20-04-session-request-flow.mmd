@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant B as Browser
+  participant W as Web App
+  participant C as Session Cache
+  participant S as Business Service<br/>(Product, Order...)
+  B->>W: GET /orders<br/>Cookie: SESSIONID=abc123
+  W->>C: get(abc123)
+  C-->>W: 
+  Note over W: có session → user đã<br/>được xác thực ✅
+  W->>S: chuyển tiếp request
+  S-->>W: 
+  W-->>B: 

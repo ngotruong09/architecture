@@ -1,0 +1,15 @@
+flowchart LR
+  h1["<b>BIGTABLE</b>"]
+  h2["<b>HBASE</b>"]
+  ts["Tablet server"]
+  ch["Chubby"]
+  gfs["GFS"]
+  rs["Region server"]
+  zk["ZooKeeper"]
+  hdfs["HDFS"]
+  h1 ~~~ h2
+  ts <-->|"tên"| rs
+  ch <-->|"tên"| zk
+  gfs <-->|"tên"| hdfs
+  classDef head fill:#fffde7,stroke:#9e9e9e,color:#222
+  class h1,h2 head

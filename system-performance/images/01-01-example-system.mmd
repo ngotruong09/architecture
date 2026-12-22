@@ -1,0 +1,4 @@
+flowchart LR
+  wb["Web Browser"] --> wa["Web Application"] --> svc["Service<br/>(Business App)"] --> db[("Database<br/>(RDBMS)")]
+  db -->|"đọc dữ liệu"| rp["Reporting<br/>(Batch process)"]
+  rp -->|"ghi kết quả"| db

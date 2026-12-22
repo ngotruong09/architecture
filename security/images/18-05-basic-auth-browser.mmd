@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant B as Browser (người dùng)
+  participant S as Server
+  B->>S: ① GET /page (chưa có credentials)
+  Note over S: resource được bảo vệ!
+  S->>B: ② 401 Unauthorized<br/>WWW-Authenticate: Basic realm="Shop"
+  Note over B: ③ Hộp thoại đăng nhập<br/>Username: [ ]<br/>Password: [ ]<br/>trình duyệt tự hiện form cho người dùng
+  B->>S: ④ GET /page<br/>Authorization: Basic #lt;Base64(user:pass)#gt;
+  S->>B: ⑤ ✅ 200 OK + page    hoặc   ❌ 401 (sai)

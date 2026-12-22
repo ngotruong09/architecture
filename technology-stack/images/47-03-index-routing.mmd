@@ -1,0 +1,4 @@
+flowchart LR
+  c["Client"] -->|"PUT doc(id=42)"| any["BẤT KỲ node nào (coordinator)"]
+  any -->|"shard = hash(42) → Shard 2"| p["node giữ PRIMARY Shard 2"]
+  p --> w["ghi document"]

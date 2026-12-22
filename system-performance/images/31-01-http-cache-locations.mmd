@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph OFFICE["MẠNG VĂN PHÒNG (phía client)"]
+    direction LR
+    subgraph PRIV1["PRIVATE"]
+      direction TB
+      b1["Browser 1<br/>[cache]"]
+      b2["Browser 2<br/>[cache]"]
+      b3["Browser 3<br/>[cache]"]
+    end
+    subgraph PUB["PUBLIC (shared)"]
+      px["PROXY SERVER<br/>[cache]"]
+    end
+  end
+  subgraph SYS["HỆ THỐNG CỦA TA (phía server) — PRIVATE"]
+    direction LR
+    rp["REVERSE PROXY<br/>[cache]"]
+    w1["Web App #35;1"]
+    w2["Web App #35;2"]
+    w3["Web App #35;3"]
+    rp --> w1 & w2 & w3
+  end
+  b1 & b2 & b3 --> px
+  px -->|"INTERNET"| rp
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class b1,b2,b3,rp good
+  class px warn

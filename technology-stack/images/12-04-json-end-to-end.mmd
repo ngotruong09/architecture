@@ -1,0 +1,5 @@
+flowchart LR
+  subgraph E2E["END-TO-END: KHÔNG CẦN TRANSFORMATION"]
+    direction LR
+    b["BROWSER<br/>(JavaScript)"] <-->|"JSON"| w["WEB APP (Node.js)<br/>(JavaScript engine)"] <-->|"JSON"| d[("DATABASE (MongoDB)<br/>(hỗ trợ JSON)")]
+  end

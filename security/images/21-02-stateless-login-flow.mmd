@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant B as Browser
+  participant W as Web Application
+  participant A as Auth Service
+  participant D as DB / LDAP
+  B->>W: POST /login<br/>(username,password)
+  W->>A: Authorization: Basic ...
+  A->>D: kiểm tra password
+  D-->>A: 
+  Note over A: TẠO TOKEN<br/>{id,name,role,exp}<br/>+ ký bằng PRIVATE key
+  A-->>W: token (đã ký)
+  W-->>B: Set-Cookie: token

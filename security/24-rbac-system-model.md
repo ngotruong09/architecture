@@ -6,20 +6,9 @@
 
 ## 1. Toàn cảnh mô hình
 
-```
-  USERS            USER GROUPS            ROLES                  PERMISSIONS                 RESOURCES (services)
-  ─────            ───────────            ─────                  ───────────                 ────────────────────
-  Alice ─┐
-         ├──► Customer Group ───────► Customer Role ───┬──► Read Catalog ─────────────► Catalog Service (R)
-  Bob   ─┘                       ┌──►                  └──► CRUD Order ───────────────► Order Service (CRUD)
-                                 │
-  Carol ─┐                       │ (dùng lại Customer Role)
-         ├──► Support Group ─────┤
-  David ─┘                       └──► Support Role ──────► Read Inventory ───────────► Inventory Service (R)
+![Mô hình RBAC của hệ thống: users, groups, roles, permissions, services](images/24-01-rbac-system-model.png)
 
-  Eve ───────► Inventory Mgr ────────► Inventory Manager ┬─► CRUD Catalog ────────────► Catalog Service (CRUD)
-               Group                   Role              └─► CRUD Inventory ──────────► Inventory Service (CRUD)
-```
+<sub>Nguồn Mermaid: [images/24-01-rbac-system-model.mmd](images/24-01-rbac-system-model.mmd)</sub>
 
 Chuỗi liên kết giống [bài 23](23-role-based-access-control.md): **User → Group → Business Role → Permission → Resource**.
 - **Resource** có thể là **tài nguyên nghiệp vụ**, tức các service cung cấp chức năng nghiệp vụ.
@@ -46,10 +35,9 @@ Ta **không gán permission trực tiếp** cho group hay user. Ta tạo **role 
 
 **Lợi ích:** role có thể **tái sử dụng**. Ví dụ, **Support Group có 2 role**:
 
-```
-  Support Group ──┬──► Customer Role   →  làm được mọi việc của một khách hàng
-                  └──► Support Role    →  + những việc CHỈ support mới làm được
-```
+![Support Group được gán Customer Role và Support Role](images/24-02-support-group-roles.png)
+
+<sub>Nguồn Mermaid: [images/24-02-support-group-roles.mmd](images/24-02-support-group-roles.mmd)</sub>
 
 → **Customer Role** được **dùng lại** cho **cả** Customer Group **lẫn** Support Group.
 
@@ -69,15 +57,9 @@ Ta **không gán permission trực tiếp** cho group hay user. Ta tạo **role 
 
 **Một permission cho biết 2 điều:**
 
-```
-        Permission "Read Inventory"
-                 │
-     ┌───────────┴────────────┐
-     ▼                        ▼
-  ① Service nào?          ② Thao tác nào?
-  Inventory Service       chỉ READ
-                          (không Create / Update / Delete)
-```
+![Permission gồm hai chiều: service nào và thao tác nào](images/24-03-permission-dimensions.png)
+
+<sub>Nguồn Mermaid: [images/24-03-permission-dimensions.mmd](images/24-03-permission-dimensions.mmd)</sub>
 
 ### Ma trận quyền tổng hợp (user → service)
 
@@ -96,11 +78,9 @@ Ta **không gán permission trực tiếp** cho group hay user. Ta tạo **role 
 - Các role ở đây là **business role**. Chúng **cho phép hoặc cấm** thao tác trên **business service**.
 - → **Không cần** tạo role cho web app/gateway, **trừ khi có use case** cụ thể.
 
-```
-  Mọi user đã đăng nhập ──► Web App ──► Gateway ──► [ kiểm tra permission tại đây ]
-                            (không cần     (không cần    Order / Catalog / Inventory
-                             role riêng)    role riêng)
-```
+![Kiểm tra permission tại các service, không tại Web App/Gateway](images/24-04-permission-check-at-services.png)
+
+<sub>Nguồn Mermaid: [images/24-04-permission-check-at-services.mmd](images/24-04-permission-check-at-services.mmd)</sub>
 
 > **📝 Bổ sung, ngoài bài giảng:** "không cần role" **không** có nghĩa là "không cần xác thực". Web app và gateway vẫn yêu cầu **token hợp lệ** (authentication, [bài 21](21-stateless-authentication.md), [bài 22](22-single-sign-on-stateless.md)). Chúng chỉ **không kiểm tra permission nghiệp vụ**. Một số trang hoặc API **công khai** (xem danh mục sản phẩm khi chưa đăng nhập) có thể cho cả khách vãng lai.
 
@@ -108,19 +88,9 @@ Ta **không gán permission trực tiếp** cho group hay user. Ta tạo **role 
 
 ## 6. System Resources: phân quyền theo **service**, không theo **user**
 
-```
-       ┌──────────────┐   credentials   ┌────────────────┐
-       │ Order Service│ ──────────────► │  Order DB      │
-       └──────────────┘                 └────────────────┘
-       ┌──────────────┐   credentials   ┌────────────────┐
-       │Catalog Svc   │ ──────────────► │  Cache         │
-       └──────────────┘                 └────────────────┘
-       ┌──────────────┐   credentials   ┌────────────────┐
-       │Inventory Svc │ ──────────────► │  Message Queue │
-       └──────────────┘                 └────────────────┘
-   "Service này có credentials để truy cập tài nguyên đó không?"
-     (KHÔNG quan tâm user nào đang gửi request)
-```
+![Service dùng credentials riêng để truy cập DB, cache, message queue](images/24-05-service-credentials.png)
+
+<sub>Nguồn Mermaid: [images/24-05-service-credentials.mmd](images/24-05-service-credentials.mmd)</sub>
 
 - **System resources** gồm **database, cache, message queue**.
 - Quyền truy cập chúng **không gắn với user** hay **user role**.

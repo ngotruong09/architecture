@@ -14,13 +14,9 @@ Trước khi bàn **cách cung cấp redundancy cho từng thành phần**, cầ
 - **Không phân biệt primary hay secondary**: **cả hai đều là primary**, và **không có khái niệm secondary**.
 - **Tải được chia** sao cho nếu **một instance sập**, thì **instance còn lại gánh 100% tải**.
 
-```
-                       ┌──► Instance A: 50% tải  (dư 50% capacity)
-   Load ──► LB ────────┤
-                       └──► Instance B: 50% tải  (dư 50% capacity)
+![Hot redundancy: hai instance cùng nhận tải](images/11-01-hot-redundancy.png)
 
-   Instance A sập ⇒ Instance B gánh 100% tải NGAY LẬP TỨC
-```
+<sub>Nguồn Mermaid: [images/11-01-hot-redundancy.mmd](images/11-01-hot-redundancy.mmd)</sub>
 
 ### Redundancy nằm ở đâu?
 
@@ -46,10 +42,9 @@ Trước khi bàn **cách cung cấp redundancy cho từng thành phần**, cầ
 - **Primary gánh toàn bộ tải.**
 - **Chỉ khi primary sập**, tải mới **được chuyển sang standby**.
 
-```
-   Load ──► PRIMARY (100% tải)          STANDBY (sẵn sàng, KHÔNG nhận tải)
-              ✘ sập ──────────── chuyển tải ──────────► STANDBY tiếp quản
-```
+![Warm redundancy: standby tiếp quản](images/11-02-warm-redundancy.png)
+
+<sub>Nguồn Mermaid: [images/11-02-warm-redundancy.mmd](images/11-02-warm-redundancy.mmd)</sub>
 
 ### Tốc độ chuyển đổi
 
@@ -76,11 +71,9 @@ Trước khi bàn **cách cung cấp redundancy cho từng thành phần**, cầ
 - **Không hề chuẩn bị sẵn** năng lực secondary.
 - **Chỉ khi primary sập**, ta **mới bắt đầu chuẩn bị (provision)** năng lực secondary.
 
-```
-   Load ──► PRIMARY (100% tải)          (chưa có secondary)
-              ✘ sập ──► bắt đầu provision secondary ──(mất thời gian)──► SECONDARY
-                         ⏳ độ trễ ĐÁNG KỂ
-```
+![Cold redundancy: provision secondary sau khi sập](images/11-03-cold-redundancy.png)
+
+<sub>Nguồn Mermaid: [images/11-03-cold-redundancy.mmd](images/11-03-cold-redundancy.mmd)</sub>
 
 ### Đặc điểm
 

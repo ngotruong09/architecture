@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant U as User
+  participant B as bank.com
+  U->>B: username + password
+  B-->>U: Set-Cookie: login_token=abc123#59; HttpOnly

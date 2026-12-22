@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant B as BROWSER (client)
+  participant W as WEB APP (server)
+  Note over W: 🔓 Public key (S_pub)<br/>🔐 Private key (S_priv)
+  B->>W: ⓪ "Tôi muốn HTTPS" (khởi động SSL/TLS)
+  W->>B: ① CERTIFICATE (chứa S_pub)
+  Note over B,W: ⚠️ KHÔNG mã hóa, cũng KHÔNG cần: public key ai xem cũng được
+  Note over B: ② Sinh 🔑 SYMMETRIC KEY (K)<br/>Mã hóa K bằng S_pub ⇒ [K]enc
+  B->>W: ② [K]enc
+  Note over B,W: 👤 MITM bắt được [K]enc<br/>nhưng KHÔNG có S_priv ⇒ không mở được ❌
+  Note over W: Giải mã [K]enc<br/>bằng S_priv ⇒ 🔑 K
+  Note over B,W: ③ Cả hai cùng có 🔑 K ⇒ mã hóa/giải mã MỌI dữ liệu bằng K
+  B->>W: dữ liệu ứng dụng (đã mã hóa bằng K)
+  W->>B: dữ liệu ứng dụng (đã mã hóa bằng K)

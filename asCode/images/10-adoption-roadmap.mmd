@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph G1["Giai đoạn nền tảng"]
+    direction LR
+    b1["<b>Bước 1</b><br/>Docs/Diagrams as Code<br/>+ Pipeline as Code (CI cơ bản)<br/>← dễ, lợi ích thấy ngay"]
+    b2["<b>Bước 2</b><br/>Image as Code (Dockerfile chuẩn)<br/>+ Schema as Code (Flyway/Liquibase)"]
+    b3["<b>Bước 3</b><br/>Infrastructure as Code cho môi trường MỚI trước<br/>import dần tài nguyên cũ"]
+    b1 --> b2 --> b3
+  end
+  subgraph G2["Giai đoạn nâng cao"]
+    direction LR
+    b4["<b>Bước 4</b><br/>Deployment as Code / GitOps<br/>(Argo CD hoặc Flux)<br/>+ Secrets qua secret manager"]
+    b5["<b>Bước 5</b><br/>Policy as Code<br/>(audit/warn trước, sau đó mới enforce)"]
+    b6["<b>Bước 6</b><br/>Observability as Code, SLO,<br/>progressive delivery,<br/>platform self-service"]
+    b4 --> b5 --> b6
+  end
+  G1 --> G2

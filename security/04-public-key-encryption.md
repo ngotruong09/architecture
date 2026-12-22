@@ -24,17 +24,9 @@ Public Key Encryption còn được gọi là:
 
 ## 2. Ví dụ trực quan: tờ tiền bị xé đôi
 
-```
-           TỜ TIỀN GỐC                    XÉ ĐÔI                       GHÉP LẠI
-      ┌──────────────────┐         ┌────────┐ ┌─────────┐         ┌──────────────────┐
-      │   💵  100.000     │   ──►   │  💵 10 │ │ 0.000   │   ──►   │   💵  100.000  ✅ │
-      │   Serial: AB123  │         │  AB1   │ │   23    │         │   Serial: AB123  │
-      └──────────────────┘         └────────┘ └─────────┘         └──────────────────┘
-                                    Mảnh 1      Mảnh 2
-                                   (Public)   (Private)
+![Ví dụ tờ tiền xé đôi](images/04-01-torn-banknote-analogy.png)
 
-      Mảnh 1 (tờ AB123) + Mảnh từ tờ KHÁC (XY999)  ──►  ❌ KHÔNG ghép được
-```
+<sub>Nguồn Mermaid: [images/04-01-torn-banknote-analogy.mmd](images/04-01-torn-banknote-analogy.mmd)</sub>
 
 - Xé đôi một tờ tiền thì được **hai mảnh**.
 - **Ghép hai mảnh đó lại** thì được tờ tiền ban đầu.
@@ -62,17 +54,9 @@ Public Key Encryption còn được gọi là:
 
 ## 4. Tính chất 1: Mã hóa bằng **Public Key**, giải mã bằng **Private Key** → **Bí mật (Confidentiality)**
 
-```
-   AI CŨNG ĐƯỢC (có public key của An)                          CHỈ AN (giữ private key)
-  ┌─────────────────┐                                         ┌─────────────────┐
-  │ "Lương: 50tr"   │──mã hóa bằng──► "k#8Lp!2x..." ─────────►│──giải mã bằng──►│ "Lương: 50tr" ✅
-  │                 │  🔓 PUBLIC KEY                           │  🔐 PRIVATE KEY │
-  └─────────────────┘  của An                  ▲              │  của An         │
-                                               │              └─────────────────┘
-                              👤 Kẻ khác có PUBLIC KEY của An cũng
-                                 KHÔNG giải mã được ❌ (public key không giải mã
-                                 được thứ do chính nó mã hóa)
-```
+![Mã hóa bằng public key để bảo mật](images/04-02-public-key-confidentiality.png)
+
+<sub>Nguồn Mermaid: [images/04-02-public-key-confidentiality.mmd](images/04-02-public-key-confidentiality.mmd)</sub>
 
 1. Lấy **plain text**, **mã hóa bằng public key** và được **encrypted text**.
 2. Encrypted text này **chỉ giải mã được bằng private key tương ứng**:
@@ -91,16 +75,9 @@ Public Key Encryption còn được gọi là:
 
 Giờ **đảo ngược** cách dùng key:
 
-```
-   CHỈ AN (giữ private key)                                   AI CŨNG ĐƯỢC (có public key của An)
-  ┌─────────────────┐                                         ┌──────────────────────────────┐
-  │ "Tôi đồng ý     │──mã hóa bằng──► "Zq7!mR..." ───────────►│──giải mã bằng 🔓 PUBLIC KEY──►│
-  │  hợp đồng"      │  🔐 PRIVATE KEY                          │  của An                       │
-  └─────────────────┘  của An                                 │  ⇒ "Tôi đồng ý hợp đồng" ✅   │
-                                                              │  ⇒ CHẮC CHẮN do An gửi        │
-                                                              │  ⇒ nội dung KHÔNG bị sửa      │
-                                                              └──────────────────────────────┘
-```
+![Mã hóa bằng private key để xác thực](images/04-03-private-key-authentication.png)
+
+<sub>Nguồn Mermaid: [images/04-03-private-key-authentication.mmd](images/04-03-private-key-authentication.mmd)</sub>
 
 1. **Mã hóa plain text bằng private key**.
 2. Encrypted text **chỉ giải mã được bằng public key tương ứng**.
@@ -122,10 +99,9 @@ Giờ **đảo ngược** cách dùng key:
 | 🪪 **Authentication** (xác thực) | Mã hóa bằng **private key** của người gửi, ai cũng giải được bằng **public key** | **Chứng minh danh tính người gửi** |
 | 🛡️ **Integrity / Non-repudiation** (toàn vẹn / chống chối bỏ) | Như trên | Dữ liệu **nhận được đúng như người gửi đã gửi**, không bị sửa |
 
-```
-  Tính chất 1:  mã hóa bằng PUBLIC key (người NHẬN)  →  giải mã bằng PRIVATE key (người NHẬN)  ⇒ 🔒 Confidentiality
-  Tính chất 2:  mã hóa bằng PRIVATE key (người GỬI)  →  giải mã bằng PUBLIC key (người GỬI)    ⇒ 🪪 Authentication + 🛡️ Integrity
-```
+![Hai tính chất của cặp khóa](images/04-04-two-properties.png)
+
+<sub>Nguồn Mermaid: [images/04-04-two-properties.mmd](images/04-04-two-properties.mmd)</sub>
 
 > 💡 **Điểm mấu chốt so với symmetric key:** **Public key có thể phát cho cả thế giới**, cả người đáng tin lẫn không đáng tin, mà **không làm lộ bí mật**. Bí mật (private key) **không bao giờ rời khỏi chủ sở hữu**. Bài toán chia sẻ khóa của [bài 03](03-symmetric-key-encryption.md) được giải quyết.
 

@@ -1,0 +1,9 @@
+flowchart LR
+  u1["User 1"] -->|"đọc / ghi"| d[("CÙNG MỘT DỮ LIỆU")]
+  u2["User 2"] -->|"đọc / ghi"| d
+  u3["User 3"] -->|"đọc / ghi"| d
+  ux["..."] --- d
+  un["User N"] -->|"đọc / ghi"| d
+  d -.- nt["◄── đọc và ghi diễn ra ĐỒNG THỜI"]
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class nt note

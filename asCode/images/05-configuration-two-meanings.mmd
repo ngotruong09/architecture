@@ -1,0 +1,4 @@
+flowchart LR
+  root(("Configuration<br/>as Code"))
+  root --> A["<b>(A) CONFIGURATION MANAGEMENT</b><br/>Cấu hình HỆ ĐIỀU HÀNH / SERVER<br/>• cài package, user, file, service<br/>• Ansible, Chef, Puppet, Salt<br/>• 'server này phải có nginx 1.26, port 80'"]
+  root --> B["<b>(B) APPLICATION CONFIG AS CODE</b><br/>Cấu hình của ỨNG DỤNG<br/>• URL DB, pool size, timeout, feature flag<br/>• ConfigMap, Helm values, Spring Cloud Config<br/>• 'môi trường prod dùng pool=50, cache TTL=300s'"]

@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph R1["REGION 1 (City A) — ACTIVE"]
+    direction TB
+    r1z["Zone 1 · Zone 2 · Zone 3"]
+    r1n["(Active–Active, sync giữa zones)"]
+    r1z ~~~ r1n
+  end
+  subgraph R2["REGION 2 (Country/Continent B) — PASSIVE"]
+    direction TB
+    r2z["Zone 1 · Zone 2 · Zone 3"]
+    r2n["(PASSIVE / standby cho DR)"]
+    r2z ~~~ r2n
+  end
+  R1 ==>|"ASYNC replication"| R2
+  n["Động đất cả City A ⇒ chuyển sang Region 2"]
+  R1 ~~~ n
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class R1 good
+  class R2 warn
+  class n note

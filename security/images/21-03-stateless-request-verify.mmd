@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant B as Browser
+  participant W as Web Application
+  participant S as Business Service (Order, Product...)
+  B->>W: GET /orders<br/>Cookie: token=...
+  Note over W: lấy token từ cookie<br/>chuyển tiếp request
+  W->>S: Authorization: Bearer #lt;token#gt;
+  Note over S: ① VERIFY chữ ký bằng<br/>PUBLIC key của Auth service<br/>② chữ ký đúng → tin nội dung<br/>③ cho phép theo ROLE
+  S-->>W: 
+  W-->>B: 

@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph L1["Vòng đời ứng dụng (1/2)"]
+    direction LR
+    P["<b>PLAN</b><br/>Docs/Diagrams as Code<br/>(ADR, C4)"]
+    C["<b>CODE</b><br/>Schema as Code (migrations)<br/>Dev Environment as Code"]
+    B["<b>BUILD</b><br/>Image as Code<br/>(Dockerfile, Packer)"]
+    T["<b>TEST</b><br/>Test as Code<br/>Policy as Code<br/>Security as Code"]
+    P --> C --> B --> T
+  end
+  subgraph L2["Vòng đời ứng dụng (2/2)"]
+    direction LR
+    R["<b>RELEASE</b><br/>Pipeline as Code<br/>(CI/CD)"]
+    D["<b>DEPLOY</b><br/>Deployment as Code<br/>/ GitOps"]
+    O["<b>OPERATE</b><br/>Config as Code<br/>Secrets as Code"]
+    M["<b>MONITOR</b><br/>Observability as Code<br/>(alert, dashboard, SLO)"]
+    R --> D --> O --> M
+  end
+  IAC["🏗️ <b>NỀN TẢNG BÊN DƯỚI TẤT CẢ: Infrastructure as Code</b><br/>mạng, VM, K8s cluster, DB, bucket…"]
+  L1 -->|"tiếp tục"| L2
+  L2 --- IAC
+  classDef base fill:#fff4e5,stroke:#ef6c00,color:#222
+  class IAC base

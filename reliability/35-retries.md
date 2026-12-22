@@ -18,13 +18,9 @@
 
 **Ví dụ: dịch vụ đặt vé xem phim**
 
-```
-  Client 1 ──"đặt ghế A5"──┐
-                           ├──► Reservation Service ──► Client 1: ✅ thành công
-  Client 2 ──"đặt ghế A5"──┘                          └► Client 2: ❌ thất bại (ghế đã bị lấy)
+![Retry đặt ghế](images/35-01-seat-reservation-retry.png)
 
-  Client 2 RETRY ──"đặt ghế còn trống"──► Reservation Service ──► ✅ thành công (ghế khác)
-```
+<sub>Nguồn Mermaid: [images/35-01-seat-reservation-retry.mmd](images/35-01-seat-reservation-retry.mmd)</sub>
 
 - Nhiều client cùng đặt vé. **Race condition** xảy ra: hai client cùng đặt **một ghế**.
 - Một client thành công, client kia **thất bại**.
@@ -35,14 +31,9 @@
 
 ## 3. Trường hợp 2: System error (instance sập)
 
-```
-                          ┌──────────────────────┐
-  Client ──① gọi ───────► │ Service A – Inst 1 ✗ │  (sập giữa chừng)
-     │                    └──────────────────────┘
-     │                    ┌──────────────────────┐
-     └──② RETRY ────────► │ Service A – Inst 2 ✅│  (qua LB, hoặc client tự chọn)
-                          └──────────────────────┘
-```
+![Retry sang instance khác](images/35-02-retry-other-instance.png)
+
+<sub>Nguồn Mermaid: [images/35-02-retry-other-instance.mmd](images/35-02-retry-other-instance.mmd)</sub>
 
 - Service A có **2 instance**. Client gọi Service A, và đúng lúc đó **instance đang xử lý sập**.
 - Client **retry**, và request đi tới **instance khác còn sống**:
@@ -65,10 +56,9 @@
   - **loại lỗi khác**, **không đáng retry**.
 - Với ứng dụng **RESTful**: trả về **HTTP 503 (Service Unavailable)** để báo client có thể **tự quyết định có retry hay không, và khi nào retry**.
 
-```
-  HTTP 503 Service Unavailable   ──►  "Tạm thời lỗi, bạn có thể thử lại"     ✅ retry
-  HTTP 400 Bad Request           ──►  "Request của bạn sai/thiếu thông tin"  ❌ không retry
-```
+![HTTP 503 nên retry, 400 không retry](images/35-03-retryable-status-codes.png)
+
+<sub>Nguồn Mermaid: [images/35-03-retryable-status-codes.mmd](images/35-03-retryable-status-codes.mmd)</sub>
 
 ---
 
@@ -80,11 +70,9 @@ Khi retry, client nên cấu hình **exponential backoff**: **mỗi lần thất
 
 **Ví dụ:** một DB chỉ có **1 instance** bị sập và đang được **khởi động lại**. Đây không phải thiết kế lý tưởng, nhưng giúp minh họa ý chính.
 
-```
-  Lần thử:   #1 ✗      #2 ✗        #3 ✗              #4 ✗                         #5 ✅
-             │──1s──►│────2s────►│──────4s──────►│───────────8s───────────►│ ... (16s)
-                                                                     (DB đã khởi động xong)
-```
+![Exponential backoff giữa các lần thử](images/35-04-exponential-backoff.png)
+
+<sub>Nguồn Mermaid: [images/35-04-exponential-backoff.mmd](images/35-04-exponential-backoff.mmd)</sub>
 
 - Chờ **1 giây** rồi thử. Thất bại thì chờ **2 giây**, rồi **4 giây**, **8 giây**, **16 giây**...
 - Hữu ích khi **lời gọi quan trọng** và client **có thể chờ được**.
@@ -93,13 +81,9 @@ Khi retry, client nên cấu hình **exponential backoff**: **mỗi lần thất
 
 **Vấn đề:** Service A có **2 instance**, mỗi instance nhận **50% tải**, và đây là lượng tải **lớn**. Nếu **Instance 1 sập**, **toàn bộ** tải của nó **đột ngột dồn** sang Instance 2 **cùng một lúc**.
 
-```
-  KHÔNG jitter:  tất cả client retry cùng lúc  ──► ████████ đổ dồn vào Inst 2 ──► 💥 quá tải
-                 t=1s: ████████  t=2s: ████████  t=4s: ████████   (dồn thành từng "đợt sóng")
+![Retry không jitter so với có jitter](images/35-05-jitter.png)
 
-  CÓ jitter:     mỗi client chờ thêm một khoảng ngẫu nhiên
-                 t≈1s: ██ ██  ██ █ ██   ██ █  ██ ██   ──► tải dàn trải, Inst 2 chịu được ✅
-```
+<sub>Nguồn Mermaid: [images/35-05-jitter.mmd](images/35-05-jitter.mmd)</sub>
 
 👉 Kết hợp **exponential backoff** với **thời gian chờ ngẫu nhiên (random jitter)** để **không phải tất cả request** cùng chuyển sang instance kia **một lúc**.
 
@@ -109,13 +93,9 @@ Khi retry, client nên cấu hình **exponential backoff**: **mỗi lần thất
 
 ### Kịch bản
 
-```
-  Client ──① request ──► Service A – Inst 1
-                              │ ② xử lý THÀNH CÔNG (đã ghi DB: trừ tiền 100k)
-                              │ ③ 💥 SẬP trước khi gửi response
-  Client ◄── ✗ (không nhận được response) ───┘
-  Client ──④ RETRY ──► Service A – Inst 2 ──► ⑤ ghi DB lần nữa: trừ tiền 100k  ❌❌ (trừ 2 lần!)
-```
+![Retry gây trừ tiền 2 lần](images/35-06-retry-double-charge.png)
+
+<sub>Nguồn Mermaid: [images/35-06-retry-double-charge.mmd](images/35-06-retry-double-charge.mmd)</sub>
 
 - Client gọi Instance 1. Instance 1 **xử lý xong**, nhưng **ngay sau đó, trước khi trả response, thì sập**.
 - Request **thực ra đã được xử lý**, nhưng **client không biết**, nên client **retry**.
@@ -123,12 +103,9 @@ Khi retry, client nên cấu hình **exponential backoff**: **mỗi lần thất
 
 ### Giải pháp: **Idempotency Token** (khóa lũy đẳng)
 
-```
-  Client ──request (id = REQ-123)──► Inst 1 ──► DB: ghi thay đổi + lưu "REQ-123 đã xử lý" ──► 💥 sập
-  Client ──RETRY (id = REQ-123)────► Inst 2 ──► kiểm tra DB: "REQ-123" đã tồn tại?
-                                                  ├─ CÓ   ──► KHÔNG làm lại, trả "đã xử lý rồi" ✅
-                                                  └─ CHƯA ──► xử lý bình thường
-```
+![Idempotency key chống xử lý trùng](images/35-07-idempotency-key.png)
+
+<sub>Nguồn Mermaid: [images/35-07-idempotency-key.mmd](images/35-07-idempotency-key.mmd)</sub>
 
 1. Khi gửi request, client đính kèm **một Request ID** (idempotency token).
 2. Service **lưu Request ID vào DB**, đánh dấu "request này đã được thực hiện".

@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant B as Browser
+  participant W as Web App
+  Note over W: Web App cập nhật image → ETag: v2
+  Note over B: Browser cache: image [ETag: v1]
+  Note over W: (bản mới nhất: v2)
+  B->>W: 'Tôi có image, ETag = v1'
+  W-->>B: image MỚI + ETag: v2
+  Note over B,W: → ETag KHÔNG khớp (v1 ≠ v2) → ⬇️ TẢI LẠI image, lưu vào cache với ETag: v2

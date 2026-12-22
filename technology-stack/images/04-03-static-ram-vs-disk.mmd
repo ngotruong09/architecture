@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph SC["STATIC CONTENT (vd 200 GB trên đĩa)"]
+    direction LR
+    subgraph RAM["RAM (vd 32 GB)"]
+      r["phục vụ từ RAM<br/>→ NHANH"]
+    end
+    d["phần còn lại: phục vụ từ HARD DISK<br/>→ RẤT CHẬM"]
+    RAM ~~~ d
+  end
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d bad
+  class r good

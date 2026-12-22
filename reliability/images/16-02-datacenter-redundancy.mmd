@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph P["DATA CENTER (primary)"]
+    p1["LAN · Internet · Power · LB · Servers"]
+    pf["✘ động đất / lũ / mất điện"]
+    p1 ~~~ pf
+  end
+  subgraph R["DATA CENTER (redundant)"]
+    r1["LAN · Internet · Power · LB · Servers"]
+    rf["⇒ tiếp quản, giải quyết luôn mọi<br/>thành phần hạ tầng bên trong"]
+    r1 ~~~ rf
+  end
+  P --> R
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class pf bad
+  class rf good

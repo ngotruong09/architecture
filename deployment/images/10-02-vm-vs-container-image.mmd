@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph VM["VM"]
+    direction LR
+    v1["[máy đang chạy + app]"] -->|"dump toàn bộ"| v2["VM image (có cả OS)"]
+  end
+  subgraph CT["Container"]
+    direction LR
+    c1["[file CHỈ DẪN]<br/>(bài sau sẽ xem chi tiết)"] -->|"docker build"| c2["container image<br/>(chỉ thư viện hệ thống + app)"]
+  end
+  VM ~~~ CT

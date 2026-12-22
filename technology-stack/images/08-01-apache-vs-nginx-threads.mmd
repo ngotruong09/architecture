@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph AP["APACHE"]
+    direction LR
+    subgraph TP["(THREAD POOL)"]
+      direction TB
+      a1["conn 1 ──► thread 1"]
+      a2["conn 2 ──► thread 2"]
+      a3["conn 3 ──► thread 3"]
+      ad["... ──► ..."]
+      an["conn N ──► thread N"]
+      a1 ~~~ a2 ~~~ a3 ~~~ ad ~~~ an
+    end
+    sa["N connection = N thread"]
+    TP ~~~ sa
+  end
+  subgraph NG["NGINX"]
+    direction LR
+    n1["conn 1"] & n2["conn 2"] & n3["conn 3"] & nd["..."] & nn["conn N"] --> w["1 WORKER THREAD<br/>(event loop)<br/>KHÔNG có thread pool"]
+    sn["N connection = 1 thread"]
+    w ~~~ sn
+  end
+  AP ~~~ NG
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class sa bad
+  class sn good

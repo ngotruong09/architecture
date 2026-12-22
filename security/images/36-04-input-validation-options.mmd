@@ -1,0 +1,7 @@
+flowchart TB
+  in["Đầu vào:  Nice chat! #lt;script#gt;alert(1)#lt;/script#gt;"] -->|"web application kiểm tra"| ch{" "}
+  ch --> a["<b>TỪ CHỐI</b><br/>400 Bad Request"]
+  ch --> b["<b>LỌC BỎ</b><br/>#quot;Nice chat! alert(1)#quot;"]
+  ch --> c["<b>BIẾN ĐỔI (encode)</b><br/>#quot;Nice chat! #38;lt;script#38;gt;alert(1)#38;lt;/script#38;gt;#quot;<br/>→ trình duyệt HIỂN THỊ chữ, không chạy"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class c good

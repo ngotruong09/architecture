@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant C as Client
+  participant P as PRIMARY
+  participant S as SECONDARY
+  C->>P: T1
+  Note right of P: ghi + ghi vào log
+  P->>C: ACK
+  Note right of P: (báo xong NGAY, không chờ ai)
+  C->>P: T2
+  Note right of P: log: [T1, T2]
+  P->>C: ACK
+  C->>P: T3
+  Note right of P: log: [T1, T2, T3]
+  P->>C: ACK
+  Note right of P: ── sau một khoảng thời gian ngắn
+  P-)S: gửi THEO LÔ [T1,T2,T3]
+  Note right of S: đọc & apply<br/>(đang 'đuổi theo')
+  C->>P: T4
+  Note right of P: (trong lúc Secondary đang<br/>catch-up, Primary vẫn nhận thêm)
+  P->>C: ACK

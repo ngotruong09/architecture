@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph CC["NỐI CHUỖI (❌)"]
+    direction TB
+    c1["#quot;...= '#quot; + input + #quot;' AND ...#quot;"] --> c2["input trở thành MỘT PHẦN của câu lệnh<br/>→ DB phân tích lại cả câu → lệnh lạ chạy được"]
+  end
+  subgraph PS["PREPARED STATEMENT (✅)"]
+    direction TB
+    s1["#quot;...= ? AND ...#quot;   ← cấu trúc câu lệnh CỐ ĐỊNH"] --> s2["input chỉ là DỮ LIỆU gắn vào ?<br/>→ DB không bao giờ phân tích input như SQL"]
+  end
+  CC ~~~ PS
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c1,c2 bad
+  class s1,s2 good

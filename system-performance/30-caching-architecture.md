@@ -6,22 +6,9 @@ Khi đưa **caching** vào hệ thống, kiến trúc sẽ có dạng như sau, 
 
 ## Sơ đồ kiến trúc có Caching
 
-```
-┌────────────────┐      ┌──────────────────────┐      ┌───────────────────┐      ┌───────────────┐      ┌──────────┐
-│    Browser     │      │ Reverse Proxy /      │      │  Web Application  │      │   Services    │      │ Database │
-│                │─────▶│ Load Balancer        │─────▶│                   │─────▶│               │─────▶│          │
-│ ┌────────────┐ │      │ ┌──────────────────┐ │      │ ┌───────────────┐ │      │ ┌───────────┐ │      │          │
-│ │ ④ Browser  │ │      │ │ ③ Static content │ │      │ │ ② Session     │ │      │ │ ① Object  │ │      │          │
-│ │   cache    │ │      │ │   cache          │ │      │ │   cache       │ │      │ │   cache   │ │      │          │
-│ │ (img, CSS, │ │      │ │ (disk 20–30 GB)  │ │      │ │ (theo user)   │ │      │ │ (chung    │ │      │          │
-│ │  JS...)    │ │      │ └──────────────────┘ │      │ └───────────────┘ │      │ │ mọi user) │ │      │          │
-│ └────────────┘ │      └──────────────────────┘      └───────────────────┘      │ └───────────┘ │      │          │
-└────────────────┘              ▲                                                └───────────────┘      └──────────┘
-        ▲                       │
-        │              (CDN / public cache: bàn sau)
-        │
-   ◀── STATIC DATA ──────────────▶     ◀────────────── DYNAMIC DATA ──────────────▶
-```
+![Kiến trúc caching: static và dynamic data](images/30-01-caching-architecture.png)
+
+<sub>Nguồn Mermaid: [images/30-01-caching-architecture.mmd](images/30-01-caching-architecture.mmd)</sub>
 
 ---
 
@@ -91,15 +78,9 @@ Khi đưa **caching** vào hệ thống, kiến trúc sẽ có dạng như sau, 
 > 1. **Ít thay đổi** (doesn't change very frequently)
 > 2. **Được truy cập rất thường xuyên** (accessed very frequently)
 
-```
-                    Truy cập ÍT              Truy cập NHIỀU
-                ┌─────────────────────┬─────────────────────┐
-Thay đổi ÍT     │  Không cần cache    │  ✅ CACHE           │
-                ├─────────────────────┼─────────────────────┤
-Thay đổi NHIỀU  │  Không cache        │  ❌ Không cache     │
-                │                     │  (cache vô nghĩa)   │
-                └─────────────────────┴─────────────────────┘
-```
+![Ma trận khi nào nên cache](images/30-02-when-to-cache-matrix.png)
+
+<sub>Nguồn Mermaid: [images/30-02-when-to-cache-matrix.mmd](images/30-02-when-to-cache-matrix.mmd)</sub>
 
 ---
 
@@ -113,20 +94,8 @@ Các bài sau sẽ bàn:
 
 ## Tóm tắt
 
-```
-Kiến trúc Caching
-│
-├── DYNAMIC DATA (có thể đổi theo DB)
-│     ├── ① Object cache  (Services)  → dữ liệu từ DB, dùng chung mọi user
-│     └── ② Session cache (Web App)   → dữ liệu gắn với user session
-│
-├── STATIC DATA (img, CSS, JS, HTML, ít đổi)
-│     ├── ③ Reverse proxy / Load balancer → disk lớn (20–30 GB), request không tới Web App
-│     ├── ④ Browser cache                 → lấy cục bộ, không gọi lên hệ thống
-│     └── (+ CDN, public cache, bàn sau)
-│
-└── Nên cache khi: ÍT THAY ĐỔI + TRUY CẬP NHIỀU
-    Không cache khi: thay đổi rất thường xuyên
-```
+![Tóm tắt kiến trúc Caching](images/30-03-caching-architecture-summary.png)
+
+<sub>Nguồn Mermaid: [images/30-03-caching-architecture-summary.mmd](images/30-03-caching-architecture-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Cache có thể đặt ở **4 điểm** trong hệ thống. **Dynamic data** được cache ở **object cache** (tầng services, dùng chung cho mọi user) và **session cache** (tầng web app, theo từng user). **Static data** được cache ở **reverse proxy / load balancer** (request không cần đến web app) và **browser** (không cần gọi lên hệ thống), cộng thêm **CDN** sẽ bàn sau. Dù static hay dynamic, dữ liệu **đáng cache** khi nó **ít thay đổi** và **được truy cập thường xuyên**.

@@ -1,0 +1,10 @@
+flowchart LR
+  c["🌐 INTERNET<br/>Client"]
+  subgraph SYS["HỆ THỐNG CỦA TA"]
+    direction TB
+    w["Web App<br/>(giao tiếp ĐI VÀO)"]
+    s["Service<br/>(giao tiếp ĐI RA – EGRESS)<br/>(ví dụ gọi cổng thanh toán, API bên thứ 3)"]
+  end
+  api["🌐 INTERNET<br/>API bên ngoài"]
+  c -->|"INGRESS"| w
+  s -->|"EGRESS"| api

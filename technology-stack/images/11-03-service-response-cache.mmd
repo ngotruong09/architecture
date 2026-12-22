@@ -1,0 +1,7 @@
+flowchart TB
+  w["Web app gọi service API"] --> n["NGINX (reverse proxy của RESTful service)"] --> q{"response đã được cache?"}
+  q -->|"CÓ"| hit["trả LUÔN từ NGINX<br/>(KHÔNG đi tới service)"]
+  q -->|"KHÔNG"| s["RESTful service"] --> r["response"]
+  s --> c["nếu HTTP response cho biết CACHEABLE<br/>──► NGINX CACHE lại cho lần sau"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class hit good

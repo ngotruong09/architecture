@@ -36,27 +36,9 @@
 
 ## 3. ② Phân vùng dọc (vertical partitioning) theo service
 
-```
-   TRƯỚC: 1 database node cho 3 service
-   ┌─────────┐ ┌─────────┐ ┌───────────┐
-   │ Catalog │ │  Order  │ │ Inventory │
-   └────┬────┘ └────┬────┘ └─────┬─────┘
-        └───────────┼────────────┘
-                    ▼
-            ┌───────────────┐
-            │  1 DB NODE    │  ◄── gánh TOÀN BỘ tải
-            └───────────────┘
+![Trước và sau khi tách database theo service](images/30-01-db-per-service.png)
 
-   SAU: mỗi service một database node RIÊNG
-   ┌─────────┐      ┌─────────┐      ┌───────────┐
-   │ Catalog │      │  Order  │      │ Inventory │
-   └────┬────┘      └────┬────┘      └─────┬─────┘
-        ▼                ▼                 ▼
-   ┌─────────┐      ┌─────────┐      ┌───────────┐
-   │Catalog  │      │ Order   │      │ Inventory │   ◄── mỗi node ~ 1/3 tải
-   │DB node  │      │ DB node │      │ DB node   │
-   └─────────┘      └─────────┘      └───────────┘
-```
+<sub>Nguồn Mermaid: [images/30-01-db-per-service.mmd](images/30-01-db-per-service.mmd)</sub>
 
 - Ví dụ trước đây có **một RDBMS** cho **ba service**: **catalog**, **order**, **inventory**. Cả ba **dùng chung một database**, tức **một database node**.
 - **Lưu ý**: vẫn có thể có **ba database riêng trên một node**, nhưng **đó không phải điều đang nói**. Ý ở đây là các database được **deploy trên các node riêng**.
@@ -87,16 +69,9 @@
 
 ## 4. ③ Read replica: scale ĐỌC
 
-```
-                      WRITE + READ
-   Service ─────────────────────────► MASTER
-      │                                  │  replicate BẤT ĐỒNG BỘ
-      │           READ                   ├──────────────► READ REPLICA 1
-      ├─────────────────────────────────►│                    ⏳ trễ một chút
-      │           READ                   └──────────────► READ REPLICA 2
-      └─────────────────────────────────────────────────►     ⏳ trễ một chút
-                                         (thêm 4, 5... replica tùy ý)
-```
+![Master và read replica](images/30-02-read-replicas.png)
+
+<sub>Nguồn Mermaid: [images/30-02-read-replicas.mmd](images/30-02-read-replicas.mmd)</sub>
 
 - Nếu **một database vẫn còn nhiều tải**, bước tiếp theo là **read replica**.
 - **Mọi thay đổi** trên database node được **replicate sang các replica node**. Ví dụ có **hai replica node**.
@@ -121,14 +96,9 @@
 
 ## 5. ④ Reliability: standby ĐỒNG BỘ, read replica BẤT ĐỒNG BỘ
 
-```
-                  ┌──── replicate ĐỒNG BỘ ────► STANDBY (cho RELIABILITY)
-                  │     (ghi chỉ commit khi        trạng thái GIỐNG HỆT master
-   MASTER ────────┤      đã ghi ở CẢ HAI)
-                  │
-                  └──── replicate BẤT ĐỒNG BỘ ──► READ REPLICA 1, 2, 3 ... (cho tải ĐỌC)
-                                                   → eventual consistency
-```
+![Standby đồng bộ và read replica bất đồng bộ](images/30-03-standby-and-replicas.png)
+
+<sub>Nguồn Mermaid: [images/30-03-standby-and-replicas.mmd](images/30-03-standby-and-replicas.mmd)</sub>
 
 ### Standby cho reliability: replication đồng bộ
 
@@ -151,17 +121,9 @@
 
 ## 6. ⑤ Oracle RAC (Real Application Clusters)
 
-```
-   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
-   │ Instance 1   │   │ Instance 2   │   │ Instance 3   │   ◄── NHIỀU node XỬ LÝ
-   └──────┬───────┘   └──────┬───────┘   └──────┬───────┘
-          └──────────────────┼──────────────────┘
-                             ▼
-                 ┌───────────────────────┐
-                 │   ĐĨA DÙNG CHUNG      │   ◄── VẪN là MỘT database
-                 │   (shared disk)       │       → NÚT THẮT
-                 └───────────────────────┘
-```
+![Nhiều instance dùng chung đĩa](images/30-04-shared-disk.png)
+
+<sub>Nguồn Mermaid: [images/30-04-shared-disk.mmd](images/30-04-shared-disk.mmd)</sub>
 
 - **Có một thứ nữa** hay được nhắc tới: ví dụ **Oracle RDBMS** có **Oracle RAC**, **Real Application Clusters**.
 - Ở đó **có thể có nhiều node xử lý**, nhưng **database vẫn là một**: các node **dùng chung đĩa**.

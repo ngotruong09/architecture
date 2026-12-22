@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph DH["Docker host"]
+    cmd["docker run --log-driver=fluentd ..."]
+    c1["<b>Container 1</b><br/>stdout/<br/>stderr"]
+    c2["<b>Container 2</b><br/>stdout/<br/>stderr"]
+    cn["log trên CONSOLE"]
+    fd["<b>FLUENTD</b><br/>(định tuyến theo<br/>file cấu hình)<br/>fluentd -c fluent.conf"]
+    cmd ~~~ c1
+    c1 --> fd
+    c2 -->|"Fluentd logging driver (có sẵn trong Docker)"| fd
+    c2 -.- cn
+  end
+  fd --> es[("Elasticsearch")]
+  fd --> gcs[("Google Cloud Storage")]
+  fd --> s3[("Amazon S3")]
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class cmd,cn note

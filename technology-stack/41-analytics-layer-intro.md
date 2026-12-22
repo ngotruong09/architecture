@@ -6,19 +6,9 @@
 
 ## 1. Đặc điểm: KHÔNG tham gia giao dịch
 
-```
-   ĐƯỜNG GIAO DỊCH (online): user đặt một order
-   ┌────────┐     ┌────────┐     ┌──────────┐     ┌────────────┐
-   │ Client │ ──► │  Web   │ ──► │ Services │ ──► │ Databases  │  ghi order
-   │        │ ◄── │ layer  │ ◄── │  layer   │ ◄── │            │  rồi trả response
-   └────────┘     └────────┘     └──────────┘     └─────┬──────┘
-                                                        │ dữ liệu TÍCH LŨY
-                                                        ▼ (không có user kết nối trực tiếp)
-                                              ┌────────────────────┐
-                                              │  ANALYTICS LAYER   │  "offline"
-                                              │  phân tích dữ liệu │
-                                              └────────────────────┘
-```
+![Đường giao dịch online và analytics layer](images/41-01-online-vs-analytics.png)
+
+<sub>Nguồn Mermaid: [images/41-01-online-vs-analytics.mmd](images/41-01-online-vs-analytics.mmd)</sub>
 
 - **Tính chất đặc biệt** của tầng này: nó **không tham gia vào giao dịch (transaction)**.
 - → **Không có user nào kết nối trực tiếp** tới tầng này.
@@ -50,12 +40,9 @@
 
 ## 3. Thách thức: structured + unstructured, khối lượng khổng lồ
 
-```
-   Databases (OLTP) ───── dữ liệu CÓ CẤU TRÚC ─────┐
-                                                    ├──► ANALYTICS STORAGE ──► phân tích
-   Web apps, services ── log file (KHÔNG cấu trúc) ┘
-                         (ghi liên tục)
-```
+![Nguồn dữ liệu vào analytics storage](images/41-02-analytics-data-sources.png)
+
+<sub>Nguồn Mermaid: [images/41-02-analytics-data-sources.mmd](images/41-02-analytics-data-sources.mmd)</sub>
 
 - Ta **không chỉ có dữ liệu có cấu trúc** từ **các database**, mà **còn có dữ liệu không cấu trúc**.
   - Vd **mọi service và web application** đều **liên tục ghi log file**. Đó là **một loại dữ liệu không cấu trúc**.
@@ -94,14 +81,9 @@
 
 ## 5. Batch processing vs Stream processing
 
-```
-   BATCH PROCESSING                               STREAM (STREAMING) PROCESSING
-   log ─► log ─► log ─► [tích lũy] ──sau một     log ─► xử lý ngay
-                         thời gian──► xử lý       log ─► xử lý ngay      ◄── ngay khi
-                                      HÀNG LOẠT   log ─► xử lý ngay          dữ liệu ĐẾN
-                                      (offline)
-   ► dữ liệu LỊCH SỬ, khối lượng lớn              ► dữ liệu STREAMING, cần REAL-TIME
-```
+![Batch processing vs stream processing](images/41-03-batch-vs-stream.png)
+
+<sub>Nguồn Mermaid: [images/41-03-batch-vs-stream.mmd](images/41-03-batch-vs-stream.mmd)</sub>
 
 - Với **log**, ta **có lựa chọn**:
 

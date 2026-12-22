@@ -1,0 +1,9 @@
+flowchart LR
+  t1(["T1"]) -->|"giữ"| x[("X")]
+  t2(["T2"]) -.->|"muốn"| x
+  t1 -.->|"muốn"| y[("Y")]
+  t2 -->|"giữ"| y
+  n["↻ chờ vòng tròn = DEADLOCK"]
+  y ~~~ n
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n bad

@@ -8,17 +8,9 @@
 
 > **Hashing** là thuật toán nhận **một đoạn văn bản (text)** làm **đầu vào**, rồi biến nó thành một **mã băm (hash code)**.
 
-```
-  "The red fox jumps over the blue dog"
-                 │
-                 ▼
-       ┌───────────────────┐
-       │ Thuật toán HASH   │   (ví dụ SHA-256)
-       └───────────────────┘
-                 │
-                 ▼
-  12d6ae1b4a5c1c99ba6e4d60c22c42abe56d0e08b3111222880606a12a9b5aab   (256 bit = 64 ký tự hex)
-```
+![Hàm hash](images/07-01-hash-function.png)
+
+<sub>Nguồn Mermaid: [images/07-01-hash-function.mmd](images/07-01-hash-function.mmd)</sub>
 
 > Các giá trị hash của câu "The red fox..." trong bài được **tính thật** bằng SHA-256.
 
@@ -34,32 +26,24 @@
 
 - Băm **cùng một text** thì **luôn** ra **cùng một hash code**, miễn là **không đổi thuật toán**.
 
-```
-  "The red fox jumps over the blue dog"  ──SHA-256──►  12d6ae1b...9b5aab
-  "The red fox jumps over the blue dog"  ──SHA-256──►  12d6ae1b...9b5aab   (lần nào cũng vậy)
-```
+![Hash luôn cho cùng kết quả](images/07-02-hash-deterministic.png)
+
+<sub>Nguồn Mermaid: [images/07-02-hash-deterministic.mmd](images/07-02-hash-deterministic.mmd)</sub>
 
 ### Tính chất 2: **Một chiều (One-way)**: không thể đảo ngược
 
-```
-  Text  ──────── hash ────────►  Hash code      ✅ dễ
-  Text  ◄─────── ??? ──────────  Hash code      ❌ KHÔNG THỂ quay lại
-```
+![Hash là một chiều](images/07-03-hash-one-way.png)
+
+<sub>Nguồn Mermaid: [images/07-03-hash-one-way.mmd](images/07-03-hash-one-way.mmd)</sub>
 
 - Từ **text** tính ra **hash code** được.
 - Nhưng **biết hash code** thì **không thể suy ngược** ra nội dung gốc.
 
 **Ứng dụng quan trọng: lưu password**
 
-```
-  User đăng ký password: "MatKhau@123"
-        │ hash
-        ▼
-  DB lưu:  user=an, password_hash=<chuỗi hash>...   (KHÔNG lưu "MatKhau@123")
+![Lưu password dạng hash](images/07-04-password-hash-storage.png)
 
-  Kẻ xấu đánh cắp DB ⇒ chỉ thấy hash ⇒ KHÔNG biết password gốc
-  Đăng nhập: hash(password nhập vào) == password_hash trong DB?  ⇒ đúng thì cho vào
-```
+<sub>Nguồn Mermaid: [images/07-04-password-hash-storage.mmd](images/07-04-password-hash-storage.mmd)</sub>
 
 - Password được **chuyển thành hash code**, và **hash code được lưu** thay cho password.
 - Nhìn vào hash code **không ai biết** password thật là gì.
@@ -69,12 +53,9 @@
 
 - Chỉ **sửa một chút xíu** văn bản gốc, ví dụ đổi chính tả **"over" thành "ouer"** (V thành U):
 
-```
-  "The red fox jumps over the blue dog"  ──SHA-256──►  12d6ae1b4a5c1c99ba6e4d60c22c42abe56d0e08b3111222880606a12a9b5aab
-  "The red fox jumps ouer the blue dog"  ──SHA-256──►  145fc9ac382dd6b4e7c012f6c9ec3dd03bdb0565f65d6c0c59f83b166c4f1c98
-                     ▲                                  ▲
-                 đổi 1 ký tự                       HOÀN TOÀN KHÁC
-```
+![Hiệu ứng tuyết lở](images/07-05-avalanche-effect.png)
+
+<sub>Nguồn Mermaid: [images/07-05-avalanche-effect.mmd](images/07-05-avalanche-effect.mmd)</sub>
 
 - Hash mới **hoàn toàn khác** hash cũ.
 - Điều này **đúng cả với file rất lớn**: sửa **một ký tự** trong file nhiều GB cũng ra hash **khác hẳn**.
@@ -102,12 +83,9 @@
 
 **Đánh đổi khi chọn số bit (theo bài giảng):** tăng số bit thì **hiệu năng thuật toán giảm** (xem phần bổ sung để biết sắc thái).
 
-```
-  Va chạm (collision) – vì sao nguy hiểm?
-  "Hợp đồng chuyển 1 triệu"   ──MD5──►  abc123...
-  "Hợp đồng chuyển 1 tỷ"      ──MD5──►  abc123...   ⚠️ CÙNG HASH!
-  ⇒ Kẻ xấu có thể tráo văn bản mà chữ ký số (dựa trên hash) vẫn "hợp lệ"
-```
+![Va chạm MD5](images/07-06-md5-collision.png)
+
+<sub>Nguồn Mermaid: [images/07-06-md5-collision.mmd](images/07-06-md5-collision.mmd)</sub>
 
 ---
 

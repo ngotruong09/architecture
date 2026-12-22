@@ -1,0 +1,7 @@
+flowchart TB
+  a["Node C SẬP ❌<br/>(hoặc có NETWORK PARTITION)"] --> b["Không có khái niệm MASTER"]
+  b --> c["vẫn GHI / ĐỌC Key 1 trên node B hoặc node D<br/>(node nào còn sống)<br/>⇒ ĐIỀU KHÔNG LÀM ĐƯỢC trong kiến trúc MASTER–SLAVE"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a bad
+  class c good

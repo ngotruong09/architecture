@@ -10,14 +10,9 @@
 - **Không có nhiều động lực** để chọn **kiến trúc stateful** ở tầng service.
 - **Dùng cache để bù latency**: dữ liệu nào **đọc thường xuyên** và **ít bị sửa đổi** thì lưu vào **shared cache**. Như vậy ta **khắc phục được latency** vốn có của kiến trúc stateless.
 
-```
-                 ┌─ Service #1 ─┐
-   Web tier ──►  ┼─ Service #2 ─┼──► Database
-                 └─ Service #3 ─┘
-                        │
-                        ▼
-                 Shared Cache  ← dữ liệu đọc nhiều, ít sửa
-```
+![Replication service với Shared Cache](images/10-01-service-replication-cache.png)
+
+<sub>Nguồn Mermaid: [images/10-01-service-replication-cache.mmd](images/10-01-service-replication-cache.mmd)</sub>
 
 ---
 
@@ -50,15 +45,9 @@
 5. **Commit** transaction trên row. Commit sẽ **giải phóng lock**.
 6. **Các instance khác** lúc đó mới **lấy được lock**.
 
-```
-  Service #1 ──┐                   ┌───────────────── Database ─────────────────┐
-  Service #2 ──┼──► lock row ────► │ LOCK_TABLE                                  │
-  Service #3 ──┘    (chỉ 1 thắng)  │  resource = 'shared_file.txt'  ← row lock  │
-                                   └─────────────────────────────────────────────┘
-        │ instance giữ lock
-        ▼
-   ghi vào shared file ──► COMMIT (nhả lock) ──► instance khác mới được lấy lock
-```
+![Dùng row lock trong DB để đồng bộ giữa các instance](images/10-02-db-row-lock.png)
+
+<sub>Nguồn Mermaid: [images/10-02-db-row-lock.mmd](images/10-02-db-row-lock.mmd)</sub>
 
 > 🔗 **Liên hệ phần Performance:** đây chính là **pessimistic locking** trên row, ví dụ `SELECT ... FOR UPDATE`. Lock được giữ cho đến khi transaction **commit**.
 

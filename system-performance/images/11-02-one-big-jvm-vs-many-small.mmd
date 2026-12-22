@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph BAD["❌ Một JVM lớn:"]
+    big["JVM — Heap 40 GB<br/>(GC chạy rất tệ)"]
+  end
+  subgraph GOOD["✅ Nhiều JVM nhỏ: (GC mỗi JVM chạy hiệu quả)"]
+    direction LR
+    j1["JVM<br/>10 GB"] ~~~ j2["JVM<br/>10 GB"] ~~~ j3["JVM<br/>10 GB"] ~~~ j4["JVM<br/>10 GB"]
+  end
+  BAD ==> GOOD
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class big bad
+  class j1,j2,j3,j4 good

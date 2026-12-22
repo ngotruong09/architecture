@@ -23,13 +23,9 @@
 
 ## 2. Memory footprint nhỏ
 
-```
-   MEMORY FOOTPRINT (theo bài giảng)
-   Logstash    ████████████████████████████  cỡ GB   ── không hợp làm agent trên máy app
-   Fluentd     ███                           cỡ MB   ── nhẹ, tính năng ≈ Logstash
-   Filebeat    ███                           cỡ MB   ── nhẹ, chỉ thu thập + ship
-   Fluent Bit  ▏                             cỡ KB   ── SIÊU nhẹ
-```
+![So sánh memory footprint các agent log](images/45-01-memory-footprint.png)
+
+<sub>Nguồn Mermaid: [images/45-01-memory-footprint.mmd](images/45-01-memory-footprint.mmd)</sub>
 
 - **Điểm đầu tiên** có lợi cho Fluentd là **memory footprint**.
 - **Logstash** có **memory footprint rất cao**, **dễ dàng chiếm cỡ GB**. → **Không phải giải pháp tốt** để **làm log agent** trên **máy nơi ứng dụng đang ghi log**.
@@ -56,11 +52,9 @@
 
 ## 3. Tag để định tuyến (routing)
 
-```
-   log event ──(gắn TAG)──► FLUENTD ──┬── tag "app.web.*"  ──► Elasticsearch
-                                      ├── tag "app.audit.*"──► S3 (lưu trữ)
-                                      └── tag "app.error.*"──► hệ cảnh báo
-```
+![Fluentd định tuyến theo tag](images/45-02-fluentd-tag-routing.png)
+
+<sub>Nguồn Mermaid: [images/45-02-fluentd-tag-routing.mmd](images/45-02-fluentd-tag-routing.mmd)</sub>
 
 - Trong Fluentd, **mọi log event** đi ra khỏi Fluentd **có thể được gắn tag**. Sau đó Fluentd **dùng tag đó** để **định tuyến message** tới **các loại đích khác nhau**.
 - → Fluentd **có tính năng routing**.
@@ -69,26 +63,9 @@
 
 ## 4. Tích hợp rất tốt với Docker
 
-```
-   ┌──────────────────── Docker host ─────────────────────────────┐
-   │  docker run --log-driver=fluentd ...                          │
-   │  ┌─────────────┐   ┌─────────────┐                            │
-   │  │ Container 1 │   │ Container 2 │                            │
-   │  │ stdout/     │   │ stdout/     │   log trên CONSOLE         │
-   │  │ stderr      │   │ stderr      │                            │
-   │  └──────┬──────┘   └──────┬──────┘                            │
-   │         └────────┬────────┘                                   │
-   │                  ▼  Fluentd logging driver (có sẵn trong Docker)│
-   │           ┌────────────────────┐                              │
-   │           │ FLUENTD            │  fluentd -c fluent.conf       │
-   │           │ (định tuyến theo   │                               │
-   │           │  file cấu hình)    │                               │
-   │           └─────────┬──────────┘                              │
-   └─────────────────────┼─────────────────────────────────────────┘
-                         ├──► Elasticsearch
-                         ├──► Google Cloud Storage
-                         └──► Amazon S3
-```
+![Docker logging driver Fluentd](images/45-03-docker-fluentd-driver.png)
+
+<sub>Nguồn Mermaid: [images/45-03-docker-fluentd-driver.mmd](images/45-03-docker-fluentd-driver.mmd)</sub>
 
 - **Tính năng lớn** khác, **rất hữu ích**: Fluentd **tích hợp rất tốt với Docker**.
 - **Docker cung cấp Fluentd driver** **đi kèm runtime** của nó.

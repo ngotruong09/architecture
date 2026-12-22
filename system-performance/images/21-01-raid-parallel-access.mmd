@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph NR["Không RAID:"]
+    direction LR
+    t1["Thread 1"] & t2["Thread 2"] & t3["Thread 3"] --> d[("Disk: data X<br/>(xếp hàng chờ)")]
+  end
+  subgraph R["RAID: ← truy cập SONG SONG"]
+    direction LR
+    r1["Thread 1"] --> d1[("Disk 1: data X")]
+    r2["Thread 2"] --> d2[("Disk 2: data X")]
+    r3["Thread 3"] --> d3[("Disk 3: data X")]
+  end
+  NR ~~~ R
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d bad
+  class d1,d2,d3 good

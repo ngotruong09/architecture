@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph ASIA["Site HOST ở CHÂU Á"]
+    o["Origin server"]
+  end
+  subgraph US["Khách hàng ở CHÂU MỸ"]
+    u["Users"]
+  end
+  cdn["CDN edge gần châu Mỹ<br/>(nhất là khi site có NHIỀU static content)"]
+  o <-->|"khoảng cách lớn"| u
+  o --> cdn --> u
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class cdn good

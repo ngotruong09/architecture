@@ -1,0 +1,14 @@
+flowchart TB
+  c["Client"]
+  lb["Load Balancer"]
+  c -->|"cookie: {session=101, node=1}"| lb
+  lb -->|"đọc cookie → route tới Node 1"| n1
+  subgraph nodes[" "]
+    direction LR
+    n1["<b>Node 1</b><br/>session 101<br/>(user prof.)"]
+    n2["<b>Node 2</b>"]
+    n3["<b>Node 3</b>"]
+    n1 ~~~ n2 ~~~ n3
+  end
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n1 good

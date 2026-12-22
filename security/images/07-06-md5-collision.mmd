@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph C["Va chạm (collision) – vì sao nguy hiểm?"]
+    direction LR
+    a["'Hợp đồng chuyển 1 triệu'"] -->|"MD5"| h["abc123..."]
+    b["'Hợp đồng chuyển 1 tỷ'"] -->|"MD5"| h2["abc123...<br/>⚠️ CÙNG HASH!"]
+  end
+  C --> r["⇒ Kẻ xấu có thể tráo văn bản mà chữ ký số (dựa trên hash) vẫn 'hợp lệ'"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class h2,r bad

@@ -18,33 +18,9 @@
 
 ## 2. Sơ đồ chi tiết
 
-```
-            Người dùng (Internet)
-                    │
-                    ▼
-        ┌───────────────────────────┐
-        │ Service "web"  (EXTERNAL) │  ← load balancer HƯỚNG RA NGOÀI
-        └─────────┬────────┬────────┘
-                  ▼        ▼
-            ┌────────┐ ┌────────┐
-            │Pod web │ │Pod web │   replicas = 2, image = web-app:1.0
-            └───┬────┘ └───┬────┘
-                └────┬─────┘
-                     ▼
-        ┌───────────────────────────┐
-        │ Service "rest" (INTERNAL) │  ← load balancer NỘI BỘ
-        └──┬───────┬───────┬────────┘
-           ▼       ▼       ▼
-       ┌──────┐┌──────┐┌──────┐
-       │ Pod  ││ Pod  ││ Pod  │ …    replicas = N (có thể 1000), image = rest-svc:1.0
-       │ REST ││ REST ││ REST │
-       └──┬───┘└──┬───┘└──┬───┘
-          └───────┼───────┘
-                  ▼
-           ┌────────────┐
-           │  Database  │
-           └────────────┘
-```
+![Deployment và Service trong Kubernetes](images/23-01-k8s-deployment-service-mapping.png)
+
+<sub>Nguồn Mermaid: [images/23-01-k8s-deployment-service-mapping.mmd](images/23-01-k8s-deployment-service-mapping.mmd)</sub>
 
 ---
 

@@ -1,0 +1,11 @@
+flowchart TB
+  watch["Theo dõi các VM<br/>(qua Kube Proxy)"] --> cur["CURRENT state"]
+  cur -->|"so sánh"| des["DESIRED state"]
+  des --> ok["<b>KHỚP ✅</b><br/>chỉ tiếp tục theo dõi"]
+  des --> diff["<b>LỆCH ❌</b><br/>Controller xác định chênh lệch"]
+  diff --> sch["Scheduler chạy Pod trên VM<br/>(image lấy từ registry)"]
+  ok --> watch
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class ok good
+  class diff bad

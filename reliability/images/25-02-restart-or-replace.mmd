@@ -1,0 +1,9 @@
+flowchart TB
+  hc["Health Check ──► phát hiện Instance 2 ✘"]
+  hc -->|"(1)"| rs["thử RESTART instance 2"] --> ok{"OK?"} --> done["⇒ xong"]
+  hc -->|"(2) không được"| t["⇒ TERMINATE instance 2"]
+  t --> as["⇒ báo AUTO SCALER"] --> pull["⇒ pull image ⇒ start instance mới"] --> reg["⇒ gán name + IP ⇒ REGISTER vào Load Balancer"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class done,reg good
+  class t bad

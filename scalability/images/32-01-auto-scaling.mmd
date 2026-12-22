@@ -1,0 +1,17 @@
+flowchart TB
+  admin["Admin<br/>(vd: CPU > 70–80%)"] -->|"thresholds"| as["AUTOSCALER"]
+  as -->|"(1) pull image"| repo[("Image Repo<br/>(VM/container)")]
+  as -->|"(3) register /<br/>deregister"| lb["Load Balancer"]
+  repo -->|"(2) launch"| pool
+  lb -->|"phân phối request"| pool
+  req["Requests"] --> pool
+  subgraph pool[" "]
+    direction LR
+    i1["Instance 1"] ~~~ i2["Instance 2"] ~~~ id["..."] ~~~ inew["NEW"]
+  end
+  pool --> mon["Monitoring &<br/>Health Check<br/>(CPU, network, disk)"]
+  mon -->|"metrics"| as
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class inew good
+  class as warn

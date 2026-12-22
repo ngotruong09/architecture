@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph L["Queue LÚC CÓ LÚC KHÔNG message<br/>(service integration)"]
+    direction TB
+    l1["PULL: consumer kéo liên tục,<br/>nhiều lần kéo về TAY KHÔNG<br/>→ PHÍ CPU vô ích ❌"]
+    l2["PUSH: queue đẩy khi có message ✅"]
+    l3["✅ RABBITMQ hợp ở đây"]
+    l1 ~~~ l2 ~~~ l3
+  end
+  subgraph R["Queue LUÔN ĐẦY message<br/>(streaming)"]
+    direction TB
+    r1["PULL: lần nào kéo cũng có việc<br/>→ hợp lý, lại GIẢM TẢI cho queue"]
+    r2["✅ KAFKA tỏa sáng ở đây"]
+    r1 ~~~ r2
+  end
+  L ~~~ R
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class l1 bad
+  class l2,l3,r1,r2 good

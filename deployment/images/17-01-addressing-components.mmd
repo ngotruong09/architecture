@@ -1,0 +1,11 @@
+flowchart TB
+  client(["Client ngoài"])
+  web["<b>Web App instances</b><br/>instance 1: 10.0.1.11<br/>instance 2: 10.0.1.12"]
+  lb["<b>Load Balancer</b>"]
+  o1["Order Svc #35;1<br/>10.0.2.21"]
+  o2["Order Svc #35;2<br/>10.0.2.22"]
+  o3["Order Svc #35;3<br/>10.0.2.23"]
+  client -->|"(qua DNS) → cần IP của Web App"| web
+  web -->|"gọi service → cần IP<br/>(của LB đại diện cho service)"| lb
+  lb --> o1 & o2
+  lb -->|"cũng cần biết IP của TỪNG instance"| o3

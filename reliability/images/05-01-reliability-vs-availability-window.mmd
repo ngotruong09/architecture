@@ -1,0 +1,11 @@
+flowchart LR
+  h0(["0h"]) --> op["8h vận hành<br/><br/>RELIABILITY quan tâm<br/>(hoạt động ĐÚNG trong 8h)"]
+  op --> idle["16h không hoạt động"]
+  idle --> h24(["24h"])
+  av["AVAILABILITY quan tâm cả khoảng này<br/>(hệ thống có SẴN SÀNG không?)"]
+  av -.- op
+  av -.- idle
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class op good
+  class av note

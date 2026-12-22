@@ -24,15 +24,9 @@
 - **Không thể sửa** bằng cách chạy thêm vài câu lệnh SQL (overriding statements).
 - 👉 Khi đó **replication không giúp được gì**, vì các replica **cũng bị hỏng theo**: mọi thay đổi sai đều được replicate sang!
 
-```
-   Câu lệnh sai / bug / xóa nhầm
-              │
-              ▼
-   ┌──────────────┐  replicate  ┌──────────────┐  replicate  ┌──────────────┐
-   │ PRIMARY  ☠️  │ ──────────► │ HOT STANDBY ☠️│ ──────────► │ WARM / DR ☠️ │
-   └──────────────┘             └──────────────┘             └──────────────┘
-          Tất cả đều hỏng! Redundancy KHÔNG bảo vệ khỏi dữ liệu sai.
-```
+![Dữ liệu sai bị replicate tới mọi bản sao](images/30-01-bad-data-replicated.png)
+
+<sub>Nguồn Mermaid: [images/30-01-bad-data-replicated.mmd](images/30-01-bad-data-replicated.mmd)</sub>
 
 - **Cách duy nhất** để sửa hệ thống: **lấy một bản backup cũ** (khi dữ liệu còn đúng) và **dựng lại DB** từ đó.
 
@@ -49,31 +43,18 @@
 - Các log này gọi là **Redo Log**, một dạng **Write-Ahead Log (WAL)**.
 - Redo log được cập nhật **liên tục**, mỗi khi có thay đổi, **không phải theo chu kỳ**.
 
-```
-   Thay đổi (UPDATE/INSERT/DELETE)
-           │
-           ▼  ① ghi trước
-   ┌────────────────┐
-   │  REDO LOG      │  ← cập nhật liên tục, theo từng thay đổi
-   └───────┬────────┘
-           ▼  ② sau đó mới ghi vào
-   ┌────────────────┐
-   │ DATABASE FILES │
-   └────────────────┘
-```
+![Thứ tự ghi redo log trước database files](images/30-02-redo-log-write-order.png)
+
+<sub>Nguồn Mermaid: [images/30-02-redo-log-write-order.mmd](images/30-02-redo-log-write-order.mmd)</sub>
 
 ### 3.2. Backup định kỳ
 
 - Song song đó, ta **định kỳ chụp backup toàn bộ DB**: mỗi 2 giờ, 4 giờ, hoặc mỗi ngày, tùy chiến lược và yêu cầu.
 - Ta giữ **nhiều bản backup**: bản mới nhất, bản cũ hơn, bản cũ hơn nữa...
 
-```
- Thời gian ────────────────────────────────────────────────────────────►
+![Backup và redo log theo thời gian](images/30-03-backup-and-redo-timeline.png)
 
- Backup:   [B1 cũ nhất]        [B2]             [B3 mới nhất]
-               │                 │                   │
- Redo log: ──L1──L2──────────L3──L4──────────────L5──L6──────── (liên tục)
-```
+<sub>Nguồn Mermaid: [images/30-03-backup-and-redo-timeline.mmd](images/30-03-backup-and-redo-timeline.mmd)</sub>
 
 ---
 
@@ -87,15 +68,9 @@
 - **Bản backup mới nhất (B3):** ☠️ **cũng hỏng**, vì được chụp sau khi lỗi đã xảy ra.
 - **Bản backup đúng gần nhất:** ✅ **B2** (bản thứ hai).
 
-```
- Thời gian ──────────────────────────────────────────────────────────────►
+![Lỗi xảy ra giữa các bản backup](images/30-04-error-between-backups.png)
 
- Backup:     [B1 ✅]            [B2 ✅]          ☠️ lỗi xảy ra    [B3 ☠️]     [DB hiện tại ☠️]
-                                  │                  │
- Redo log:  ...L1...L2 (đã nằm   │── L3 ───────────── L4 (chứa câu lệnh sai) ──►
-                   trong B2)      │
-                                  └── cần apply L3, L4 (nhưng phải loại bỏ phần sai)
-```
+<sub>Nguồn Mermaid: [images/30-04-error-between-backups.mmd](images/30-04-error-between-backups.mmd)</sub>
 
 ### Các bước khôi phục
 
@@ -108,9 +83,9 @@
 | **⑤** | **Apply** các thay đổi còn lại (đã sạch) từ L3, L4 lên DB |
 | **⑥** | ✅ DB được khôi phục với **dữ liệu đúng**, vì mọi câu lệnh lỗi đã bị loại bỏ |
 
-```
- Instance trống ──import B2──► [DB = trạng thái B2] ──apply L3, L4 (đã lọc lệnh sai)──► [DB ĐÚNG ✅]
-```
+![Khôi phục từ B2 và apply redo log đã lọc](images/30-05-point-in-time-restore.png)
+
+<sub>Nguồn Mermaid: [images/30-05-point-in-time-restore.mmd](images/30-05-point-in-time-restore.mmd)</sub>
 
 👉 Nhờ cách này, ta khôi phục được DB **ngay cả khi thay đổi sai đã xảy ra từ lâu**.
 
@@ -126,17 +101,9 @@
   2. **Chuyển backup** sang một **quốc gia hoặc châu lục khác** để lưu trữ.
   3. Khi **thảm họa** xảy ra, mang backup từ nơi xa về, **import** để **dựng DB mới**.
 
-```
-  Châu lục A (chính)                          Châu lục B (chỉ lưu trữ)
- ┌──────────────────┐   copy backup định kỳ   ┌──────────────────────┐
- │ DB  → [backup]   │ ──────────────────────► │ 📦 Backup storage    │
- └──────────────────┘                         └──────────┬───────────┘
-        💥 thảm họa                                      │ import
-                                                         ▼
-                                               ┌──────────────────────┐
-                                               │ DB mới dựng lại ✅   │
-                                               └──────────────────────┘
-```
+![Backup lưu ở châu lục khác](images/30-06-offsite-backup.png)
+
+<sub>Nguồn Mermaid: [images/30-06-offsite-backup.mmd](images/30-06-offsite-backup.mmd)</sub>
 
 > So với Warm Standby DR ([bài 29](29-database-recovery-warm-standby.md)): **rẻ hơn nhiều** (không cần máy chạy sẵn), nhưng **downtime lâu hơn** và có thể **mất nhiều dữ liệu hơn** (tính từ lần backup cuối, nếu log không được chuyển theo).
 

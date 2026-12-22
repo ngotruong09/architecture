@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant O as Order Service (COORDINATOR)
+  participant I as Inventory
+  participant S as Shipment
+  rect rgb(255, 244, 229)
+  Note over O,S: PHA 1: PREPARE / PROMISE
+  O->>I: prepare?
+  Note right of I: (lock DB)
+  I-->>O: promise
+  O->>S: prepare?
+  Note right of S: (lock DB)
+  S-->>O: promise
+  end
+  rect rgb(232, 245, 233)
+  Note over O,S: PHA 2: COMMIT (hoặc ROLLBACK)
+  O->>I: commit
+  O->>S: commit
+  Note left of O: + commit chính nó
+  end
+  Note over O,S: Nếu có bên KHÔNG promise ⇒ ROLLBACK tất cả

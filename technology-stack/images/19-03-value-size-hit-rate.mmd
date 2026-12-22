@@ -1,0 +1,9 @@
+flowchart LR
+  cap["Cache có dung lượng cố định:"]
+  s["value NHỎ:<br/>[k1][k2][k3][k4][k5][k6][k7][k8][k9][k10]..."] --> sk["NHIỀU key"] --> sh["cache hit CAO"]
+  l["value LỚN:<br/>[   k1   ][   k2   ][   k3   ]"] --> lk["ÍT key"] --> lh["cache hit THẤP"]
+  cap --> s & l
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class sh good
+  class lh bad

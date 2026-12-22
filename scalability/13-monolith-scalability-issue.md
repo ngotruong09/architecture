@@ -30,11 +30,9 @@ Nhưng **vẫn còn nhiều chỗ để cải thiện**, và bài này bắt đ�
 - **Tất cả các module nằm chung trong một application instance.**
 - Có **3 instance** thì **toàn bộ chức năng** đều chạy trên **cả 3 instance**.
 
-```
-  ┌───────── Instance 1 ─────────┐ ┌───────── Instance 2 ─────────┐ ┌───────── Instance 3 ─────────┐
-  │ User│Catalog│Order│Inv│Notif │ │ User│Catalog│Order│Inv│Notif │ │ User│Catalog│Order│Inv│Notif │
-  └──────────────────────────────┘ └──────────────────────────────┘ └──────────────────────────────┘
-```
+![Mỗi instance monolith chứa mọi module](images/13-01-monolith-instances.png)
+
+<sub>Nguồn Mermaid: [images/13-01-monolith-instances.mmd](images/13-01-monolith-instances.mmd)</sub>
 
 ❓ **Có vấn đề scalability ở đây không?** 👉 **Có.**
 
@@ -58,11 +56,9 @@ Nhưng **vẫn còn nhiều chỗ để cải thiện**, và bài này bắt đ�
 
 **Thêm server chỉ dành riêng cho module Inventory**, tức là các server **chỉ chạy module Inventory**.
 
-```
-   Mong muốn:
-   [ Full app ] [ Full app ] [ Full app ]  +  [ Inventory ] [ Inventory ]
-                                                 ↑ chỉ scale phần cần
-```
+![Mong muốn: chỉ scale phần cần](images/13-02-desired-scaling.png)
+
+<sub>Nguồn Mermaid: [images/13-02-desired-scaling.mmd](images/13-02-desired-scaling.mmd)</sub>
 
 ### Thực tế
 
@@ -70,13 +66,9 @@ Nhưng **vẫn còn nhiều chỗ để cải thiện**, và bài này bắt đ�
 - **Không thể** chỉ chạy riêng module Inventory.
 - 👉 Muốn **scale cho Inventory** thì **thực tế phải scale cả ứng dụng với mọi module**.
 
-```
-   Thực tế:
-   [ Full app ] [ Full app ] [ Full app ]  +  [ Full app ] [ Full app ]
-                                                 ↑ chỉ cần Inventory nhưng
-                                                   phải chạy cả User, Catalog,
-                                                   Order, Notification
-```
+![Thực tế: phải scale cả monolith](images/13-03-actual-scaling.png)
+
+<sub>Nguồn Mermaid: [images/13-03-actual-scaling.mmd](images/13-03-actual-scaling.mmd)</sub>
 
 ---
 

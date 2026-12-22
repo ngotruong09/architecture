@@ -45,17 +45,9 @@ Củng cố nhanh kiến thức về **phát hiện lỗi**. Có **hai cách gi�
 | **Phát hiện** | Node sập | Instance sập, **và cả tải** (CPU…) |
 | **Hành động** | Cluster tự failover (chuyển VIP, promote replica) | **Alert** cho Recovery, **Event** cho Auto Scaling |
 
-```
-                        FAULT DETECTION
-                              │
-           ┌──────────────────┴───────────────────┐
-           ▼                                      ▼
-   HEARTBEAT (self-monitoring)            EXTERNAL MONITORING
-   ├ Load balancers                       ├ Stateless web apps
-   ├ Content servers                      ├ Stateless services
-   └ Databases (Oracle RAC, NoSQL)        └ + giám sát LOAD ⇒ auto scaling
-     (cơ chế có sẵn từ vendor)
-```
+![Tổng kết fault detection: heartbeat và external monitoring](images/23-01-fault-detection-summary.png)
+
+<sub>Nguồn Mermaid: [images/23-01-fault-detection-summary.mmd](images/23-01-fault-detection-summary.mmd)</sub>
 
 > 💡 **Ý chính:**
 > - **Heartbeat** dùng cho **LB, content server, database** (Oracle RAC, NoSQL), và **thường có sẵn từ vendor**, nên ta không phải làm gì.

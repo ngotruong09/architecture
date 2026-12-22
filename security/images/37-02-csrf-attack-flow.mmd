@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph BR["TRÌNH DUYỆT CỦA USER"]
+    direction TB
+    t["Tab: attacker.com<br/>#lt;img src=#quot;https://bank.com/api/transfer?to=...#quot;#gt;"]
+    rq["GET https://bank.com/api/transfer?to=ATTACKER#38;amount=10000<br/>Cookie: login_token=abc123   ◄── cookie thật của user"]
+    t -->|"trình duyệt tự gửi request tới bank.com<br/>+ TỰ ĐỘNG ĐÍNH KÈM mọi cookie của bank.com"| rq
+  end
+  BR --> bk["bank.com: #quot;có login token hợp lệ → đúng là user#quot;<br/>→ THỰC HIỆN CHUYỂN TIỀN 💸"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class bk bad

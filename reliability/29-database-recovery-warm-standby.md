@@ -16,20 +16,9 @@
 
 ## 2. Async Replication hoạt động thế nào?
 
-```
-  Client            PRIMARY                          SECONDARY
-    │                  │                                  │
-    │ T1 ─────────────►│ ghi + ghi vào log                │
-    │◄──── ACK ────────│ (báo xong NGAY, không chờ ai)    │
-    │ T2 ─────────────►│ log: [T1, T2]                    │
-    │◄──── ACK ────────│                                  │
-    │ T3 ─────────────►│ log: [T1, T2, T3]                │
-    │◄──── ACK ────────│                                  │
-    │                  │ ── sau một khoảng thời gian ngắn │
-    │                  │    gửi THEO LÔ [T1,T2,T3] ──────►│ đọc & apply
-    │ T4 ─────────────►│ (trong lúc Secondary đang        │ (đang "đuổi theo")
-    │◄──── ACK ────────│  catch-up, Primary vẫn nhận thêm)│
-```
+![Trình tự async replication theo lô](images/29-01-async-replication-sequence.png)
+
+<sub>Nguồn Mermaid: [images/29-01-async-replication-sequence.mmd](images/29-01-async-replication-sequence.mmd)</sub>
 
 1. Mọi thay đổi trên Primary được **ghi vào log file**.
 2. Client làm transaction. **Ngay khi Primary làm xong**, Primary **báo ACK cho client**, không chờ Secondary.
@@ -50,14 +39,9 @@
 
 ### 🟡 Kịch bản thường gặp: chỉ **DB instance** (tiến trình) chết, **máy vẫn còn**
 
-```
- ┌─────────────────────────┐                 ┌──────────────────┐
- │ MÁY PRIMARY (còn sống)  │   chuyển log    │ SECONDARY        │
- │  ├ DB instance ✗        │ ──────────────► │ apply phần còn   │
- │  └ log file [T4,T5] ✅  │                 │ thiếu → catch-up │
- └─────────────────────────┘                 │ → PRIMARY MỚI ✅ │
-                                             └──────────────────┘
-```
+![Máy primary còn sống: secondary catch-up từ log](images/29-02-primary-machine-alive.png)
+
+<sub>Nguồn Mermaid: [images/29-02-primary-machine-alive.mmd](images/29-02-primary-machine-alive.mmd)</sub>
 
 - Thông thường, chỉ **instance DB** không còn hoạt động, còn **máy chủ vẫn sống**.
 - Ta **vẫn lấy được log file** từ máy Primary để chuyển sang Secondary.
@@ -66,14 +50,9 @@
 
 ### 🔴 Kịch bản xấu nhất: **cả máy** Primary chết
 
-```
- ┌─────────────────────────┐                 ┌──────────────────┐
- │ MÁY PRIMARY ✗✗✗         │   ❌ không lấy   │ SECONDARY        │
- │  ├ DB instance ✗        │      được log    │ chỉ có [T1..T3]  │
- │  └ log file [T4,T5] ✗   │                 │ → PRIMARY MỚI    │
- └─────────────────────────┘                 │ ⚠️ MẤT T4, T5     │
-                                             └──────────────────┘
-```
+![Mất máy primary: mất T4, T5](images/29-03-primary-machine-lost.png)
+
+<sub>Nguồn Mermaid: [images/29-03-primary-machine-lost.mmd](images/29-03-primary-machine-lost.mmd)</sub>
 
 - Cả máy không truy cập được, nên **log file cũng mất**.
 - Standby **không còn lựa chọn nào khác**: chỉ apply được những thay đổi **đã có** trong log nó nhận được.
@@ -100,15 +79,9 @@
 - Ở khoảng cách xa như vậy, **kiểu replication duy nhất khả thi là async**, vì sync thì lag quá lớn (xem [bài 28](28-database-recovery-hot-standby.md)).
 - 👉 Trong kịch bản DR, ta **luôn phải chuẩn bị tinh thần mất một ít cập nhật**.
 
-```
-   Region A (chính)                           Region B (xa, DR)
- ┌────────────────────┐   async replication   ┌────────────────────┐
- │ PRIMARY DB         │ ────────────────────► │ WARM STANDBY DB    │
- │ (+ hot standby gần)│   (lag vài giây/phút) │                    │
- └────────────────────┘                       └────────────────────┘
-        💥 cả region sập  ──────────────────►  bật lên phục vụ
-                                               (chấp nhận mất 1 ít)
-```
+![Warm standby ở region xa](images/29-04-cross-region-warm-standby.png)
+
+<sub>Nguồn Mermaid: [images/29-04-cross-region-warm-standby.mmd](images/29-04-cross-region-warm-standby.mmd)</sub>
 
 - DR dành cho những tình huống **không còn lựa chọn nào khác**.
 - Có một DB với **gần như đầy đủ** trạng thái của DB gốc vẫn **tốt hơn rất, rất nhiều** so với không có gì: ít nhất ta có thể **phục vụ khách hàng trở lại**.

@@ -1,0 +1,18 @@
+---
+config:
+  xyChart:
+    titleFontSize: 15
+    width: 1300
+    height: 600
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2e7d32, #1565c0, #ef6c00, #d9534f"
+---
+xychart-beta
+  title "Amdahl — Xanh lá: 95% parallel (5% serial) · Xanh dương: 90% parallel (10% serial) · Cam: 75% parallel (25% serial) · Đỏ: 50% parallel (50% serial)"
+  x-axis "Số processor" ["1", "4", "16", "64", "256", "512", "1024", "4096", "65536"]
+  y-axis "Speedup" 0 --> 20
+  line [1, 3.48, 9.14, 15.42, 18.62, 19.28, 19.64, 19.91, 19.99]
+  line [1, 3.08, 6.40, 8.77, 9.66, 9.83, 9.91, 9.98, 10]
+  line [1, 2.29, 3.37, 3.82, 3.95, 3.98, 3.99, 4.0, 4.0]
+  line [1, 1.6, 1.88, 1.97, 1.99, 2.0, 2.0, 2.0, 2.0]

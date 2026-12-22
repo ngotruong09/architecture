@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph UC["User IDs"]
+    alice["alice"]
+    bob["bob"]
+    carol["carol"]
+    dave["dave"]
+  end
+  subgraph GC["Groups"]
+    cust["Customers"]
+    cat["Catalog Team"]
+  end
+  subgraph RC["Roles"]
+    shop["Shopper"]
+    merch["Merchandiser"]
+  end
+  subgraph PC["Permissions"]
+    cv["catalog-viewer"]
+    oc["order-creator"]
+    pe["product-editor"]
+  end
+  subgraph AC["Resources (API)"]
+    gp["GET  /products"]
+    po["POST /orders"]
+    pp["PUT  /products"]
+  end
+  alice --> cust
+  bob --> cust
+  carol --> cat
+  dave -->|"Customers + Catalog Team<br/>(thuộc 2 nhóm → có quyền của cả 2 role)"| cust
+  dave --> cat
+  cust --> shop
+  cat --> merch
+  shop --> cv
+  shop --> oc
+  merch --> cv
+  merch --> pe
+  cv --> gp
+  oc --> po
+  pe --> pp

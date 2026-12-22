@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph M1["CÁCH ①: APACHE LÀ WEB SERVER"]
+    direction LR
+    c1["Clients"] --> lb["LB<br/>(reverse proxy LB,<br/>công cụ khác, bàn sau)"]
+    lb --> a1["Apache"] & a2["Apache"] & a3["Apache"]
+  end
+  subgraph M2["CÁCH ②: APACHE LÀ REVERSE PROXY LB"]
+    direction LR
+    c2["Clients"] --> ap["APACHE<br/>(reverse proxy<br/>load balancer)"]
+    ap --> w1["Web server"] & w2["Web server"] & w3["Web server"]
+  end
+  M1 ~~~ M2

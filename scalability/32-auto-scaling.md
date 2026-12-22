@@ -32,24 +32,9 @@ Một thứ nữa **cần có để scale hệ thống** là **auto scaling**.
 | **Autoscaler** | **Nhận thông tin liên tục** từ monitoring. **Khởi chạy hoặc tắt instance** và **đăng ký hoặc hủy đăng ký** chúng với load balancer |
 | **Image repository** | Nơi lưu **image chuẩn**: **container image** hoặc **virtual machine image** |
 
-```
-                          ┌──────────────────────────────┐
-   Admin ── thresholds ──►│          AUTOSCALER          │◄── metrics ──┐
-   (vd: CPU > 70–80%)     └───┬──────────────┬───────────┘              │
-                              │ (1) pull     │ (3) register /           │
-                              ▼    image     │     deregister           │
-                     ┌────────────────┐      ▼                          │
-                     │ Image Repo     │  ┌──────────────┐               │
-                     │ (VM/container) │  │ Load Balancer│               │
-                     └───────┬────────┘  └──────┬───────┘               │
-                             │ (2) launch       │ phân phối request     │
-                             ▼                  ▼                       │
-                     ┌────────────────────────────────────────┐         │
-   Requests ────────►│ Instance 1 | Instance 2 | ... | NEW     │─────────┘
-                     └────────────────────────────────────────┘   Monitoring &
-                                                                  Health Check
-                                                                  (CPU, network, disk)
-```
+![Cơ chế auto scaling](images/32-01-auto-scaling.png)
+
+<sub>Nguồn Mermaid: [images/32-01-auto-scaling.mmd](images/32-01-auto-scaling.mmd)</sub>
 
 ---
 

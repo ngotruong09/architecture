@@ -20,15 +20,9 @@
 | **Messaging queue đa dụng** (application integration) | **RabbitMQ** | **SQS** (Simple Queue Service) | **Pub/Sub** |
 | **Throughput rất cao** (big data, streaming, IoT) | **Kafka** | **Kinesis** | **Pub/Sub** (cùng một dịch vụ) |
 
-```
-                      RABBITMQ                         KAFKA
-                   (đa dụng, PUSH)              (throughput rất cao, PULL)
-                         │                               │
-          AWS:          SQS                           KINESIS
-                         │                               │
-          GOOGLE:        └──────────── PUB/SUB ──────────┘
-                              (Google: hợp CẢ HAI kịch bản)
-```
+![RabbitMQ/Kafka tương ứng dịch vụ AWS và Google](images/26-01-messaging-cloud-mapping.png)
+
+<sub>Nguồn Mermaid: [images/26-01-messaging-cloud-mapping.mmd](images/26-01-messaging-cloud-mapping.mmd)</sub>
 
 ---
 

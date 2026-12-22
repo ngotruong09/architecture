@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph A["CÁCH 1: tự viết nhiều kịch bản tự động hóa"]
+    direction TB
+    a1["Vagrant / Ansible / Chef / Puppet"]
+    a2["→ tự viết script cho TỪNG bước<br/>provision, cài đặt, deploy, scale, failover…"]
+    a1 --> a2
+  end
+  subgraph B["CÁCH 2 (khóa học chọn) ✅"]
+    direction TB
+    b1["Docker · Cloud · Kubernetes"]
+    b2["→ dùng TỐI ĐA tự động hóa<br/>CÓ SẴN (out-of-the-box)"]
+    b3["→ GIẢM THIỂU phần phải tự viết<br/>bằng công cụ DevOps"]
+    b1 --> b2 --> b3
+  end
+  A ~~~ B
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class b1,b2,b3 good

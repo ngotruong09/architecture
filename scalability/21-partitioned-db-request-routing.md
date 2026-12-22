@@ -29,15 +29,9 @@
 - **Couchbase**
 - **Memcached**
 
-```
-  ┌───────────────────────────┐
-  │ Order Service             │
-  │  ┌─────────────────────┐  │   hash(256) → Node 3
-  │  │ Client Library      │──┼──────────────────────────► [ Node 3 ]
-  │  │ (cluster-aware)     │  │
-  │  └─────────────────────┘  │       [ Node 1 ] [ Node 2 ] [ Node 3 ] ...
-  └───────────────────────────┘
-```
+![Routing bằng client library](images/21-01-client-library-routing.png)
+
+<sub>Nguồn Mermaid: [images/21-01-client-library-routing.mmd](images/21-01-client-library-routing.mmd)</sub>
 
 ---
 
@@ -56,11 +50,9 @@
 
 - **MongoDB**. Router của MongoDB tên là **`mongos`**.
 
-```
-  Order Service ──► [ ROUTER ] ──(biết partition scheme)──► [ Node 3 ]
-                   (cluster-aware)
-                                     [ Node 1 ] [ Node 2 ] [ Node 3 ] ...
-```
+![Routing qua router](images/21-02-router-routing.png)
+
+<sub>Nguồn Mermaid: [images/21-02-router-routing.mmd](images/21-02-router-routing.mmd)</sub>
 
 ---
 
@@ -76,12 +68,9 @@
 - **DynamoDB**
 - **Cassandra**
 
-```
-  Order Service ──► [ Node 1 ] (node bất kỳ, gọi là coordinator)
-                        │ forward
-                        ▼
-                    [ Node 3 ]  ← node chứa id = 256
-```
+![Routing qua node coordinator](images/21-03-coordinator-node-routing.png)
+
+<sub>Nguồn Mermaid: [images/21-03-coordinator-node-routing.mmd](images/21-03-coordinator-node-routing.mmd)</sub>
 
 ---
 

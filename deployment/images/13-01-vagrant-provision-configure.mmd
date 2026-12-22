@@ -1,0 +1,8 @@
+flowchart TB
+  host["Host machine CÓ HYPERVISOR"]
+  vm0["VM (trống)"]
+  vm1["VM: JDK + Jetty<br/>+ Web App ✅"]
+  host -->|"① PROVISIONING: Vagrant TẠO máy ảo<br/>(image, tên, mạng, IP, RAM)"| vm0
+  vm0 -->|"② CONFIGURATION: chạy script cài đặt phần mềm<br/>• Shell script (Bash) • Chef • Ansible (tùy sở thích)"| vm1
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class vm1 good

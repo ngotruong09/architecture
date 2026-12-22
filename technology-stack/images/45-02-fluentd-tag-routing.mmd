@@ -1,0 +1,5 @@
+flowchart LR
+  ev["log event"] -->|"gắn TAG"| fd["FLUENTD"]
+  fd -->|"tag #quot;app.web.*#quot;"| es[("Elasticsearch")]
+  fd -->|"tag #quot;app.audit.*#quot;"| s3[("S3 (lưu trữ)")]
+  fd -->|"tag #quot;app.error.*#quot;"| al["hệ cảnh báo"]

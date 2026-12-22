@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>Memory-related Performance Issues</b>"]
+  a["1. Finite heap memory"]
+  b["2. Large heap memory"]
+  c["3. GC algorithm"]
+  d["4. DB buffer memory"]
+  root --> a & b & c & d
+  a --> a1["Vượt giới hạn → crash"] & a2["(GC runtime: Java, .NET) sắp hết bộ nhớ → GC chạy ráo riết → chậm kéo dài"]
+  b --> b1["Heap > RAM → swapping RAM ⇄ Disk → rất chậm"] & b2["RAM đủ nhưng heap lớn → GC quét nhiều → chậm"]
+  c --> c1["Mỗi thuật toán hợp một tình huống → chọn sai → chậm với dữ liệu lớn"]
+  d --> d1["Mọi đọc/ghi DB đều diễn ra trong bộ nhớ (Disk → Memory → sửa → Disk)"] & d2["Quyết định số thao tác/giây = throughput DB"] & d3["Thiếu (cấp phát kém, schema kém) → cả hệ thống chậm"]

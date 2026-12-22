@@ -6,17 +6,9 @@
 
 ## 1. Các chủ đề sẽ học
 
-```
-                                 AUTHENTICATION
-                                       │
-      ┌───────────────────┬────────────┼─────────────────┬───────────────────────┐
-      ▼                   ▼            ▼                 ▼                       ▼
- ① HAI KIỂU          ② TRUYỀN       ③ XÁC MINH       ④ LƯU CREDENTIALS     ⑤ LƯU TOKEN
-    AUTHENTICATION      CREDENTIALS    CREDENTIALS      PHÍA SERVER           PHÍA CLIENT
- • Stateful          Client ──►     Server kiểm tra  Các lựa chọn lưu trữ  Cơ chế lưu
- • Stateless         System         credentials      credentials           security token
-                     (gửi thế nào?) thế nào?                               phù hợp
-```
+![Các chủ đề Authentication](images/17-01-authentication-topics.png)
+
+<sub>Nguồn Mermaid: [images/17-01-authentication-topics.mmd](images/17-01-authentication-topics.mmd)</sub>
 
 | # | Chủ đề | Câu hỏi then chốt |
 |---|--------|-------------------|
@@ -30,17 +22,9 @@
 
 ## 2. Luồng tổng thể
 
-```
-   CLIENT                                                         SERVER / SYSTEM
-   ┌────────────────────┐                                         ┌──────────────────────────┐
-   │ user nhập          │ ── ② truyền credentials (qua TLS) ────► │ ③ xác minh credentials    │
-   │ username/password  │                                         │    so với ④ credentials   │
-   │                    │                                         │    đã lưu (DB, LDAP...)  │
-   │ ⑤ lưu TOKEN an toàn │ ◄── cấp token / session ─────────────── │                          │
-   │ (cookie? storage?) │                                         │ ① stateful: nhớ session   │
-   │                    │ ── các request sau: gửi kèm token ────► │   stateless: tự kiểm token│
-   └────────────────────┘                                         └──────────────────────────┘
-```
+![Luồng authentication tổng quát](images/17-02-authentication-flow-map.png)
+
+<sub>Nguồn Mermaid: [images/17-02-authentication-flow-map.mmd](images/17-02-authentication-flow-map.mmd)</sub>
 
 ---
 

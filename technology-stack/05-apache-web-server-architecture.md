@@ -24,16 +24,9 @@
 
 ## 2. Mô hình request-response trong Apache
 
-```
-   Client 1 ──HTTP──► [connection 1] ──► Thread A ─┐
-   Client 2 ──HTTP──► [connection 2] ──► Thread B ─┤        ┌──► CPU
-   Client 3 ──HTTP──► [connection 3] ──► Thread C ─┼──────► ├──► MEMORY
-      ...                  ...              ...    │        ├──► DISK
-   Client N ──HTTP──► [connection N] ──► Thread N ─┘        └──► NETWORK
-                     (mỗi connection       (lấy từ WORKER
-                      chiếm 1 ít RAM)       THREAD POOL,
-                                            1 thread ↔ 1 connection)
-```
+![Mô hình một thread cho mỗi connection của Apache](images/05-01-thread-per-connection.png)
+
+<sub>Nguồn Mermaid: [images/05-01-thread-per-connection.mmd](images/05-01-thread-per-connection.mmd)</sub>
 
 ### ① Mỗi client có một connection
 
@@ -56,12 +49,9 @@
 
 ## 3. Xử lý request STATIC
 
-```
-  Client ──► connection ──► thread ──┬──► MEMORY (nếu file đã được cache) ─┐
-                                     │                                      ├──► trả về client
-                                     └──► DISK: đọc file (CSS, JPEG…) ──────┘
-                                     └──► DISK: ghi log (có thể)
-```
+![Luồng xử lý request static content](images/05-02-static-request-flow.png)
+
+<sub>Nguồn Mermaid: [images/05-02-static-request-flow.mmd](images/05-02-static-request-flow.mmd)</sub>
 
 1. Client yêu cầu **một static resource**.
 2. Thread sẽ **truy cập đĩa (disk access)**, lấy **file dữ liệu static**, ví dụ **file CSS** hay **file JPEG**, bất kể là gì.
@@ -79,17 +69,9 @@
 
 ## 4. Xử lý request DYNAMIC
 
-```
-  Client ──► connection ──► thread ──► CPU + MEMORY (xử lý, sinh trang)
-                                          │
-                                          ├──► NETWORK: lấy dữ liệu từ DATABASE
-                                          │             hoặc SERVICE trên mạng
-                                          ▼
-                                       CPU + MEMORY (xử lý tiếp dữ liệu)
-                                          │
-                                          ▼
-                     client ◄── connection ◄── trang đã sinh xong
-```
+![Luồng xử lý request dynamic content](images/05-03-dynamic-request-flow.png)
+
+<sub>Nguồn Mermaid: [images/05-03-dynamic-request-flow.mmd](images/05-03-dynamic-request-flow.mmd)</sub>
 
 1. **Connection được thiết lập** như bình thường, **giống hệt** trường hợp static.
 2. Connection **được cấp một thread**, **giống** trường hợp static.
@@ -112,15 +94,9 @@
 
 ## 5. Tại mọi thời điểm, thread làm MỘT trong HAI việc
 
-```
-             THREAD (tại một thời điểm bất kỳ)
-                          │
-          ┌───────────────┴────────────────┐
-          ▼                                ▼
-   ① XỬ LÝ (processing)              ② I/O
-      tiêu tốn CPU + MEMORY            truy cập NETWORK hoặc DISK
-                                       + tiêu tốn MEMORY
-```
+![Hai trạng thái của thread: xử lý và I/O](images/05-04-thread-states.png)
+
+<sub>Nguồn Mermaid: [images/05-04-thread-states.mmd](images/05-04-thread-states.mmd)</sub>
 
 | # | Việc | Tài nguyên tiêu tốn |
 |---|---|---|

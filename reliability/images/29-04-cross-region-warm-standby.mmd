@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph RA["Region A (chính)"]
+    p[("PRIMARY DB<br/>(+ hot standby gần)")]
+    x["💥 cả region sập"]
+    p ~~~ x
+  end
+  subgraph RB["Region B (xa, DR)"]
+    w[("WARM STANDBY DB")]
+    up["bật lên phục vụ<br/>(chấp nhận mất 1 ít)"]
+    w ~~~ up
+  end
+  p -->|"async replication<br/>(lag vài giây/phút)"| w
+  x --> up
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class x bad
+  class up warn

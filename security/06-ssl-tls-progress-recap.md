@@ -13,18 +13,9 @@
 - **HTTP chạy trên SSL/TLS** thì thành **HTTPS**, tức HTTP trên một **lớp giao tiếp mạng được bảo mật**.
 - **Nhiều giao thức ứng dụng khác** cũng chạy được trên SSL/TLS:
 
-```
-  ┌──────────┬──────────┬──────────┬──────────┬──────────┐
-  │   HTTP   │   POP    │   IMAP   │   LDAP   │   FTP    │   ◄── Giao thức ứng dụng
-  └──────────┴──────────┴──────────┴──────────┴──────────┘
-  ┌────────────────────────────────────────────────────────┐
-  │                  SSL / TLS  (lớp bảo mật)              │   ◄── mã hóa, xác thực server
-  └────────────────────────────────────────────────────────┘
-  ┌────────────────────────────────────────────────────────┐
-  │                          TCP                           │
-  └────────────────────────────────────────────────────────┘
-          ⇒ HTTPS, POP3S, IMAPS, LDAPS, FTPS
-```
+![SSL/TLS trong chồng giao thức](images/06-01-ssl-tls-protocol-stack.png)
+
+<sub>Nguồn Mermaid: [images/06-01-ssl-tls-protocol-stack.mmd](images/06-01-ssl-tls-protocol-stack.mmd)</sub>
 
 | Giao thức gốc | Dùng để | Chạy trên SSL/TLS thành |
 |---------------|---------|-------------------------|
@@ -52,16 +43,9 @@
 
 - Cơ chế này hoạt động thế nào?
 
-```
-  ⚠️ NẾU KHÔNG XÁC MINH DANH TÍNH SERVER:
+![MITM khi không xác minh server](images/06-02-mitm-without-server-verification.png)
 
-  Browser ──"Tôi muốn vào bank.com"──►  😈 MITM (giả làm bank.com)  ──►  bank.com thật
-          ◄── 🔓 public key CỦA KẺ XẤU ──┘
-  Browser sinh symmetric key, mã hóa bằng public key của KẺ XẤU
-          ──► 😈 mở được! ⇒ đọc hết dữ liệu, rồi chuyển tiếp cho bank.com thật (không ai hay biết)
-
-  ⇒ Mã hóa hoàn hảo cũng VÔ NGHĨA nếu mã hóa cho NHẦM NGƯỜI.
-```
+<sub>Nguồn Mermaid: [images/06-02-mitm-without-server-verification.mmd](images/06-02-mitm-without-server-verification.mmd)</sub>
 
 👉 Cả hai vấn đề đều được giải quyết bằng **Certificate (chứng chỉ số)**. Các bài tiếp theo sẽ học **certificate là gì** và **dùng thế nào**.
 
@@ -78,13 +62,9 @@
 
 ### Client chứng minh danh tính ở **tầng ứng dụng**
 
-```
-  ┌─────────────────────────────────────────────────────────────────────────────┐
-  │ TẦNG ỨNG DỤNG:  Client gửi USERNAME + PASSWORD  ──►  "Tôi là user An"        │  ◄── client chứng minh ở đây
-  ├─────────────────────────────────────────────────────────────────────────────┤
-  │ TẦNG SSL/TLS:   kênh đã mã hóa ✅ + server đã chứng minh mình là thật ✅       │  ◄── server chứng minh ở đây
-  └─────────────────────────────────────────────────────────────────────────────┘
-```
+![Ai chứng minh ở tầng nào](images/06-03-who-proves-where.png)
+
+<sub>Nguồn Mermaid: [images/06-03-who-proves-where.mmd](images/06-03-who-proves-where.mmd)</sub>
 
 - Muốn chứng minh với server rằng "tôi là user này, đây là phương thức thanh toán, đây là thẻ, đây là phiên của tôi", client cung cấp **username và password** cho application server hoặc web server.
 - Client **dám** gửi username/password vì:

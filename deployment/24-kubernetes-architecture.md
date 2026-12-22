@@ -13,33 +13,9 @@
 
 ### 1.2. Cài các thành phần
 
-```
- ┌──────────────── KUBERNETES CLUSTER ────────────────────────────────────────┐
- │                                                                             │
- │  ┌──── VM 4: MASTER ─────────────────┐                                      │
- │  │  ┌────────────┐  ┌─────────────┐  │      kubectl / CI   ──REST──┐       │
- │  │  │ API Server │◄─┤  Database   │  │◄────────────────────────────┘       │
- │  │  │  (REST)    │─►│ (desired    │  │                                      │
- │  │  └─────┬──────┘  │  config)    │  │                                      │
- │  │        │         └─────────────┘  │                                      │
- │  │  ┌─────▼──────┐  ┌─────────────┐  │                                      │
- │  │  │ Controller │─►│  Scheduler  │  │                                      │
- │  │  └────────────┘  └─────────────┘  │                                      │
- │  └───────────────┬───────────────────┘                                      │
- │                  │ lệnh (theo bài giảng: qua Kube Proxy)                    │
- │     ┌────────────┼──────────────────┬──────────────────────┐                │
- │     ▼            ▼                  ▼                      │                │
- │  ┌─ VM 1 ─────┐ ┌─ VM 2 ─────┐ ┌─ VM 3 ─────┐              │                │
- │  │ Kube Proxy │ │ Kube Proxy │ │ Kube Proxy │              │                │
- │  │ [Pod][Pod] │ │ [Pod][Pod] │ │ [Pod]      │              │                │
- │  └────────────┘ └────────────┘ └────────────┘              │                │
- │  ════════════ Mạng LOGIC của Kubernetes (Pod ↔ Pod) ════════════            │
- └─────────────────────────────────────────────────────────────────────────────┘
-          ▲ trên nền mạng vật lý / mạng ảo của cloud nối các VM
-   ┌────────────────┐
-   │ Docker Registry│ ◄── nơi lấy image để chạy Pod
-   └────────────────┘
-```
+![Kiến trúc Kubernetes cluster](images/24-01-k8s-cluster-architecture.png)
+
+<sub>Nguồn Mermaid: [images/24-01-k8s-cluster-architecture.mmd](images/24-01-k8s-cluster-architecture.mmd)</sub>
 
 | Thành phần | Cài ở đâu | Vai trò (theo bài giảng) |
 |---|---|---|
@@ -64,10 +40,9 @@ Báo cho Kubernetes biết:
 
 ### 2.2. Đường đi của cấu hình
 
-```
-  File cấu hình ──lệnh──► API Server (REST) ──lưu──► Database
-                                                    = "DESIRED CONFIGURATION"
-```
+![Lưu desired configuration](images/24-02-desired-configuration.png)
+
+<sub>Nguồn Mermaid: [images/24-02-desired-configuration.mmd](images/24-02-desired-configuration.mmd)</sub>
 
 | Nội dung "desired configuration" | Ví dụ |
 |---|---|
@@ -79,20 +54,9 @@ Báo cho Kubernetes biết:
 
 ## 3. Bước 3: Vòng lặp đối chiếu (desired và current)
 
-```
-           ┌─────────────────────────────────────────────────────┐
-           │                                                     │
-           ▼                                                     │
-   Theo dõi các VM ──► CURRENT state ── so sánh ──► DESIRED state
-   (qua Kube Proxy)                        │
-                              ┌────────────┴────────────┐
-                           KHỚP ✅                   LỆCH ❌
-                     chỉ tiếp tục theo dõi    Controller xác định chênh lệch
-                                                         │
-                                                         ▼
-                                              Scheduler chạy Pod trên VM
-                                              (image lấy từ registry)
-```
+![Vòng so sánh current và desired state](images/24-03-reconcile-loop.png)
+
+<sub>Nguồn Mermaid: [images/24-03-reconcile-loop.mmd](images/24-03-reconcile-loop.mmd)</sub>
 
 - Kubernetes **thường xuyên theo dõi** các VM (qua Kube Proxy) và **ghi nhận cấu hình hiện tại** (current configuration).
 - **Hiện tại không khớp mong muốn** thì Kubernetes **xử lý**:
@@ -107,14 +71,9 @@ Báo cho Kubernetes biết:
 
 ### 4.1. Scale thủ công (ví dụ: web từ 20 lên 40 Pod)
 
-```
- Sửa config (40) → API Server → Database (desired = 40)
-                                     │  desired (40) ≠ current (20)
-                                     ▼
-          Controller (luôn chạy) phát hiện → xác định cần làm gì
-                                     ▼
-          Scheduler đặt 20 Pod mới vào chỗ còn đủ năng lực trên cluster
-```
+![Scale từ 20 lên 40 Pod](images/24-04-scale-20-to-40.png)
+
+<sub>Nguồn Mermaid: [images/24-04-scale-20-to-40.mmd](images/24-04-scale-20-to-40.mmd)</sub>
 
 ### 4.2. Hết năng lực → thêm VM
 

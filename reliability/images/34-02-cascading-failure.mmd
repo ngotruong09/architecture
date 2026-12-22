@@ -1,0 +1,6 @@
+flowchart LR
+  b1["B1 chậm<br/>(1 service)"] --> a["A cạn thread, ngừng phản hồi<br/>(lỗi lan lên)"] --> ui["UI (và mọi client của A) cũng treo<br/>(lỗi lan tiếp)"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class b1 warn
+  class a,ui bad

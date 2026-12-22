@@ -1,0 +1,13 @@
+block-beta
+  columns 3
+  b0["Bước 0 (ban đầu)"] i0["[v1] [v1] [v1] [v1]"] t0["tổng = 4"]
+  b1["Bước 1 (thêm v2)"] i1["[v1] [v1] [v1] [v1] [v2]"] t1["tổng = 5 ← thêm TRƯỚC"]
+  b2["Bước 2 (bớt v1)"] i2["[v1] [v1] [v1] [v2]"] t2["tổng = 4 ← rồi mới bớt"]
+  b3["Bước 3 (thêm v2)"] i3["[v1] [v1] [v1] [v2] [v2]"] t3["tổng = 5"]
+  b4["Bước 4 (bớt v1)"] i4["[v1] [v1] [v2] [v2]"] t4["tổng = 4"]
+  bx["…"] ix["(lặp lại)"] space
+  bf["Kết thúc"] iff["[v2] [v2] [v2] [v2]"] tf["tổng = 4 ✅"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class bf,iff,tf good
+  class t1,t3 warn

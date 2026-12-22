@@ -6,25 +6,9 @@
 
 ## 1. Ý tưởng
 
-```
-                         ┌──────────────────────┐
-   ① lần đầu kết nối ───►│     Auth Service      │
-      (chưa có token)    │  cấp token: "xYz123"  │
-   ◄──── token ──────────└──────────────────────┘
-                                                        ┌───────────────┐
-  ┌───────────────┐                                ┌──►│ Order Service │
-  │ Mobile client │── Bearer xYz123 ─► Gateway ────┤   └───────────────┘
-  └───────────────┘                    Service     │   ┌───────────────┐
-                                                   ├──►│Product Service│
-  ┌───────────────┐                                │   └───────────────┘
-  │ Browser       │── cookie ──► Web App ──────────┤          ...
-  │               │── AJAX: Bearer ─► Gateway ─────┤   ┌───────────────┐
-  └───────────────┘                                └──►│ Service N     │
-  ┌───────────────┐                                    └───────────────┘
-  │ Ứng dụng nội  │── Bearer xYz123 ── (gọi thẳng) ─────────────▲
-  │ bộ (internal) │                                  Mỗi service TỰ VERIFY token
-  └───────────────┘
-```
+![SSO stateless: các loại client dùng token xYz123 gọi các service](images/22-01-sso-token-clients.png)
+
+<sub>Nguồn Mermaid: [images/22-01-sso-token-clients.mmd](images/22-01-sso-token-clients.mmd)</sub>
 
 1. Bất kỳ client nào (**web** hoặc **mobile**), khi **kết nối lần đầu**, sẽ được **chuyển tới Auth service** và **nhận một token**. Ở đây `xYz123` là giá trị tùy ý. Bên trong token chứa gì sẽ được bàn sau.
 2. Sau đó client dùng **chính token này** để truy cập **bất kỳ service nào**. Các service **tự xác minh** token và **trích xuất thông tin xác thực (authentication) và phân quyền (authorization)** từ đó.
@@ -69,11 +53,9 @@ So sánh với HTTP Basic ở [bài 18](18-credential-transfer-methods.md):
 
 ### Tóm tắt cách mang token theo kiểu truy cập
 
-```
-  Truy cập RESTful service ──────────────► header Authorization: Bearer <token>
-  Web app + JavaScript/AJAX ─────────────► header Authorization: Bearer <token>
-  Web app qua hyperlink (tải trang) ─────► Cookie
-```
+![Cách gửi token theo loại truy cập: header Bearer hoặc Cookie](images/22-02-token-transport-by-client.png)
+
+<sub>Nguồn Mermaid: [images/22-02-token-transport-by-client.mmd](images/22-02-token-transport-by-client.mmd)</sub>
 
 > 🎯 **Kết luận:** **dù truyền token bằng cách nào**, miễn là token tới được **một service có khả năng xác thực stateless**, ta **đạt được Single Sign-On**.
 

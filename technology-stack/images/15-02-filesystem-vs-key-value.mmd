@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph FS["FILE SYSTEM truyền thống"]
+    direction LR
+    root["/"] --> img["images/"] --> prod["products/"] --> p1["product-1.jpg"]
+    root --> css["css/"] --> st["style.css"]
+    fsn["overhead duyệt cấu trúc THƯ MỤC"]
+  end
+  subgraph CS["CLOUD STORAGE"]
+    direction TB
+    kv["KEY → VALUE<br/>product-1.jpg → &lt;data&gt;<br/>style.css → &lt;data&gt;<br/>guide.pdf → &lt;data&gt;"]
+    csn["KHÔNG có overhead thư mục"]
+    kv ~~~ csn
+  end
+  FS ~~~ CS
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class fsn bad
+  class csn good

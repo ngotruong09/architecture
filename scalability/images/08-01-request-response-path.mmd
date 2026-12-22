@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant U as User
+  participant W as Web App
+  participant S as Service
+  participant D as Database
+  U->>W: 
+  W->>S: 
+  S->>D: 
+  D-->>S: 
+  S-->>W: 
+  W-->>U: (trả về user profile)

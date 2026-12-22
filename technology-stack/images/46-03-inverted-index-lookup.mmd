@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph Q1["Tìm #quot;exception#quot;:"]
+    direction LR
+    a1["INVERTED INDEX: exception → [Doc 1]"] --> a2["KEY-VALUE: get(Doc 1)"] --> a3["#quot;Exception in order module#quot;"]
+  end
+  subgraph Q2["Tìm #quot;order#quot;:"]
+    direction LR
+    b1["INVERTED INDEX: order → [Doc 1, Doc 2, Doc 3]"] --> b2["get(Doc 1), get(Doc 2), get(Doc 3)"]
+  end
+  Q1 ~~~ Q2

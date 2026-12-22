@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph ST["NHIỀU trang (chủ yếu STATIC)"]
+    direction LR
+    h["Homepage"] --> s["tìm sản phẩm"] --> br["duyệt RẤT NHIỀU sản phẩm"] --> m["... (vd mất 5 phút)"]
+  end
+  subgraph DY["ÍT trang (DYNAMIC)"]
+    buy["MUA"]
+  end
+  ST --> DY

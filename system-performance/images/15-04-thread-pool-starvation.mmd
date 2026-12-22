@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph S["2 CPU + 200 threads:"]
+    direction TB
+    subgraph C1["CPU1 ← liên tục đổi thread → context switch liên tục"]
+      direction LR
+      t1["T1"] --> t2["T2"] --> t3["T3"] --> t4["T4"] --> t5["T5"] --> td["..."] --> t100["T100"]
+    end
+    subgraph C2["CPU2"]
+      direction LR
+      t101["T101"] --> t102["T102"] --> td2["..."] --> t200["T200"]
+    end
+  end
+  C1 ~~~ C2
+  S --> r["→ mỗi thread chạy rất ít → 'đói' CPU (starved)"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r bad

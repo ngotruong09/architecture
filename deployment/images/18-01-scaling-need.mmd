@@ -1,0 +1,30 @@
+flowchart LR
+  subgraph NOW["CHO TỚI NAY (trên sơ đồ)"]
+    direction TB
+    w1["Web ×1"] --> s1["Svc ×1"] --> d1[("DB ×1")]
+  end
+  subgraph NEED["ĐIỀU TA CẦN"]
+    direction TB
+    subgraph RW["×1000"]
+      direction TB
+      wa["Web"]
+      wb["Web"]
+      wc["…"]
+      wd["Web"]
+    end
+    subgraph RS["×1000"]
+      direction TB
+      sa["Svc"]
+      sb["Svc"]
+      sc["…"]
+      sd["Svc"]
+    end
+    subgraph RD["×3 … ×20 (DB phân tán, vd Cassandra)"]
+      direction TB
+      da[("DB 1")]
+      db[("DB 2")]
+      dc[("DB 3")]
+    end
+    RW ~~~ RS ~~~ RD
+  end
+  NOW ~~~ NEED

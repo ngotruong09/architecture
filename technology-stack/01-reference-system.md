@@ -6,18 +6,9 @@
 
 ## 1. Các lớp của hệ thống tham chiếu
 
-```
-   ┌───────────────────────────────────────────────┐
-   │                  WEB LAYER                    │  ◄── người dùng truy cập
-   ├───────────────────────────────────────────────┤
-   │                SERVICES LAYER                 │
-   ├───────────────────────────────────────────────┤
-   │                DATABASE LAYER                 │
-   ├───────────────────────────────────────────────┤
-   │               ANALYTICS LAYER                 │
-   └───────────────────────────────────────────────┘
-              = MỘT HỆ THỐNG HOÀN CHỈNH
-```
+![Bốn lớp tạo thành một hệ thống hoàn chỉnh](images/01-01-four-layers.png)
+
+<sub>Nguồn Mermaid: [images/01-01-four-layers.mmd](images/01-01-four-layers.mmd)</sub>
 
 | Lớp | Vai trò *(diễn giải thêm)* |
 |---|---|
@@ -35,19 +26,9 @@
 
 Khi phải chọn một **platform product** để dùng **ở bất kỳ đâu** trong hệ thống, ta quan tâm đến **2 điều**:
 
-```
-                     PLATFORM PRODUCT
-                            │
-          ┌─────────────────┴─────────────────┐
-          ▼                                   ▼
- ① CHỨC NĂNG                         ② PHI CHỨC NĂNG
- (Functionality)                     (Non-functional)
- Có cung cấp đủ chức năng            • Có scale được không?
- cần thiết hay không?                • Có resilient (chịu lỗi, tự phục hồi) không?
-                                     • Có reliable không?
-                                     • Có secure không?
-                                     • Có đáp ứng performance không?
-```
+![Đánh giá platform product theo chức năng và phi chức năng](images/01-02-product-evaluation.png)
+
+<sub>Nguồn Mermaid: [images/01-02-product-evaluation.mmd](images/01-02-product-evaluation.mmd)</sub>
 
 | # | Khía cạnh | Câu hỏi | Module liên quan |
 |---|---|---|---|

@@ -15,33 +15,9 @@ Bài này đi sâu vào **các nguyên nhân gây ra contention**.
 
 ## Hành trình của một request và các điểm contention
 
-```
-Request mới
-    │
-    ▼
-┌─────────────────────────┐
-│ 1. Listen Queue         │ ◀── contention ở cửa ngõ mạng
-│    Accept Queue         │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ 2. Thread Pool          │ ◀── tranh nhau thread (thay cho CPU)
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│    Thực thi trên CPU    │ ◀── context switching (do I/O, lock)
-│    ┌─────────────────┐  │
-│    │ 5. LOCKS        │  │ ◀── nguồn contention LỚN NHẤT
-│    └─────────────────┘  │
-│    Disk I/O  (4)        │ ◀── tranh nhau disk
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ 3. Connection Pool      │ ◀── tranh nhau connection đến backend
-└───────────┬─────────────┘
-            ▼ Network (4) ◀── tranh nhau băng thông mạng
-        Backend (Service / DB)
-```
+![Các điểm contention trên đường đi của request](images/20-01-contention-points.png)
+
+<sub>Nguồn Mermaid: [images/20-01-contention-points.mmd](images/20-01-contention-points.mmd)</sub>
 
 ---
 
@@ -114,12 +90,9 @@ Request mới
 - Trong **Java**, chúng còn được gọi là **synchronized code**.
 - Nếu **nhiều thread cùng cố lấy một lock**, thì **lock đó thành nguồn contention**.
 
-```
-Thread A ──┐
-Thread B ──┼──▶ [ 🔒 LOCK ] ──▶ Serial portion (chỉ 1 thread mỗi lúc)
-Thread C ──┤         ▲
-Thread D ──┘    CONTENTION
-```
+![Contention tại lock](images/20-02-lock-contention.png)
+
+<sub>Nguồn Mermaid: [images/20-02-lock-contention.mmd](images/20-02-lock-contention.mmd)</sub>
 
 ---
 
@@ -147,29 +120,8 @@ Thread D ──┘    CONTENTION
 
 ## Tóm tắt
 
-```
-Nguyên nhân gây Contention
-│
-├── 1. Network queues (Listen / Accept)
-│     ├── Server quá tải / backend chậm / thiếu processor
-│     ├── Vượt kích thước → request bị TỪ CHỐI, client thấy lỗi
-│     └── Hàng đợi dài → cộng thêm thời gian chờ vào latency
-│
-├── 2. Thread pool → request phải có thread mới được chạy trên CPU
-│     └── Nhiều lock → tăng cả context switching
-│
-├── 3. Connection pool → backend chậm hơn tốc độ xử lý của thread
-│
-├── 4. Tài nguyên cơ bản
-│     ├── CPU     → qua thread pool
-│     ├── Disk    → giả định truy cập tuần tự; rất nặng ở DB
-│     └── Network → nghẽn mạng nội bộ (microservices)
-│
-├── 5. LOCKS ⭐ → nguồn contention LỚN NHẤT, gatekeeper của serial portion
-│
-└── Database: tương tự, nhưng contention Disk + CPU rất nặng
+![Tóm tắt nguyên nhân gây Contention](images/20-03-contention-causes-summary.png)
 
-Hàng đợi = latency không mong muốn = sát thủ của concurrency
-```
+<sub>Nguồn Mermaid: [images/20-03-contention-causes-summary.mmd](images/20-03-contention-causes-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Trên hành trình của một request, contention có thể xảy ra ở **nhiều điểm**: **hàng đợi mạng** (listen/accept, và có thể bị từ chối khi đầy), **thread pool** (để được chạy trên CPU), **connection pool** (khi backend chậm), các **tài nguyên cơ bản** (disk, network), và **nguồn lớn nhất là lock**. Database cũng chịu các contention tương tự, nhưng **disk và CPU rất nặng**. **Hàng đợi ở đâu cũng là latency không mong muốn**: concurrency đủ thì hàng đợi biến mất, thiếu thì hàng đợi dồn ứ.

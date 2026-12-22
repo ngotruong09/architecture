@@ -1,0 +1,12 @@
+block-beta
+  columns 3
+  h["<b>MÁY VẬT LÝ: 12 CPU</b>"]:3
+  v1["<b>VM 1: 4 CPU</b><br/>Guest OS 1<br/>App 1 (batch)<br/>████ (dùng hết 4)"]
+  v2["<b>VM 2: 4 CPU</b><br/>Guest OS 2<br/>App 2 (khách hàng)<br/>██░░ vẫn đủ CPU ✅"]
+  v3["<b>VM 3: 4 CPU</b><br/>Guest OS 3<br/>App 3 (khách hàng)<br/>█░░░ vẫn đủ CPU ✅"]
+  hv["Hypervisor (Type 1 hoặc Type 2)"]:3
+  hw["Phần cứng"]:3
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class v2,v3 good
+  class v1 warn

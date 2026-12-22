@@ -1,0 +1,11 @@
+flowchart LR
+  b["Browser"]
+  subgraph N1["NGINX — trước WEB APP"]
+    n1["reverse proxy<br/>+ LB<br/>+ HTTP cache"]
+  end
+  w["Web app<br/>(Apache)"]
+  subgraph N2["NGINX — trước SERVICES"]
+    n2["reverse proxy<br/>+ LB<br/>+ HTTP cache<br/>(cache HTTP response từ service)"]
+  end
+  b --> n1 --> w --> n2
+  n2 --> s1["RESTful service"] & s2["RESTful service"] & s3["RESTful service"]

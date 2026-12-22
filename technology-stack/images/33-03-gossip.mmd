@@ -1,0 +1,7 @@
+flowchart TB
+  d["Node D"] -->|"ngẫu nhiên kết nối"| fg["Node F, Node G"]
+  fg -->|"'F giữ tập key nào, G giữ tập key nào'"| d
+  d -->|"'D giữ tập key nào'"| fg
+  d --> r["Mỗi node đều NGẪU NHIÊN trao đổi với ĐỦ số node khác<br/>⇒ TRẠNG THÁI CỤM lan ra TOÀN BỘ cụm"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r good

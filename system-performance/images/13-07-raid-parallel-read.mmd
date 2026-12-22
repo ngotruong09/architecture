@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph ONE["1 đĩa:"]
+    direction LR
+    d0[("Disk")] -->|"đọc A, B, C, D tuần tự"| t4["4 × t"]
+  end
+  subgraph RAID["RAID:"]
+    direction LR
+    d1[("Disk1")] -->|"A"| par["song song"]
+    d2[("Disk2")] -->|"B"| par
+    d3[("Disk3")] -->|"C"| par
+    d4[("Disk4")] -->|"D"| par
+    par --> t1["~1 × t"]
+  end
+  ONE ~~~ RAID
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class t4 bad
+  class t1 good

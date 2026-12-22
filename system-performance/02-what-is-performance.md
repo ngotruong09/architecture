@@ -56,17 +56,8 @@ Thiết kế hiệu năng nhắm đến **2 mục tiêu**:
 
 ## Tóm tắt
 
-```
-Performance = Hệ thống nhanh/phản hồi tốt đến mức nào
-              (với Workload cố định + Hardware cố định)
+![Định nghĩa Performance, cách đo và mục tiêu thiết kế](images/02-01-performance-definition.png)
 
-Đo bằng:
-  ├── Request → thời gian nhận response
-  └── Batch   → thời gian batch chạy xong
-
-Mục tiêu thiết kế:
-  ├── Workload ↑  → Performance giữ ổn định (không giảm mạnh)
-  └── Hardware ↑  → Performance cải thiện (nếu trước đó chậm vì thiếu phần cứng)
-```
+<sub>Nguồn Mermaid: [images/02-01-performance-definition.mmd](images/02-01-performance-definition.mmd)</sub>
 
 > 💡 **Ý chính:** Hiệu năng chỉ có ý nghĩa khi **workload và hardware được cố định** lúc đo. Một hệ thống có hiệu năng tốt là hệ thống **giữ ổn định khi tải tăng**, và **nhanh hơn khi được nâng cấp phần cứng** nếu trước đó nó chậm vì thiếu phần cứng.

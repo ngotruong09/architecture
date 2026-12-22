@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph NC["Không cache:"]
+    direction LR
+    r1["Request"] --> ex["Thực thi đầy đủ: xử lý, gọi service, truy vấn DB...<br/>(tốn thời gian)"] --> p1["Response"]
+  end
+  subgraph C["Có cache:"]
+    direction LR
+    r2["Request"] --> ca["Cache"] --> p2["Response<br/>⚡ (bỏ qua việc thực thi)"]
+  end
+  NC ~~~ C
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class ex bad
+  class ca,p2 good

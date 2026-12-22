@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C->>S: SYN (yêu cầu tạo kết nối) — 50 ms
+  Note right of S: (server tạo connection)
+  S->>C: SYN-ACK (xác nhận) — 50 ms
+  Note over C,S: ═══▶ 1 round trip = 100 ms (OVERHEAD)
+  C->>S: ACK + Data (gửi kèm dữ liệu) — 50 ms
+  S->>C: Response — 50 ms
+  Note over C,S: ═══▶ 1 round trip = 100 ms (công việc thật)

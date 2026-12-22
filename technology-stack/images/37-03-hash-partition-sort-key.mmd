@@ -1,0 +1,10 @@
+flowchart LR
+  h1["hash(1001)"] --> px["Partition X"] --> na["Node A"] --> rx["1001 | L | ...<br/>1001 | XL| ..."]
+  h2["hash(1002)"] --> py["Partition Y"] --> nc["Node C"] --> ry["1002 | M | ...<br/>1002 | S | ..."]
+  srt["sắp xếp THEO SORT KEY<br/>trong partition"]
+  rx -.- srt
+  ry -.- srt
+  nt["Giữa các partition: KHÔNG sắp xếp, KHÔNG nằm liền nhau (khác Bigtable),<br/>rơi vào partition #quot;ngẫu nhiên#quot; theo giá trị băm (giống DynamoDB)"]
+  srt ~~~ nt
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class srt,nt note

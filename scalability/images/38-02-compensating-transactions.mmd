@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph fw["FORWARD:"]
+    direction LR
+    f1["Create Order ✔"] --> f2["Reserve Inventory ✔"] --> f3["Create Shipment ✘ (FAIL)"]
+  end
+  subgraph bw["BACKWARD:"]
+    direction RL
+    b1["Undo Shipment<br/>(bước 1: không cần làm gì<br/>vì shipment chưa được tạo)"] --> b2["Undo Inventory<br/>(bước 2)"] --> b3["Undo Order<br/>(bước 3)"]
+  end
+  fw --> bw
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class f1,f2 good
+  class f3 bad
+  class b1,b2,b3 warn

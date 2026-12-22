@@ -1,0 +1,9 @@
+flowchart LR
+  m["EXTERNAL MONITORING<br/>SERVICE"] -->|"ping/HTTP/TCP"| si["Service instances"]
+  si --> al["ALERT 'Instance #35;2 down'"] --> rs["RECOVERY SERVICE"] --> rr["khôi phục #35;2"]
+  si --> e1["EVENT 'CPU &gt; 90%'"] --> as1["AUTO SCALING SVC"] --> up["thêm instance"]
+  si --> e2["EVENT 'CPU rất thấp'"] --> as2["AUTO SCALING SVC"] --> down["bớt instance"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class al bad
+  class e1,e2 warn

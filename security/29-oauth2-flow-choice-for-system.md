@@ -20,19 +20,9 @@
 
 ## 2. Phương án 1: Authorization Code Flow ❌ *(theo giảng viên)*
 
-```
- Browser            Web Application           Auth Server          Catalog Service
-    │ ① vào web app      │                         │                      │
-    │───────────────────►│                         │                      │
-    │ ② REDIRECT ─────────────────────────────────►│                      │
-    │ ③ form đăng nhập ◄───────────────────────────│                      │
-    │ ④ username/password ────────────────────────►│ kiểm tra             │
-    │ ⑤ REDIRECT về web app + code ◄───────────────│                      │
-    │───────────────────►│                         │                      │
-    │                    │ ⑥ đổi code lấy token ──►│                      │
-    │                    │◄──────── token ─────────│                      │
-    │                    │ ⑦ gọi với token ───────────────────────────────►│
-```
+![Authorization Code flow cho web app gọi Catalog Service](images/29-01-web-app-auth-code-flow.png)
+
+<sub>Nguồn Mermaid: [images/29-01-web-app-auth-code-flow.mmd](images/29-01-web-app-auth-code-flow.mmd)</sub>
 
 1. Mở trình duyệt, vào **web app**.
 2. Web app **redirect** sang **Auth server**.
@@ -46,18 +36,9 @@
 
 ## 3. Phương án 2: Password Flow ✅ *(lựa chọn của khóa học)*
 
-```
- Browser (end user)        Web Application (= OAuth2 Client)      Auth Service       Gateway → Catalog / Inventory / ...
-    │ username/password         │                                     │                     │
-    │──────────────────────────►│                                     │                     │
-    │                           │ cần truy cập Catalog nhưng chưa có  │                     │
-    │                           │ token → gửi username/password ──────►│                     │
-    │                           │◄────────────── token ───────────────│                     │
-    │                           │                                     │                     │
-    │                           │ Authorization: Bearer <token> ─────────────────────────────►│
-    │                           │◄───────────────────────────────────────────────────────────│
-    │◄──────────────────────────│                                     │                     │
-```
+![Password flow: Web App đổi username/password lấy token rồi gọi Gateway](images/29-02-web-app-password-flow.png)
+
+<sub>Nguồn Mermaid: [images/29-02-web-app-password-flow.mmd](images/29-02-web-app-password-flow.mmd)</sub>
 
 1. User dùng trình duyệt truy cập **web app** và nhập username/password.
 2. Web app **cần truy cập Catalog service** nhưng **chưa có quyền**, nên đi tới **Auth service**.

@@ -6,20 +6,9 @@
 
 ## Chia bài toán thành 3 phần
 
-```
-                    THÁCH THỨC KHI DEPLOY HỆ THỐNG LỚN
-                                  │
-       ┌──────────────────────────┼──────────────────────────┐
-       ▼                          ▼                          ▼
- ① APPLICATION              ② INFRASTRUCTURE            ③ OPERATIONS
-    DEPLOYMENT                 DEPLOYMENT                  (Vận hành)
- Triển khai CHỨC NĂNG       Triển khai NỀN TẢNG         Đội vận hành DUY TRÌ
- mà ta muốn host            để host ứng dụng            giải pháp thế nào?
-                            (cloud / on-premises)       • bảo trì
-                                                        • nâng cấp
-                                                        • scale up / down
-                                                        • vận hành tin cậy
-```
+![Ba nhóm thách thức khi deploy hệ thống lớn](images/01-01-deployment-challenges.png)
+
+<sub>Nguồn Mermaid: [images/01-01-deployment-challenges.mmd](images/01-01-deployment-challenges.mmd)</sub>
 
 | # | Phần | Câu hỏi trọng tâm |
 |---|---|---|

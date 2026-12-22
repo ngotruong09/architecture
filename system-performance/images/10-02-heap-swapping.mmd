@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph HEAP["Heap (rất lớn)"]
+    direction LR
+    ram["phần nằm trong RAM"]
+    disk["phần tràn ra Disk"]
+  end
+  ram <-->|"swapping (đổi qua lại)<br/>CHẬM"| disk
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class disk bad

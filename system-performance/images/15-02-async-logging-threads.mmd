@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph MT["Main thread: ← KHÔNG rời CPU"]
+    direction LR
+    x1["████ xử lý ████"] --> x2["████ xử lý ████"] --> x3["████ xử lý ████"]
+  end
+  subgraph LT["Logger thread: ← bị evict cũng không sao"]
+    direction LR
+    l1["ghi log"] ~~~ l2["ghi log"]
+  end
+  x1 -->|"log"| l1
+  x2 -->|"log"| l2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class x1,x2,x3 good

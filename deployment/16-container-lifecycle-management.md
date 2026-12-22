@@ -12,17 +12,9 @@ Khi nói **container**, ý thực sự là **ứng dụng**, vì ứng dụng **
 
 ## 2. Các khả năng quản lý vòng đời cần có
 
-```
-                ┌─────────┐   start    ┌─────────┐
-                │ STOPPED │──────────► │ RUNNING │◄───────────────┐
-                └─────────┘ ◄───────── └────┬────┘                │
-                               stop         │ 👁️ MONITOR           │ RESTART
-                                            │ (còn chạy không?)    │ (tự động)
-                                            ▼                     │
-                                       ┌─────────┐                │
-                                       │ CRASHED │────────────────┘
-                                       └─────────┘
-```
+![Vòng đời container](images/16-01-container-lifecycle.png)
+
+<sub>Nguồn Mermaid: [images/16-01-container-lifecycle.mmd](images/16-01-container-lifecycle.mmd)</sub>
 
 | Khả năng | Nội dung |
 |---|---|

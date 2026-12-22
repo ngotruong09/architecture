@@ -1,0 +1,10 @@
+flowchart LR
+  f1["Service #35;2 sập"] --> r1["🟢 LB chuyển request sang #35;1, #35;3"] --> c1["⇒ vẫn chạy bình thường"]
+  f2["Database sập"] --> r2["🟠 Chỉ còn phục vụ nội dung tĩnh"] --> c2["⇒ partial availability"]
+  f3["Load Balancer sập"] --> r3["🔴 Không request nào vào được"] --> c3["⇒ complete unavailability"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class r1,c1 good
+  class r2,c2 warn
+  class r3,c3 bad

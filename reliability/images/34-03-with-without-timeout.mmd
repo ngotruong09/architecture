@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph NO["KHÔNG timeout:"]
+    direction LR
+    na["A"] -->|"gọi"| nb["B1 (chậm)"] -.->|"chờ mãi"| nr["❌ thread kẹt vĩnh viễn"]
+  end
+  subgraph YES["CÓ timeout 2s:"]
+    direction LR
+    ya["A"] -->|"gọi"| yb["B1 (chậm)"] -.->|"2s"| yt["⏰ hủy"] --> yr["thread được giải phóng ✅"]
+  end
+  NO ~~~ YES
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class nr bad
+  class yr good

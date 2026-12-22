@@ -1,0 +1,4 @@
+flowchart TB
+  cfg["Sửa config (40)"] --> api["API Server"] --> db[("Database (desired = 40)")]
+  db -->|"desired (40) ≠ current (20)"| ctrl["Controller (luôn chạy) phát hiện → xác định cần làm gì"]
+  ctrl --> sch["Scheduler đặt 20 Pod mới vào chỗ còn đủ năng lực trên cluster"]

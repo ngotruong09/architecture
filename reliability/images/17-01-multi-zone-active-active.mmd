@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph ZA["ZONE A — ACTIVE"]
+    wa["Web · Inventory Svc"]
+    dba[("[Inventory DB MASTER]")]
+  end
+  subgraph ZB["ZONE B — ACTIVE"]
+    wb["Web · Inventory Svc"]
+    dbb[("[Inventory DB REPLICA]")]
+  end
+  wa --> dba
+  wa <-->|"&lt; 10 miles"| wb
+  wb -.->|"(ghi sang master ở A)"| dba
+  dba ==>|"SYNC replication"| dbb
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class ZA,ZB good

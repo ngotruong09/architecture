@@ -1,0 +1,6 @@
+flowchart TB
+  subgraph IK["INDEX KEY ── composite key"]
+    direction LR
+    a["ROW KEY"] ---|"+"| b["COLUMN FAMILY"] ---|"+"| c["COLUMN NAME"] ---|"+"| d["TIMESTAMP"]
+  end
+  IK --> v["VALUE (nội dung ô)"]

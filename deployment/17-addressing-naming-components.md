@@ -6,25 +6,9 @@
 
 ## 1. Ai cũng cần **địa chỉ IP**
 
-```
-                Client ngoài
-                     │ (qua DNS) → cần IP của Web App
-                     ▼
-              ┌─────────────┐
-              │ Web App     │  instance 1: 10.0.1.11
-              │ instances   │  instance 2: 10.0.1.12
-              └──────┬──────┘
-                     │ gọi service → cần IP (của LB đại diện cho service)
-                     ▼
-              ┌─────────────┐
-              │ Load Balancer│ ── cũng cần biết IP của TỪNG instance ──┐
-              └──────┬──────┘                                          │
-                     ▼                                                 ▼
-              ┌─────────────┐  ┌─────────────┐  ┌─────────────┐
-              │ Order Svc #1│  │ Order Svc #2│  │ Order Svc #3│
-              │ 10.0.2.21   │  │ 10.0.2.22   │  │ 10.0.2.23   │
-              └─────────────┘  └─────────────┘  └─────────────┘
-```
+![Địa chỉ IP giữa các thành phần](images/17-01-addressing-components.png)
+
+<sub>Nguồn Mermaid: [images/17-01-addressing-components.mmd](images/17-01-addressing-components.mmd)</sub>
 
 | Ai cần biết IP | Của ai | Ghi chú |
 |---|---|---|
@@ -40,14 +24,9 @@
 
 Sẽ **dễ hơn nhiều** nếu ta **gọi các instance bằng tên**:
 
-```
-   ❌ Code phụ thuộc IP                           ✅ Code dùng TÊN
-   http://10.0.2.21:8080/orders                   http://order-service:8080/orders
-         │                                               │
-         │ IP thay đổi (instance mới, máy mới)           │  DNS nội bộ resolve
-         ▼                                               ▼
-       HỎNG 💥                                    order-service → 10.0.2.xx (IP hiện tại) ✅
-```
+![Code dùng IP và code dùng tên](images/17-02-ip-vs-name.png)
+
+<sub>Nguồn Mermaid: [images/17-02-ip-vs-name.mmd](images/17-02-ip-vs-name.mmd)</sub>
 
 - Tên giúp **tách (abstract) địa chỉ IP khỏi code** của dự án.
 - **IP có thể thay đổi**, còn **tên** thường **giữ nguyên**.

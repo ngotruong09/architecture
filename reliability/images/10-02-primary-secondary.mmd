@@ -1,0 +1,21 @@
+flowchart LR
+  u["Users"] --> wp
+  u ~~~ bp
+  u ~~~ dp
+  subgraph P["PRIMARY"]
+    wp["Web App (P)"]
+    bp["Business App (P)"]
+    dp[("Database (P)")]
+  end
+  subgraph S["SECONDARY (redundancy)"]
+    ws["Web App (S)"]
+    bs["Business App (S)"]
+    ds[("Database (S)")]
+  end
+  wp -.-> ws
+  bp -.-> bs
+  dp -.-> ds
+  n["Primary instance sập ⇒ Secondary instance TIẾP QUẢN (take over)"]
+  bs ~~~ n
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class n note

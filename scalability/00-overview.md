@@ -53,28 +53,8 @@ Microservices giúp đạt **mức độ scalability cao nhất**, nên module x
 
 ## Sơ đồ tóm tắt
 
-```
-System Scalability
-├── 1. Hiểu Scalability
-│   ├── Scalability là gì
-│   ├── Vertical scalability (scale up)
-│   └── Horizontal scalability (scale out)
-├── 2. Kỹ thuật Horizontal Scalability  ← trọng tâm
-│   ├── Replication
-│   ├── Services
-│   ├── Caching
-│   ├── Asynchronous processing
-│   └── Partitioning
-├── 3. Load Balancing
-│   ├── Các loại load balancer
-│   ├── Discovery service
-│   ├── DNS
-│   └── Load balancing cho hệ thống global
-└── 4. Microservices
-    ├── Kiến trúc microservices
-    ├── Thách thức transaction
-    ├── SAGA pattern & compensating transactions
-    └── NoSQL databases
-```
+![Lộ trình nội dung System Scalability](images/00-01-scalability-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/00-01-scalability-roadmap.mmd](images/00-01-scalability-roadmap.mmd)</sub>
 
 > 💡 **Ý chính:** Module đi từ **hiểu scalability** (dọc và ngang), sang **các kỹ thuật scale ngang** (replication, services, caching, async, partitioning), rồi **cân bằng tải** cho hệ thống đã scale, và cuối cùng là **microservices** (kiến trúc, transaction, SAGA, NoSQL) để đạt mức scalability cao nhất.

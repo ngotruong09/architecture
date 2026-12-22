@@ -20,30 +20,9 @@
 
 Pattern này duy trì một **máy trạng thái (state machine)** gồm 3 trạng thái:
 
-```
-                    tỷ lệ lỗi > ngưỡng
-        ┌────────────────────────────────────────────┐
-        │                                            ▼
-  ┌───────────┐                               ┌───────────┐
-  │  CLOSED   │                               │   OPEN    │
-  │ (bình     │                               │ (ngừng    │
-  │  thường – │                               │  gọi –    │
-  │  gọi bình │                               │  dùng     │
-  │  thường)  │                               │  fallback)│
-  └───────────┘                               └───────────┘
-        ▲                                        │     ▲
-        │                       sau một khoảng   │     │ vẫn lỗi
-        │  các lời gọi          thời gian chờ    │     │ > ngưỡng
-        │  thành công           (tạm thời thử)   ▼     │
-        │                                     ┌───────────┐
-        └─────────────────────────────────────│ HALF-OPEN │
-                                              │ (thăm dò: │
-                                              │  Service A│
-                                              │  đã hồi   │
-                                              │  phục     │
-                                              │  chưa?)   │
-                                              └───────────┘
-```
+![Các trạng thái circuit breaker](images/36-01-circuit-breaker-states.png)
+
+<sub>Nguồn Mermaid: [images/36-01-circuit-breaker-states.mmd](images/36-01-circuit-breaker-states.mmd)</sub>
 
 | Trạng thái | Khi nào | Client làm gì |
 |------------|---------|---------------|
@@ -57,19 +36,9 @@ Pattern này duy trì một **máy trạng thái (state machine)** gồm 3 trạ
 
 Khi circuit breaker **mở**, client **không gọi** Service A nữa. Nó xử lý theo **thứ tự ưu tiên**:
 
-```
-  Request cần Service A (circuit OPEN)
-        │
-        ▼
-  ① Có GIÁ TRỊ MẶC ĐỊNH (default value) dùng được?  ── CÓ ──► dùng default ✅
-        │ KHÔNG
-        ▼
-  ② Có GIÁ TRỊ ĐÃ CACHE (vừa gọi Service A với
-     cùng tham số, giá trị còn trong cache)?          ── CÓ ──► dùng cached value ✅
-        │ KHÔNG
-        ▼
-  ③ Gửi THÔNG BÁO LỖI về cho client của chính mình  ──────────► error message ⚠️
-```
+![Chuỗi fallback khi circuit OPEN](images/36-02-fallback-chain.png)
+
+<sub>Nguồn Mermaid: [images/36-02-fallback-chain.mmd](images/36-02-fallback-chain.mmd)</sub>
 
 | Ưu tiên | Phương án | Ví dụ minh họa (bổ sung) |
 |---------|-----------|--------------------------|
@@ -101,13 +70,9 @@ Circuit breaker đặc biệt hữu ích vì nó có cơ chế để:
 - **Dừng** gọi khi service phản hồi **không tốt**.
 - **Tiếp tục** gọi khi Service A **trở lại hoạt động bình thường**.
 
-```
-  KHÔNG circuit breaker:                   CÓ circuit breaker:
-  Service A quá tải ──► client vẫn gọi     Service A quá tải ──► OPEN: client ngừng gọi
-   ──► A càng quá tải ──► thread client     ──► A được "thở" để hồi phục
-   kẹt (chờ timeout) ──► lỗi lan rộng       ──► client fail-fast + fallback
-                                            ──► HALF-OPEN thử lại ──► CLOSED khi A ổn
-```
+![Không và có circuit breaker](images/36-03-with-without-circuit-breaker.png)
+
+<sub>Nguồn Mermaid: [images/36-03-with-without-circuit-breaker.mmd](images/36-03-with-without-circuit-breaker.mmd)</sub>
 
 ---
 

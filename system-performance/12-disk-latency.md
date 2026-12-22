@@ -12,18 +12,9 @@ Nguồn tiếp theo có thể làm giảm hiệu năng hệ thống là **Disk l
 
 Dựa trên hệ thống mẫu (xem [01-example-system.md](01-example-system.md)):
 
-```
-Browser ──▶ Web App ──▶ Service ──▶ Database
-               │           │            │
-               ▼           ▼            ▼
-            [Disk]      [Disk]       [Disk]
-         • Logging    • Logging    • Logging
-         • Static     •            • Đọc/ghi
-           content                   DỮ LIỆU
-         (JS/CSS/img)
+![Nơi xảy ra disk I/O trong hệ thống](images/12-01-disk-io-locations.png)
 
-         🔴 penalty CAO           🔴 penalty CAO
-```
+<sub>Nguồn Mermaid: [images/12-01-disk-io-locations.mmd](images/12-01-disk-io-locations.mmd)</sub>
 
 ### 1. Logging: ở mọi thành phần
 
@@ -58,15 +49,8 @@ Browser ──▶ Web App ──▶ Service ──▶ Database
 
 ## Tóm tắt
 
-```
-Disk Latency
-│
-├── Disk I/O = một trong những loại I/O CHẬM NHẤT
-│
-└── Xảy ra ở đâu?
-      ├── Logging     → mọi thành phần; penalty KHÔNG quá cao (I/O đặc biệt)
-      ├── Web App     → đọc JS, CSS, image từ disk → penalty RẤT CAO
-      └── Database    → mọi dữ liệu đọc/ghi đều đến từ hoặc về disk → penalty RẤT CAO
-```
+![Tóm tắt Disk Latency](images/12-02-disk-latency-summary.png)
+
+<sub>Nguồn Mermaid: [images/12-02-disk-latency-summary.mmd](images/12-02-disk-latency-summary.mmd)</sub>
 
 > 💡 **Ý chính:** **Disk I/O là một trong những loại I/O chậm nhất.** Mọi thành phần đều ghi **log** xuống disk, nhưng penalty của việc này không lớn. **Disk latency thực sự đáng lo ở 2 nơi**: **Web Application** (đọc static content như JS, CSS, ảnh) và **Database** (mọi dữ liệu đều đi qua disk). Bài tiếp theo sẽ bàn **các cách giảm disk latency**.

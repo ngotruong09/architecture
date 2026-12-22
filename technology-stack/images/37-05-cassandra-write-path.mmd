@@ -1,0 +1,22 @@
+flowchart TB
+  client["Client"]
+  subgraph NODE["NODE CASSANDRA"]
+    direction LR
+    subgraph MAIN[" "]
+      direction TB
+      wal["<b>(2) APPEND vào COMMIT LOG (write-ahead log) trên ĐĨA</b><br/>• file đã MỞ sẵn, chỉ thêm vào CUỐI file<br/>• I/O TUẦN TỰ → cực nhanh"]
+      mt["<b>(3) ghi vào MEMTABLE (trong BỘ NHỚ)</b>"]
+      ack["<b>(4) ──► ACK cho client: #quot;ghi xong#quot;</b>"]
+      wal --> mt --> ack
+    end
+    subgraph LATER["…sau này, khi memtable ĐẦY:"]
+      direction TB
+      mt2["MEMTABLE"]
+      ss[("SSTable trên ĐĨA")]
+      mt2 -->|"flush"| ss
+    end
+    MAIN ~~~ LATER
+  end
+  rep["Thao tác cũng được REPLICATE tới các NODE BẢN SAO chịu trách nhiệm key đó"]
+  client -->|"(1) ghi tới Cassandra"| NODE
+  NODE -->|"đồng thời"| rep

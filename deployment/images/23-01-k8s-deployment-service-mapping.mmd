@@ -1,0 +1,20 @@
+flowchart TB
+  user(["Người dùng (Internet)"])
+  sweb["<b>Service 'web' (EXTERNAL)</b><br/>← load balancer HƯỚNG RA NGOÀI"]
+  subgraph WEB["replicas = 2, image = web-app:1.0"]
+    w1["Pod web"]
+    w2["Pod web"]
+  end
+  srest["<b>Service 'rest' (INTERNAL)</b><br/>← load balancer NỘI BỘ"]
+  subgraph REST["replicas = N (có thể 1000), image = rest-svc:1.0"]
+    r1["Pod<br/>REST"]
+    r2["Pod<br/>REST"]
+    r3["Pod<br/>REST"]
+    r4["…"]
+  end
+  db[("Database")]
+  user --> sweb
+  sweb --> w1 & w2
+  w1 & w2 --> srest
+  srest --> r1 & r2 & r3
+  r1 & r2 & r3 --> db

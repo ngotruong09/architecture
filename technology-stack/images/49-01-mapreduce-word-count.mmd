@@ -1,0 +1,24 @@
+flowchart TB
+  hdr["<b>INPUT</b> (đã chia sẵn trên HDFS)  ──►  <b>MAP PHASE</b> (chạy NGAY trên node chứa dữ liệu, SONG SONG)<br/>record ──► map handler → (key, value)"]
+  subgraph R1[" "]
+    direction LR
+    subgraph N23["Node 23: split 2"]
+      direction LR
+      i3["Orange Grape Pear"] --> r3["#quot;Orange Grape Pear#quot;"] --> k3["(Orange,1) (Grape,1) (Pear,1)"]
+      i4["Mango Plum"] --> r4["#quot;Mango Plum#quot;"] --> k4["(Mango,1) (Plum,1)"]
+    end
+    subgraph N11["Node 11: split 1"]
+      direction LR
+      i1["Apple Orange Mango"] --> r1["#quot;Apple Orange Mango#quot;"] --> k1["(Apple,1) (Orange,1) (Mango,1)"]
+      i2["Apple Apple Plum"] --> r2["#quot;Apple Apple Plum#quot;"] --> k2["(Apple,1) (Apple,1) (Plum,1)"]
+    end
+  end
+  sh{{"SHUFFLE: node đích = hash(key)  (số reduce node = 2, do cấu hình)"}}
+  subgraph R2[" "]
+    direction LR
+    rd1["REDUCE NODE 1: Apple [1,1,1]  Orange [1,1]  Mango [1,1]"] -->|"reduce handler: SUM"| o1[("OUTPUT (HDFS): Apple 3  Orange 2  Mango 2")]
+    rd2["REDUCE NODE 2: Grape [1]  Pear [1]  Plum [1,1]"] -->|"reduce handler: SUM"| o2[("OUTPUT (HDFS): Grape 1  Pear 1  Plum 2")]
+  end
+  hdr ~~~ R1
+  R1 -->|"ghi xuống ĐĨA (local)"| sh
+  sh --> R2

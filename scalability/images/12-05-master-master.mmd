@@ -1,0 +1,4 @@
+flowchart LR
+  c1["Client"] <-->|"R/W"| i1[("Instance 1")]
+  i1 <==>|"replication 2 chiều (async)"| i2[("Instance 2")]
+  i2 <-->|"R/W"| c2["Client"]

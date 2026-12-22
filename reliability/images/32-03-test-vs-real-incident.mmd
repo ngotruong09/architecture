@@ -1,0 +1,4 @@
+flowchart LR
+  t["<b>TEST CHỦ ĐỘNG (giờ hành chính)</b><br/>failover hỏng ─► có người sửa ngay ✅"] --> r["<b>SỰ CỐ THẬT (nửa đêm, không ai trực)</b><br/>các bước đã được test & sửa ─► tự<br/>động chạy đúng, hệ thống tự cứu ✅"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class t,r good

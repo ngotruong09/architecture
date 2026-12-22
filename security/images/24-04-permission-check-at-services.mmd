@@ -1,0 +1,6 @@
+flowchart LR
+  u["Mọi user đã đăng nhập"] --> wa["Web App<br/>(không cần<br/>role riêng)"]
+  wa --> gw["Gateway<br/>(không cần<br/>role riêng)"]
+  gw --> chk["[ kiểm tra permission tại đây ]<br/>Order / Catalog / Inventory"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class chk warn

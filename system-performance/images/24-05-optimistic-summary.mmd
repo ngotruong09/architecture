@@ -1,0 +1,17 @@
+flowchart LR
+  root["<b>Optimistic Locking</b>"]
+  st["Các bước"]
+  v["Verification → chống LOST UPDATE"]
+  ex["Ví dụ tồn kho 2, 3 thread: T1 ✅ (2→1), T2 ✅ (1→0), T3 ❌ (0→-1) → back off"]
+  w["Khi nào dùng?"]
+  root --> st & v & ex & w
+  subgraph PAR["→ chạy SONG SONG, chiếm phần lớn thời gian"]
+    direction LR
+    s1["1. Fetch (KHÔNG lock)"] --> s2["2. Process (KHÔNG lock)"]
+  end
+  st --> s1
+  s2 --> s3{"3. Update + VERIFY (lấy lock)<br/>→ chạy TUẦN TỰ"}
+  s3 -->|"Stale → BACK OFF → quay lại bước 1"| s1
+  s3 -->|"OK → bước 4"| s4["4. Commit (nhả lock)"]
+  v --> v1["Chuẩn: WHERE quantity = &lt;giá trị lúc đọc&gt;"] & v2["Tối ưu nghiệp vụ: WHERE quantity - 1 >= 0 (chỉ cần không âm)"]
+  w --> w1["Contention THẤP → TRUNG BÌNH → Optimistic ✅ (lock ngắn, chạy song song)"] & w2["Contention CAO → Pessimistic ✅ (tránh back off liên tục)"]

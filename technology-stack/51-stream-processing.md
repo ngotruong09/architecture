@@ -10,10 +10,9 @@
 
 ### Ví dụ: phát hiện gian lận trong ứng dụng ngân hàng
 
-```
-   Giao dịch đáng ngờ ──► phát hiện sau 5–10 PHÚT (batch)?   ✗ quá muộn, tiền đã mất
-                     ──► phát hiện sau vài MILI GIÂY (stream)? ✓ chặn kịp
-```
+![Phát hiện gian lận: batch vs stream](images/51-01-fraud-batch-vs-stream.png)
+
+<sub>Nguồn Mermaid: [images/51-01-fraud-batch-vs-stream.mmd](images/51-01-fraud-batch-vs-stream.mmd)</sub>
 
 - Ứng dụng là **app ngân hàng**, muốn **phát hiện gian lận**. Ta **không thể phát hiện gian lận sau 5 hay 10 phút**.
 - **Bất kỳ batch processing nào** cũng **tốn ít nhất** chừng ấy thời gian. **Thông thường** nói tới batch processing là nói **hàng giờ, hàng ngày**.
@@ -23,12 +22,9 @@
 
 ## 2. Nhìn lại batch workflow
 
-```
-   App ──log (real-time)──► [KAFKA] ──► LOGSTASH / FLUENTD ──┬──► HDFS ──(tích lũy ≥ 1 giờ, có khi vài ngày)──► MapReduce / Spark ──► SQL / giao diện đồ họa
-                           (nếu lưu                           │
-                            lượng lớn)                        └──► ELASTICSEARCH ──► search trên TOÀN BỘ dữ liệu
-         ◄───────────── DỮ LIỆU CÒN "STREAMING" ──────────────►│◄──── KHÔNG còn streaming: dữ liệu đi vào STORAGE ────►
-```
+![Dữ liệu streaming đi vào storage](images/51-02-streaming-to-storage.png)
+
+<sub>Nguồn Mermaid: [images/51-02-streaming-to-storage.mmd](images/51-02-streaming-to-storage.mmd)</sub>
 
 - Từ ứng dụng ta **chuyển log real-time**. Nếu **lưu lượng log rất lớn**, **đặt Kafka ở giữa** ([bài 44](44-logstash-in-architecture.md)). **Streaming workflow cũng làm vậy**.
 - Với batch workflow, ta dùng **công cụ đơn giản** như **Logstash** hay **Fluentd**.
@@ -74,15 +70,9 @@
 
 ## 3. Streaming workflow
 
-```
-   NGUỒN 1 ──┐                                                                     ┌──► ARCHIVE
-   NGUỒN 2 ──┼──► [KAFKA] ──► STREAM PROCESSING ENGINE ──► [KAFKA] ──────────────┼──► NOTIFICATION
-   NGUỒN 3 ──┘    (buffer      (Storm / Flink /               (buffer đầu ra:    └──► REAL-TIME DASHBOARD
-                   đầu vào)     Spark Streaming)               đích không hấp thụ
-                                • phân tán, nhiều node          kịp tốc độ cao)
-                                • độ trễ MILI GIÂY
-                                • thông lượng CỰC CAO
-```
+![Kiến trúc stream processing](images/51-03-stream-processing-architecture.png)
+
+<sub>Nguồn Mermaid: [images/51-03-stream-processing-architecture.mmd](images/51-03-stream-processing-architecture.mmd)</sub>
 
 - Với loại xử lý này, ta **làm khác**: **thay vì** xử lý hay **lưu** dữ liệu vào **Elasticsearch hay HDFS**, ta **đưa dữ liệu thẳng vào một stream processing engine**.
 

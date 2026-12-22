@@ -57,20 +57,9 @@
 | **Customer-facing quan trọng** | **ATM** | **99,999%** (five nines) | **~5 phút** |
 | **Internal** | Hệ thống cho nhân viên | **99,9%** (three nines) | **~8 giờ** (chính xác ~8,76 giờ) |
 
-```
-   Chi phí
-     ▲
-     │                                          ●  99,9999%
-     │                                        ╱
-     │                                      ╱
-     │                                   ●  99,999%
-     │                              ╱
-     │                     ●  99,99%
-     │           ●  99,9%
-     │  ●  99%
-     └──────────────────────────────────────────────► Availability
-        Mỗi số 9 thêm vào ⇒ chi phí tăng theo CẤP SỐ NHÂN
-```
+![Chi phí tăng theo cấp số nhân với mỗi số 9](images/06-01-cost-vs-availability.png)
+
+<sub>Nguồn Mermaid: [images/06-01-cost-vs-availability.mmd](images/06-01-cost-vs-availability.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 ---
 

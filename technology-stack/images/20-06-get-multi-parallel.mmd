@@ -1,0 +1,7 @@
+flowchart LR
+  c["Client: get_multi([key1, key2])"]
+  c --> h1["hash(key1)"] --> n2["Node 2"] --> ip2["IP Node 2"]
+  c --> h2["hash(key2)"] --> n1["Node 1"] --> ip1["IP Node 1"]
+  ip2 & ip1 --> p["lấy SONG SONG"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p good

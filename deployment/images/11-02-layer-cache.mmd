@@ -1,0 +1,12 @@
+block-beta
+  columns 3
+  h1["<b>Dockerfile sửa dòng 3 (Jetty)</b>"] space h2["<b>docker build lần 2</b>"]
+  d1["FROM ubuntu"] a1<[" "]>(right) b1["✅ CACHED (đã có trên máy, không tải lại)"]
+  d2["RUN install openjdk"] a2<[" "]>(right) b2["✅ CACHED → dùng lại LAYER 1"]
+  d3["RUN install jetty ✏️ ĐÃ SỬA"] a3<[" "]>(right) b3["🔨 build lại từ đây (bắt đầu từ LAYER 1)"]
+  d4["COPY myapp.war"] a4<[" "]>(right) b4["🔨 build lại (vì nằm SAU lệnh bị sửa)"]
+  d5["CMD ..."] a5<[" "]>(right) b5["🔨 build lại"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class b1,b2 good
+  class b3,b4,b5,d3 warn

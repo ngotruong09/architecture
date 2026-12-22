@@ -1,0 +1,13 @@
+flowchart LR
+  root["<b>Giảm Contention (trên MỘT máy)</b>"]
+  a["1. CPU / Disk / Network / Memory"]
+  b["2. Listen Queue"]
+  c["3. Thread Pool Size<br/>(worker thread của container: Jetty, WebLogic...)"]
+  d["4. Connection Pool Size ≈ Thread Pool Size (1:1)"]
+  e["5. Vertical Scaling → CHỈ SAU KHI xử lý xong mọi thứ trên<br/>(nhiều máy → bàn ở phần Scalability)"]
+  f["6. Locking & Semaphores → bài sau"]
+  root --> a & b & c & d & e & f
+  a --> a1["Trước: đảm bảo single request hiệu quả"] & a2["Sau: vertical scaling (Network, Memory: chỉ có cách này)"] & a3["Disk: RAID → dữ liệu trên nhiều disk → đọc song song"]
+  b --> b1["Thường không cần làm gì (chỉ chỉnh OS ở quy mô cực lớn)"] & b2["Queue dài = TRIỆU CHỨNG → xem lại thread pool / connection pool"]
+  c --> c1["Quá nhỏ → contention, listen queue ↑"] & c2["Quá lớn → thread ngồi chờ CPU (10 CPU vs 2000 threads)"] & c3["Wait time cao → pool lớn hơn"] & c4["CPU time cao → ≈ số CPU (CPU 100%, wait 0 → = số CPU)"] & c5["Tìm điểm tối ưu bằng LOAD TEST"]
+  d --> d1["Web App → HTTP pool (gọi 1 gateway service)"] & d2["Services → DB pool (1 transaction = 1 connection)"]

@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph P["Gateway thread pool (10): ← HẾT thread"]
+    direction LR
+    u["[U1][U2][U3][U4][U5][U6][U7][U8][U9][U10]"]
+  end
+  P -->|"(mỗi thread chờ Service 1 trả về)"| s1["Service 1: [10 threads]"]
+  s1 -->|"mỗi thread gọi lại Gateway"| w["⏳ KHÔNG CÓ THREAD TRỐNG"]
+  w -->|"chờ nhau vòng tròn"| P
+  d["💀 DEADLOCK 💀"]
+  w ~~~ d
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class u,w,d bad

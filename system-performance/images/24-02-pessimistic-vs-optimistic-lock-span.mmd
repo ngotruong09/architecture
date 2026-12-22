@@ -1,0 +1,9 @@
+gantt
+  title Độ dài giữ lock — Pessimistic vs Optimistic
+  dateFormat x
+  axisFormat %s
+  section Pessimistic ← lock RẤT DÀI
+  🔒 FETCH ── PROCESS ── UPDATE ── COMMIT 🔓 : crit, p1, 0, 10000
+  section Optimistic ← lock RẤT NGẮN
+  FETCH ── PROCESS (◀ chạy song song ▶) : active, o1, 0, 7000
+  🔒 UPDATE ── COMMIT 🔓 (◀ tuần tự ▶) : crit, o2, 7000, 10000

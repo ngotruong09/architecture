@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph MAIN[" "]
+    direction LR
+    subgraph G1["TỜ TIỀN GỐC"]
+      t["💵 100.000<br/>Serial: AB123"]
+    end
+    subgraph G2["XÉ ĐÔI"]
+      direction TB
+      m1["💵 10 / AB1<br/><b>Mảnh 1</b><br/>(Public)"]
+      m2["0.000 / 23<br/><b>Mảnh 2</b><br/>(Private)"]
+    end
+    subgraph G3["GHÉP LẠI"]
+      r["💵 100.000 ✅<br/>Serial: AB123"]
+    end
+    G1 --> G2 --> G3
+  end
+  subgraph BAD[" "]
+    direction LR
+    x1["Mảnh 1 (tờ AB123) + Mảnh từ tờ KHÁC (XY999)"] --> x2["❌ KHÔNG ghép được"]
+  end
+  MAIN ~~~ BAD
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r good
+  class x2 bad
+  style MAIN fill:#ffffff,stroke:#ffffff
+  style BAD fill:#ffffff,stroke:#ffffff

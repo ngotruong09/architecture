@@ -1,0 +1,7 @@
+flowchart LR
+  a["<b>APACHE</b>: 1.000.000 connection"] --> a2["1.000.000 thread context"] --> a3["CẠN MEMORY"]
+  n["<b>NGINX</b> : 1.000.000 connection"] --> n2["1 thread context"] --> n3["memory GẦN NHƯ KHÔNG ĐỔI"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a3 bad
+  class n3 good

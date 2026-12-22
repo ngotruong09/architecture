@@ -1,0 +1,6 @@
+flowchart TB
+  bt["<b>Bigtable</b><br/>• column family<br/>• memtable / SSTable<br/>• commit log (WAL)<br/>• lưu thưa, triệu cột"]
+  dy["<b>DynamoDB (Dynamo)</b><br/>• partition key + sort key<br/>• hash partition<br/>• peer-to-peer, không master<br/>• replication, xử lý xung đột ghi"]
+  c["<b>CASSANDRA</b><br/>(mã nguồn mở)"]
+  bt --> c
+  dy --> c

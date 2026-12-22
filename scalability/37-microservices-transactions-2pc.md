@@ -21,13 +21,9 @@ Giả sử dùng **mô hình request–response đồng bộ (synchronous)**.
 4. Inventory và Shipment **đồng ý (go ahead)**, nên Order service **xác nhận order**, tức là ghi vào **Order DB**.
 5. Order service **trả response** về client (Gateway service).
 
-```
-   Gateway ──► Order Service ──(1) check & deduct stock──► Inventory Service ──► [Inventory DB]
-                    │
-                    ├────────(2) plan & create shipment──► Shipment Service  ──► [Shipment DB]
-                    │
-                    └────────(3) confirm order ─────────────────────────────────► [Order DB]
-```
+![Luồng order trải qua nhiều service](images/37-01-distributed-order-flow.png)
+
+<sub>Nguồn Mermaid: [images/37-01-distributed-order-flow.mmd](images/37-01-distributed-order-flow.mmd)</sub>
 
 ### Một global transaction gồm 3 local transaction
 
@@ -83,17 +79,9 @@ Giả sử dùng **mô hình request–response đồng bộ (synchronous)**.
   - Transaction **bị từ chối**, và **trả response từ chối** cho client.
   - Các service **đã lấy lock** sẽ **rollback thay đổi**.
 
-```
-            PHA 1: PREPARE / PROMISE              PHA 2: COMMIT (hoặc ROLLBACK)
-   ┌──────────────┐  prepare?  ┌───────────┐     ┌──────────────┐  commit  ┌───────────┐
-   │ Order Service│ ─────────► │ Inventory │     │ Order Service│ ───────► │ Inventory │
-   │ (COORDINATOR)│ ◄───────── │ (lock DB) │     │ (COORDINATOR)│          └───────────┘
-   │              │  promise   └───────────┘     │   + commit   │  commit  ┌───────────┐
-   │              │  prepare?  ┌───────────┐     │   chính nó   │ ───────► │ Shipment  │
-   │              │ ─────────► │ Shipment  │     └──────────────┘          └───────────┘
-   │              │ ◄───────── │ (lock DB) │
-   └──────────────┘  promise   └───────────┘     Nếu có bên KHÔNG promise ⇒ ROLLBACK tất cả
-```
+![Two-phase commit](images/37-02-two-phase-commit.png)
+
+<sub>Nguồn Mermaid: [images/37-02-two-phase-commit.mmd](images/37-02-two-phase-commit.mmd)</sub>
 
 ### Vấn đề của 2PC: không scale
 

@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph BK["Thời gian ──────────► · Backup:"]
+    direction LR
+    b1["[B1 ✅]"] --> b2["[B2 ✅]"] --> err["☠️ lỗi xảy ra"] --> b3["[B3 ☠️]"] --> cur["[DB hiện tại ☠️]"]
+  end
+  subgraph RL["Redo log:"]
+    direction LR
+    l12["...L1...L2<br/>(đã nằm trong B2)"] --> l3["L3"] --> l4["L4 (chứa câu lệnh sai)"] --> nx["──►"]
+  end
+  n["từ B2 ──► cần apply L3, L4 (nhưng phải loại bỏ phần sai)"]
+  BK ~~~ RL ~~~ n
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class b1,b2 good
+  class err,b3,cur bad
+  class l4 warn
+  class n note

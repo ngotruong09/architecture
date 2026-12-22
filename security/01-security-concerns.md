@@ -6,28 +6,9 @@
 
 ## 1. Bức tranh tổng thể
 
-```
-                            INTERNET / MẠNG
-   ┌────────┐   ②③ "Bạn là ai?" / "Tôi có     ┌─────────────────────── HỆ THỐNG E-COMMERCE ──────────────────────┐
-   │ CLIENT │      đúng hệ thống không?"     │                                                                  │
-   │        │◄──────────────────────────────►│  ①  Kiểm soát truy cập (chỉ user hợp lệ)                         │
-   │ 🔑 ⑪   │   ④ dữ liệu MÃ HÓA             │  ⑤  Authorization cho client                                     │
-   │ token  │      (chống Man-in-the-Middle) │                                                                  │
-   └────────┘          👤 MITM ✗             │   ┌──────────┐  ⑥ ✗ không được gọi  ┌──────────┐                 │
-       │                                     │   │ Catalog  │ ─────────────────────►│  Order   │                 │
-       │  ⑫ Single Sign-On                   │   │ Service  │                       │ Service  │                 │
-       │     (đăng nhập 1 lần)               │   └──────────┘                       └──────────┘                 │
-       │                                     │        │ ⑧ ✗                                                      │
-       │                                     │        ▼                                                          │
-       │                                     │   ┌──────────┐ ⑩ password  ┌─────────────────┐                    │
-       │                                     │   │User Auth │────────────►│ User Auth DB    │ ⑦ dữ liệu lưu trữ  │
-       │                                     │   │ Service  │  lưu ở đâu? │ (dữ liệu at rest)│   phải bảo vệ      │
-       │                                     │   └──────────┘             └─────────────────┘                    │
-       │                                     │                                                                  │
-       │                                     │  ⑨ Privacy: không lộ dữ liệu nhạy cảm qua LOG / REPORT / UI       │
-       │                                     │  ⑬ Lỗ hổng phổ biến: SQL Injection, XSS, CSRF...                  │
-       │                                     └──────────────────────────────────────────────────────────────────┘
-```
+![Các mối quan tâm bảo mật của hệ thống e-commerce](images/01-01-ecommerce-security-concerns.png)
+
+<sub>Nguồn Mermaid: [images/01-01-ecommerce-security-concerns.mmd](images/01-01-ecommerce-security-concerns.mmd)</sub>
 
 ---
 
@@ -47,11 +28,9 @@
 - Hệ thống phải **chứng minh danh tính một cách an toàn** cho client.
 - Không để client kết nối nhầm tới **một hệ thống giả mạo** đang **đóng giả** hệ thống của ta.
 
-```
-  ② Client → Server:  "Tôi là An, đây là bằng chứng."
-  ③ Server → Client:  "Tôi đúng là shop.example.com thật, đây là bằng chứng."  (không phải site giả)
-       ⇒ xác thực HAI CHIỀU
-```
+![Xác thực hai chiều](images/01-02-two-way-authentication.png)
+
+<sub>Nguồn Mermaid: [images/01-02-two-way-authentication.mmd](images/01-02-two-way-authentication.mmd)</sub>
 
 ### ④ Bảo mật dữ liệu trên đường truyền (Data in Transit)
 - Client và server **trao đổi dữ liệu**, và dữ liệu đó **nhiều khi là bí mật**.
@@ -61,11 +40,9 @@
 - 👉 Dữ liệu phải được **mã hóa (encrypted)**.
 - Đây là chống tấn công **Man-in-the-Middle (MITM)**: kẻ đứng giữa **không được đọc hoặc diễn giải** dữ liệu của ta.
 
-```
-  Client ──── "a8F#k2!x9@..." (đã mã hóa) ────► Server
-                     ▲
-                 👤 MITM: chặn được gói tin nhưng KHÔNG hiểu nội dung
-```
+![Dữ liệu mã hóa chống MITM](images/01-03-encrypted-vs-mitm.png)
+
+<sub>Nguồn Mermaid: [images/01-03-encrypted-vs-mitm.mmd](images/01-03-encrypted-vs-mitm.mmd)</sub>
 
 ### ⑤ Phân quyền cho client (Client Authorization)
 - Sau khi cho client vào hệ thống, phải đảm bảo client **chỉ làm những hoạt động** và **chỉ truy cập những service** **được phép**.

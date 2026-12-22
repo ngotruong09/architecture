@@ -1,0 +1,10 @@
+flowchart LR
+  root["<b>System Performance</b>"]
+  l["Giảm Latency"]
+  c["3. CACHING ▶️ BẮT ĐẦU TỪ ĐÂY<br/>(theo bài tổng quan: cache dữ liệu tĩnh, cache dữ liệu động,<br/>thách thức khi cache, lợi ích cho hiệu năng)"]
+  root --> l & c
+  l --> l1["1. Serial request latency ✅<br/>(Network, Memory, Disk, CPU)"] & l2["2. Concurrent request latency ✅<br/>(Queuing, Locking, Deadlock, Coherence)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class l1,l2 good
+  class c warn

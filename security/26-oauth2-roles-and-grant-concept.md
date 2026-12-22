@@ -6,37 +6,15 @@
 
 ## 1. Ví dụ: "Log in with Google" trên Stack Overflow
 
-```
-                    ┌──────────────────────────────┐
-                    │     Stack Overflow — Log in   │
-                    │                              │
-                    │   [ G  Log in with Google  ] │ ◄── bạn bấm nút này
-                    │   [ f  Log in with Facebook] │
-                    └──────────────────────────────┘
-```
+![Trang đăng nhập Stack Overflow với nút Log in with Google](images/26-01-social-login-page.png)
+
+<sub>Nguồn Mermaid: [images/26-01-social-login-page.mmd](images/26-01-social-login-page.mmd)</sub>
 
 ### Luồng từng bước
 
-```
- User + Browser          Stack Overflow              Google                    Google
- (Resource Owner +       (Client)                    Authorization Server      Resource Server
-  User Agent)                                                                  (identity, mail, ảnh…)
-      │                        │                            │                         │
- ①    │ bấm "Login with Google"│                            │                         │
-      │───────────────────────►│                            │                         │
- ②    │◄── REDIRECT tới Google (kèm tham số: "do Stack Overflow gửi tới")             │
-      │──────────────────────────────────────────────────────►│                         │
- ③    │◄────────────── form đăng nhập ───────────────────────│                         │
-      │ nhập username + password (gửi cho GOOGLE, không phải SO)                        │
-      │──────────────────────────────────────────────────────►│ kiểm tra OK             │
- ④    │◄── REDIRECT về Stack Overflow + AUTHORIZATION CODE ───│                         │
-      │───────────────────────►│                            │                         │
- ⑤    │                        │ đổi CODE lấy TOKEN          │                         │
-      │                        │───────────────────────────►│                         │
-      │                        │◄────────── TOKEN ──────────│                         │
- ⑥    │                        │ dùng TOKEN truy cập tài nguyên của user ─────────────►│
-      │                        │◄─────────────────────────────────────────────────────│
-```
+![Luồng Login with Google giữa User, Stack Overflow, Google AS và RS](images/26-02-login-with-google-flow.png)
+
+<sub>Nguồn Mermaid: [images/26-02-login-with-google-flow.mmd](images/26-02-login-with-google-flow.mmd)</sub>
 
 | Bước | Diễn giải |
 |---|---|
@@ -55,26 +33,9 @@
 
 ## 2. Năm thuật ngữ cốt lõi
 
-```
-        ┌─────────────────────┐   dùng    ┌──────────────┐
-        │   RESOURCE OWNER    │──────────►│  USER AGENT  │
-        │   (User: bạn)       │           │  (Browser)   │
-        └──────────┬──────────┘           └──────┬───────┘
-                   │ sở hữu                      │ truy cập gián tiếp qua
-                   ▼                             ▼
-        ┌─────────────────────┐           ┌──────────────┐
-        │   RESOURCE SERVER   │◄──token───│    CLIENT    │
-        │ (Google: identity,  │           │(Stack Overflow│
-        │  mail, ảnh…)        │           │ = bên thứ 3) │
-        └─────────────────────┘           └──────┬───────┘
-                   ▲                             │ xin authorize
-                   │ tin token do                ▼
-                   │ AS cấp               ┌──────────────────────┐
-                   └──────────────────────│ AUTHORIZATION SERVER │
-                                          │ (Google, = Identity  │
-                                          │  Provider)           │
-                                          └──────────────────────┘
-```
+![Các vai trò OAuth2: Resource Owner, User Agent, Client, Authorization Server, Resource Server](images/26-03-oauth2-four-roles.png)
+
+<sub>Nguồn Mermaid: [images/26-03-oauth2-four-roles.mmd](images/26-03-oauth2-four-roles.mmd)</sub>
 
 | Thuật ngữ | Trong ví dụ | Ý nghĩa |
 |---|---|---|

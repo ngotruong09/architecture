@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>System Performance</b>"]
+  s1["1. Hiểu Performance"]
+  s2["2. Giảm Latency"]
+  s3["3. Concurrency (tăng Throughput)"]
+  s4["4. Caching"]
+  root --> s1 & s2 & s3 & s4
+  s1 --> a1["Performance là gì"] & a2["Vấn đề performance trông ra sao"] & a3["Cách đo lường"] & a4["Các nguyên tắc chi phối"]
+  s2 --> b1["Tận dụng tối đa CPU"] & b2["Giảm độ trễ Memory"] & b3["Giảm độ trễ Network"] & b4["Dùng Disk hiệu quả, giảm độ trễ Disk"]
+  s3 --> c1["Vai trò của Locking & Coherence"] & c2["Pessimistic Locking vs Optimistic Locking"]
+  s4 --> d1["Cache dữ liệu tĩnh"] & d2["Cache dữ liệu động"] & d3["Thách thức khi cache"] & d4["Lợi ích với hiệu năng"]

@@ -1,0 +1,8 @@
+flowchart LR
+  a["Server A sập ❌<br/>(đang giữ File 1, File 2)"]
+  a --> b["File 1, File 2 vẫn còn trên 2 máy khác"] --> b2["VẪN phục vụ được"]
+  a --> c["sau một thời gian: File 1, File 2<br/>được REPLICATE sang server khác"] --> c2["khôi phục đủ số bản sao"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a bad
+  class b2,c2 good

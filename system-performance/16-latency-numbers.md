@@ -50,10 +50,9 @@ Ta đã bàn về **CPU latency**, **memory latency**, **disk latency** và **ne
 
 ### 💡 Bài học: đọc tuần tự hiệu quả hơn rất nhiều
 
-```
-Random read (5 lần seek):    [seek][seek][seek][seek][seek]   = 50 ms  → có thể chỉ được MỘT ÍT dữ liệu
-Sequential read (1 lần seek): [seek][═══ đọc 1 MB liên tục ═══] = 20 ms  → được NHIỀU dữ liệu
-```
+![Random read so với sequential read](images/16-01-random-vs-sequential-read.png)
+
+<sub>Nguồn Mermaid: [images/16-01-random-vs-sequential-read.mmd](images/16-01-random-vs-sequential-read.mmd)</sub>
 
 - Nếu đọc **ngẫu nhiên** và phải **seek 5 lần**, thì **mất 50 ms**, mà **có thể chỉ lấy được rất ít dữ liệu**.
 - Đọc **tuần tự** thì chỉ **1 lần seek** mà **đọc được lượng dữ liệu lớn**, chỉ **mất 20 ms**.

@@ -1,0 +1,5 @@
+flowchart LR
+  db1["DB Instance 1<br/>(PRIMARY)"] -->|"① đăng ký + heartbeat liên tục"| reg["REGISTRY SERVER<br/>'Primary = Inst1'"]
+  db2["DB Instance 2<br/>(STANDBY)"] -->|"① đăng ký + heartbeat liên tục"| reg
+  cl["CLIENT"] -->|"② 'Tôi nên gọi DB nào?'<br/>→ 'Gọi Instance 1'"| reg
+  cl -->|"③ kết nối thật"| db1

@@ -13,17 +13,9 @@
 
 ### Các tầng hỗ trợ CAS
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Ngôn ngữ lập trình                                          │
-│  vd: Java → các Atomic class trong java.util.concurrent.atomic│
-│      (AtomicInteger, AtomicLong, ...)                        │
-├─────────────────────────────────────────────────────────────┤
-│  Hệ điều hành (OS) → xây dựng trên tính năng của phần cứng   │
-├─────────────────────────────────────────────────────────────┤
-│  Phần cứng (CPU) → PHẢI hỗ trợ lệnh CAS                      │
-└─────────────────────────────────────────────────────────────┘
-```
+![Các tầng hỗ trợ CAS](images/25-01-cas-layers.png)
+
+<sub>Nguồn Mermaid: [images/25-01-cas-layers.mmd](images/25-01-cas-layers.mmd)</sub>
 
 | Tầng | Vai trò |
 |-----|--------|
@@ -72,23 +64,9 @@ Khi gọi hàm, **phần cứng kiểm tra** giá trị hiện tại **có đún
 
 ### Kịch bản: 2 thread cùng sửa
 
-```
-Giá trị ban đầu: ai = 10
-Thread 1 và Thread 2 đều đọc được: 10
+![Ví dụ compareAndSet với AtomicInteger](images/25-02-cas-example.png)
 
-Thread 1: ai.compareAndSet(10, 20)
-          → Phần cứng kiểm tra: hiện tại = 10? ✅ ĐÚNG
-          → Ghi 20, trả về TRUE                       ai = 20
-
-Thread 2: ai.compareAndSet(10, 30)
-          → Phần cứng kiểm tra: hiện tại = 10? ❌ SAI (đang là 20)
-          → KHÔNG cập nhật, trả về FALSE              ai = 20
-
-Thread 2: (đọc lại giá trị mới = 20)
-          ai.compareAndSet(20, 30)
-          → Phần cứng kiểm tra: hiện tại = 20? ✅ ĐÚNG
-          → Ghi 30, trả về TRUE                       ai = 30
-```
+<sub>Nguồn Mermaid: [images/25-02-cas-example.mmd](images/25-02-cas-example.mmd)</sub>
 
 | Bước | Thread | Gọi | Giá trị hiện tại | Kết quả | Giá trị sau |
 |:---:|:-----:|-----|:---------------:|:------:|:----------:|
@@ -220,26 +198,8 @@ IF     quantity = 100;         -- ← hiểu biết của thread KHỚP với DB
 
 ## Tóm tắt
 
-```
-Compare-and-Swap (CAS)
-│
-├── Là gì: Optimistic Locking ở TẦNG PHẦN CỨNG
-│     CPU hỗ trợ → OS xây trên đó → Ngôn ngữ cung cấp (Java: java.util.concurrent.atomic)
-│
-├── Cơ chế: compareAndSet(expected, new)
-│     ├── Hiện tại == expected → ghi new, trả TRUE
-│     └── Hiện tại != expected → không ghi, trả FALSE → đọc lại và thử lại
-│
-├── Ví dụ Java (AtomicInteger, dùng cho counter)
-│     ai = 10 → T1: CAS(10,20) ✅ → T2: CAS(10,30) ❌ → T2 đọc lại: CAS(20,30) ✅
-│
-├── Ví dụ Database (Cassandra, HBase...)
-│     ├── NoSQL thường không có transaction → CAS là cách đảm bảo atomicity
-│     ├── UPDATE ... IF quantity = 0    → False (thực tế 100)
-│     └── UPDATE ... IF quantity = 100  → True
-│
-└── Lợi ích: không exclusive lock, lock rất ngắn, không làm việc trên dữ liệu cũ,
-             hiệu năng RẤT TỐT (vì ở mức phần cứng)
-```
+![Tóm tắt Compare-and-Swap](images/25-03-cas-summary.png)
+
+<sub>Nguồn Mermaid: [images/25-03-cas-summary.mmd](images/25-03-cas-summary.mmd)</sub>
 
 > 💡 **Ý chính:** **Compare-and-Swap** là **Optimistic Locking được hiện thực ngay ở phần cứng**: "chỉ ghi giá trị mới **nếu** giá trị hiện tại vẫn đúng như mình đã đọc, nếu không thì báo thất bại để đọc lại và thử lại". Trong **Java** nó có qua các **Atomic class** (rất hợp cho **counter**). Trong **NoSQL** như **Cassandra hay HBase**, vốn thường **không có transaction**, nó là **cách chính để cập nhật nguyên tử** (`UPDATE ... IF ...`). CAS **không cần exclusive lock**, giữ lock **rất ngắn**, và **cho hiệu năng rất tốt**.

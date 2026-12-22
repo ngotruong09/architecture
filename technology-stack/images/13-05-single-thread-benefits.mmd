@@ -1,0 +1,6 @@
+flowchart LR
+  t["Thread CHẠY LIÊN TỤC, không nhả CPU"]
+  t --> a["GẦN NHƯ KHÔNG context switching"] --> a2["tăng tốc xử lý RẤT NHIỀU"]
+  t --> b["CHỈ 1 thread context"] --> b2["memory overhead RẤT NHỎ"] --> b3["giữ được RẤT RẤT NHIỀU connection"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a2,b3 good

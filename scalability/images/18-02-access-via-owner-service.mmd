@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph no["❌ (truy cập trực tiếp: KHÔNG được)"]
+    direction LR
+    o1["Order Service"] --> c1[("Catalog DB")]
+  end
+  subgraph yes["✅ (đi qua service sở hữu dữ liệu)"]
+    direction LR
+    o2["Order Service"] --> cs["Catalog Service"] --> c2[("Catalog DB")]
+  end
+  no ~~~ yes
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class o1,c1 bad
+  class o2,cs,c2 good

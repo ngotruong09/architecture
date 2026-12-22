@@ -6,20 +6,9 @@
 
 ## 1. Ý tưởng: "chụp" toàn bộ máy thành một **image**
 
-```
-  MÁY GỐC (đã cài & kiểm thử)                      MÁY ĐÍCH 1, 2, ..., 10
-  ┌──────────────────────────┐                      ┌──────────────────────────┐
-  │  Web App                 │                      │  Web App                 │
-  │  Web container (Jetty)   │   📸 chụp IMAGE       │  Web container (Jetty)   │
-  │  JVM                     │ ──────────────────►  │  JVM                     │  ← y hệt, đúng TRẠNG THÁI
-  │  Guest OS + cấu hình     │   (copy image sang)  │  Guest OS + cấu hình     │    lúc chụp
-  ├──────────────────────────┤                      ├──────────────────────────┤
-  │  Virtual Machine software│                      │  Virtual Machine software│  ← đã có sẵn
-  ├──────────────────────────┤                      ├──────────────────────────┤
-  │  Phần cứng               │                      │  Phần cứng               │
-  └──────────────────────────┘                      └──────────────────────────┘
-                                                      ❌ KHÔNG cài đặt gì nữa → chỉ việc CHẠY image
-```
+![Chụp image VM và copy sang máy đích](images/08-01-vm-image-copy.png)
+
+<sub>Nguồn Mermaid: [images/08-01-vm-image-copy.mmd](images/08-01-vm-image-copy.mmd)</sub>
 
 1. Trên máy định chạy thành phần ứng dụng (ví dụ **web application**), **cài phần mềm máy ảo (virtual machine software)**.
 2. Cài ứng dụng xong thì **chụp toàn bộ image** của máy: **mọi thứ đang chạy**, **kể cả hệ điều hành**.
@@ -62,24 +51,9 @@ Với VM image:
 
 ## 3. Hai cách chạy máy ảo: **Hypervisor Type 1** và **Type 2**
 
-```
-        HYPERVISOR TYPE 2 (hosted)                     HYPERVISOR TYPE 1 (bare-metal)
-   ┌─────────────┐ ┌─────────────┐               ┌─────────────┐ ┌─────────────┐
-   │   App       │ │   App       │               │   App       │ │   App       │
-   │ Guest OS ②  │ │ Guest OS ②  │               │ Guest OS    │ │ Guest OS    │  ← CHỈ 1 lớp OS
-   └─────────────┘ └─────────────┘               └─────────────┘ └─────────────┘
-   ┌─────────────────────────────┐               ┌─────────────────────────────┐
-   │ Hypervisor Type 2           │               │ Hypervisor Type 1           │
-   │ (VMware Workstation,        │               │ (chạy TRỰC TIẾP trên phần   │
-   │  Oracle VirtualBox)         │               │  cứng, "sát bare metal")    │
-   ├─────────────────────────────┤               │                             │
-   │ Host OS ① (vd: Windows)     │ ← OS thứ nhất  │                             │
-   ├─────────────────────────────┤               ├─────────────────────────────┤
-   │ Bare metal (máy trạm)       │               │ Bare metal (máy chủ)        │
-   └─────────────────────────────┘               └─────────────────────────────┘
-     ⚠️ Chạy 2 hệ điều hành chồng nhau              ✅ Hiệu quả hơn, dùng trong CLOUD
-     ✅ Tiện: cài lên máy có sẵn OS
-```
+![Hypervisor Type 2 và Type 1](images/08-02-hypervisor-type2-vs-type1.png)
+
+<sub>Nguồn Mermaid: [images/08-02-hypervisor-type2-vs-type1.mmd](images/08-02-hypervisor-type2-vs-type1.mmd)</sub>
 
 ### 3.1. Hypervisor Type 2: tiện lợi
 

@@ -17,23 +17,9 @@
 
 ### 2.1. Code cũ và code mới **cùng nằm trong một bản deploy**
 
-```
- ┌──────────────────── MỘT instance (cùng bản deploy) ───────────────────┐
- │                                                                       │
- │   Request ──► [ Feature toggle / "smart logic": user này là ai? ] ───┐ │
- │                         │                                         │  │ │
- │                  nhóm A (đa số)                           nhóm B (đã chọn)
- │                         ▼                                         ▼    │
- │                 ┌──────────────┐                        ┌──────────────┐
- │                 │  CODE CŨ (A) │                        │ CODE MỚI (B) │
- │                 │  nút XANH    │                        │  nút XANH    │
- │                 │  DƯƠNG 🔵    │                        │  LÁ 🟢       │
- │                 └──────────────┘                        └──────────────┘
- └───────────────────────────────────────────────────────────────────────┘
-                          │                                         │
-                          └──────── ĐO HÀNH VI người dùng ──────────┘
-                                   (click rate, doanh thu…)
-```
+![A/B testing bằng feature toggle](images/29-01-ab-testing-toggle.png)
+
+<sub>Nguồn Mermaid: [images/29-01-ab-testing-toggle.mmd](images/29-01-ab-testing-toggle.mmd)</sub>
 
 - **Viết feature toggle**: các **cờ (flag)** hoặc **logic thông minh** để **theo dõi** **user nào** được **chuyển sang code mới**.
 - **Code cũ và code mới chạy đồng thời** **trong cùng một bản deploy**: **mỗi instance** đều **chứa cả hai**.

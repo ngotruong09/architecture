@@ -31,14 +31,9 @@ Một service đang **khởi động** và phát hiện **thiếu một số tha
   - Lỗi bị phát hiện **muộn**, bởi **client** hoặc qua một cơ chế khác.
   - Đến lúc phát hiện thì **đã quá muộn**.
 
-```
-  CHẠY TIẾP với default sai:
-  Khởi động ──► chạy "bình thường" ──► ... vài ngày ... ──► khách hàng phát hiện dữ liệu sai ──► 💥 quá muộn
-                (lỗi bị che giấu)
+![Chạy tiếp với default sai so với fail fast](images/37-01-fail-fast-vs-continue.png)
 
-  FAIL FAST:
-  Khởi động ──► phát hiện thiếu DB_PASSWORD ──► ❌ TẮT NGAY + 🔔 cảnh báo ──► sửa cấu hình ──► khởi động lại ✅
-```
+<sub>Nguồn Mermaid: [images/37-01-fail-fast-vs-continue.mmd](images/37-01-fail-fast-vs-continue.mmd)</sub>
 
 👉 Cần **đánh giá cẩn thận** từng trường hợp. Ngay khi phát hiện vấn đề nghiêm trọng, **service đang khởi động phải tự tắt**.
 
@@ -61,25 +56,18 @@ Một service đang **khởi động** và phát hiện **thiếu một số tha
 
 **Ví dụ:**
 
-```
-  100 request/giây ──►  ┌─────────────────────────────┐
-                        │  Service (năng lực: 60 rps) │
-                        │                             │
-                        │  60 request  ──► ✅ xử lý   │
-                        │  40 request  ──► ❌ TỪ CHỐI │  (không xếp hàng!)
-                        └─────────────────────────────┘
-```
+![Shed load: từ chối request vượt năng lực](images/37-02-shed-load.png)
+
+<sub>Nguồn Mermaid: [images/37-02-shed-load.mmd](images/37-02-shed-load.mmd)</sub>
 
 - Nhận **100 request/giây**, nhưng chỉ xử lý được **60 request/giây**.
 - **40 request còn lại**: thay vì **xếp hàng (queue)**, service **từ chối luôn**.
 
 ### 2.2. Vì sao không xếp hàng?
 
-```
-  NẾU XẾP HÀNG:   mỗi giây thêm 40 request vào hàng đợi
-  t=1s: [40]   t=10s: [400]   t=60s: [2400] ──► hàng đợi phình to mãi
-  ──► client nhận response SAU RẤT LÂU (hoặc bị timeout) ──► trải nghiệm tệ
-```
+![Hàng đợi phình to nếu xếp hàng](images/37-03-queue-grows.png)
+
+<sub>Nguồn Mermaid: [images/37-03-queue-grows.mmd](images/37-03-queue-grows.mmd)</sub>
 
 - Nếu chọn xếp hàng, **hàng đợi sẽ phình to dần**.
 - Client sẽ nhận response **sau một độ trễ rất lớn**.
@@ -113,20 +101,9 @@ Back Pressure **rất giống Shed Load**. Khác biệt duy nhất:
 
 ### 3.2. Cách hoạt động
 
-```
-  ┌──────────────────────────── SYSTEM BOUNDARY (ta kiểm soát cả client) ─────────────────────────────┐
-  │                                                                                                   │
-  │   Client (code của ta)                                         Service                            │
-  │       │ ── request ──────────────────────────────────────────► │ quá tải → SHED LOAD (từ chối)    │
-  │       │ ◄──────────────────────────────── ❌ rejected ──────── │                                  │
-  │       │  ⏳ chờ 1s (exponential backoff)                        │                                  │
-  │       │ ── request ──────────────────────────────────────────► │ vẫn quá tải → ❌                 │
-  │       │  ⏳ chờ 2s, rồi 4s, ...                                 │                                  │
-  │       │ ── request ──────────────────────────────────────────► │ đã ổn → ✅                       │
-  │                                                                                                   │
-  │   ⇒ Service shed load  ⇒  client tự CHẬM LẠI  ⇒  tốc độ request giảm  ⇒  "áp lực ngược" lên client │
-  └───────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+![Back pressure: client tự chậm lại](images/37-04-back-pressure.png)
+
+<sub>Nguồn Mermaid: [images/37-04-back-pressure.mmd](images/37-04-back-pressure.mmd)</sub>
 
 1. Giống shed load: service quá tải thì **từ chối** request.
 2. Nhưng vì **client nằm trong tầm kiểm soát của ta**, client **thấy request bị từ chối**.
@@ -147,10 +124,9 @@ Back pressure **vẫn áp dụng được** cả cho những client **thường 
 | **Trình duyệt (browser)**, đặc biệt **JavaScript Single Page Application** | Các **lời gọi AJAX** do **script** thực hiện, và script đó **tải về từ chính server của ta**. Ta viết script để **tự backoff** khi thấy server đang shed load |
 | **Mobile app** do ta cung cấp cho khách hàng | Code app do **ta viết**, nên áp dụng được cùng chiến lược |
 
-```
-  Server ──(tải JS/SPA về)──► Browser
-  Browser chạy JS của TA ──AJAX──► Server quá tải ──❌──► JS tự backoff (1s, 2s, 4s...) ✅
-```
+![JS trên browser tự backoff](images/37-05-browser-backoff.png)
+
+<sub>Nguồn Mermaid: [images/37-05-browser-backoff.mmd](images/37-05-browser-backoff.mmd)</sub>
 
 ---
 

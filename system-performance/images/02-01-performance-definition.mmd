@@ -1,0 +1,9 @@
+flowchart LR
+  p["<b>Performance</b> = Hệ thống nhanh/phản hồi tốt đến mức nào<br/>(với Workload cố định + Hardware cố định)"]
+  m["Đo bằng:"]
+  g["Mục tiêu thiết kế:"]
+  p --> m & g
+  m --> m1["Request → thời gian nhận response"]
+  m --> m2["Batch → thời gian batch chạy xong"]
+  g --> g1["Workload ↑ → Performance giữ ổn định (không giảm mạnh)"]
+  g --> g2["Hardware ↑ → Performance cải thiện (nếu trước đó chậm vì thiếu phần cứng)"]

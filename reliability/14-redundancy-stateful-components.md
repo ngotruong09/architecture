@@ -55,15 +55,9 @@
 | **Chỉ DB instance sập**, máy vẫn truy cập được (**log còn đọc được**) | Secondary **catch up từ log** các transaction cuối, rồi mới **được promote làm primary**. 👉 **Switchover chậm hơn** (có lag), nhưng **không mất dữ liệu** |
 | **Cả máy sập** (không đọc được log) | Secondary **không thể catch up**, nên phải **promote mà không catch up**. 👉 **Mất một số dữ liệu** (các transaction cuối chưa kịp replicate) |
 
-```
-   SYNC:   Client ──write──► Primary ──sync──► Secondary ──OK──► Primary ──commit──► Client
-           Primary sập ⇒ promote Secondary NGAY (cùng state) ⇒ không mất dữ liệu
+![Sync so với Async replication](images/14-01-sync-vs-async-replication.png)
 
-   ASYNC:  Client ──write──► Primary ──commit──► Client
-                               └──(lag)──► Secondary (luôn đi sau)
-           Primary sập (máy còn) ⇒ catch up từ log ⇒ promote (chậm hơn)
-           Primary sập (mất máy) ⇒ promote ngay ⇒ MẤT vài transaction cuối
-```
+<sub>Nguồn Mermaid: [images/14-01-sync-vs-async-replication.mmd](images/14-01-sync-vs-async-replication.mmd)</sub>
 
 ### Chọn sync hay async? Tùy domain nghiệp vụ
 
@@ -109,10 +103,9 @@
   - Ảnh đã upload **không bao giờ bị sửa**. Muốn cập nhật thì **ghi đè (override) bằng ảnh mới**.
 - 👉 **Không có khả năng write conflict**, nên **thiết lập replication rất đơn giản (trivial)**.
 
-```
-   Content Server #1 ◄═══ replicate 2 chiều ═══► Content Server #2
-   (dữ liệu IMMUTABLE ⇒ không có write conflict ⇒ setup rất dễ)
-```
+![Replicate 2 chiều giữa content server](images/14-02-content-server-replication.png)
+
+<sub>Nguồn Mermaid: [images/14-02-content-server-replication.mmd](images/14-02-content-server-replication.mmd)</sub>
 
 ---
 

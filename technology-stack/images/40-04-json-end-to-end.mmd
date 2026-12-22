@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph CH[" "]
+    direction LR
+    spa["<b>Single Page App (JS)</b><br/>object = JSON"] <-->|"JSON"| nd["<b>Node.js</b><br/>(business logic)<br/>object = JSON"]
+    nd <-->|"JSON (BSON)"| mg[("<b>MongoDB</b><br/>(backend)")]
+  end
+  nt["KHÔNG cần chuyển đổi định dạng object ở bất kỳ tầng nào"]
+  CH ~~~ nt
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class nt good

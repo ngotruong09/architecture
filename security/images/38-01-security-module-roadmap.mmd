@@ -1,0 +1,6 @@
+flowchart LR
+  a["<b>① MẬT MÃ HỌC</b><br/>(encryption works)<br/>──────────<br/>Đối xứng<br/>Khóa công khai<br/>Hashing<br/>Chữ ký số<br/>Chứng chỉ số"]
+  b["<b>② TRUYỀN DỮ LIỆU AN TOÀN</b><br/>(SSL/TLS, HTTPS)<br/>──────────<br/>Vai trò của mã hóa<br/>và chứng chỉ số<br/>TLS handshake<br/>HTTPS<br/>(+ Firewall, DMZ)"]
+  c["<b>③ AUTHENTICATION &<br/>AUTHORIZATION</b><br/>──────────<br/>Truyền credentials<br/>Lưu credentials (server)<br/>Lưu token (client)<br/>Xác minh credentials/token<br/>RBAC, OAuth2 (microservices)"]
+  d["<b>④ LỖ HỔNG PHỔ BIẾN</b><br/>──────────<br/>SQL Injection<br/>XSS<br/>CSRF"]
+  a --> b --> c --> d

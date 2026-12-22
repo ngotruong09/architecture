@@ -1,0 +1,11 @@
+flowchart LR
+  s1["<b>① File storage</b><br/>'có thể, nhưng<br/>hiếm khi nên dùng'"]
+  s2["<b>② Database (RDBMS/NoSQL)</b><br/>✅ LỰA CHỌN MẶC ĐỊNH<br/>của khóa học"]
+  s3["<b>③ Directory Server (LDAP)</b><br/>✅ khi ở môi trường<br/>enterprise"]
+  s1 --- s2 --- s3
+  l(["Đơn giản"]) -.-> s1
+  s3 -.-> r(["Môi trường doanh nghiệp"])
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class s1 warn
+  class s2,s3 good

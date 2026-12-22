@@ -1,0 +1,10 @@
+flowchart LR
+  root["<b>Disk Latency</b>"]
+  a["Disk I/O = một trong những loại I/O CHẬM NHẤT"]
+  b["Xảy ra ở đâu?"]
+  root --> a & b
+  b --> b1["Logging → mọi thành phần; penalty KHÔNG quá cao (I/O đặc biệt)"]
+  b --> b2["Web App → đọc JS, CSS, image từ disk → penalty RẤT CAO"]
+  b --> b3["Database → mọi dữ liệu đọc/ghi đều đến từ hoặc về disk → penalty RẤT CAO"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class b2,b3 bad

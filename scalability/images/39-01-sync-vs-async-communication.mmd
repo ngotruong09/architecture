@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph sy["SYNCHRONOUS (request–response)"]
+    direction LR
+    c1["Client"] -->|"req"| o1["Order"] -->|"req"| i1["Inventory"] -->|"req"| s1["Shipment"]
+    s1 -.->|"resp"| i1 -.->|"resp"| o1 -.->|"resp"| c1
+  end
+  n1["✘ service chậm hoặc sập  ⇒ timeout ⇒ client RETRY ⇒ tải càng tăng"]
+  subgraph as["ASYNCHRONOUS (event/message-based)"]
+    direction LR
+    c2["Client"] --> o2["Order"] -->|"event"| q[["Queue / Event Bus<br/>(xử lý khi có tài nguyên)"]] --> w["Inventory, Shipment..."]
+    o2 -.->|"ACK ngay"| c2
+  end
+  n2["✔ hấp thụ peak, không retry dồn dập, tin cậy hơn"]
+  sy ~~~ n1 ~~~ as ~~~ n2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n1 bad
+  class n2 good

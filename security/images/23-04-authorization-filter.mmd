@@ -1,0 +1,10 @@
+flowchart TB
+  req["HTTP request<br/>Authorization: Bearer #lt;token#gt;"] --> f
+  f["<b>AuthorizationFilter</b><br/>① lấy header Authorization<br/>② tách token<br/>③ parse token → role = 'Shopper'<br/>④ method sắp gọi = createProduct() → @Secured = 'product-editor'<br/>⑤ Role 'Shopper' có permission 'product-editor'?"]
+  f -->|"CÓ"| ok["gọi createProduct() ✅"]
+  f -->|"KHÔNG"| no["403 Forbidden ❌"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class ok good
+  class no bad
+  style f text-align:left

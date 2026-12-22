@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph NET["INTERNET"]
+    direction TB
+    wc["<b>Web client</b><br/>(browser)<br/>token trong<br/>cookie HttpOnly ④"]
+    mc["<b>Mobile client</b><br/>iOS / Android<br/>token trong<br/>Keychain/Keystore"]
+  end
+  subgraph DMZ["DMZ (chỉ mở port 443) ⑤"]
+    direction TB
+    lb1["External LB<br/>🔒 cert + private key<br/>← TLS kết thúc tại đây ①"]
+    lb2["External LB<br/>🔒 cert + private key"]
+    wa["Web Application"]
+    gw["Gateway Service"]
+    lb1 -->|"HTTP (hoặc TLS nội bộ)"| wa
+    lb2 --> gw
+  end
+  subgraph SVC["SERVICES SUBNET"]
+    direction TB
+    au["<b>Auth Service</b><br/>cấp JWT ②<br/>(OAuth2)"]
+    os["<b>Order Service</b><br/>verify JWT<br/>+ RBAC ③"]
+    cs["<b>Catalog Service</b><br/>verify JWT<br/>+ RBAC ③"]
+    is["<b>Inventory Svc</b><br/>verify JWT<br/>+ RBAC ③"]
+  end
+  subgraph DBS["DB SUBNET"]
+    direction TB
+    udb[("Users DB<br/>(hashed password ⑥)")]
+    odb[("Order DB")]
+    cdb[("Catalog DB")]
+    idb[("Inventory DB")]
+    tde["🔐 TDE ⑥: data files + backup được mã hóa, master key trong KMS/HSM"]
+    udb & odb & cdb & idb ~~~ tde
+  end
+  NET -->|"HTTPS (TLS) ①<br/>══ FIREWALL ⑤ ══"| DMZ
+  DMZ -->|"══ FIREWALL ⑤ ══<br/>Authorization: Bearer #lt;JWT#gt; ②③"| SVC
+  SVC -->|"══ FIREWALL ⑤<br/>(chỉ từ services subnet) ══"| DBS
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class tde note

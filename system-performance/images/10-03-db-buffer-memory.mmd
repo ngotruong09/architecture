@@ -1,0 +1,3 @@
+flowchart LR
+  hd1[("Hard Disk")] -->|"1. Đọc bản ghi"| buf["DB Buffer Memory<br/>2. Sửa bản ghi: thay đổi ngay TRONG bộ nhớ"]
+  buf -->|"3. Ghi lại"| hd2[("Hard Disk")]

@@ -1,0 +1,4 @@
+flowchart LR
+  m["Message đến DỒN DẬP"] --> s1["Service-1<br/>ack ngay sau<br/>khi đã vào queue"] --> q[["QUEUE: ▓▓▓▓▓▓▓▓▓▓▓▓<br/>hấp thụ (absorb)<br/>mọi message"]] --> s2["Service-2<br/>xử lý THEO TỐC ĐỘ<br/>CỦA MÌNH (vd ghi DB)"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class m warn

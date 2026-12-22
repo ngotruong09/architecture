@@ -1,0 +1,2 @@
+flowchart LR
+  c["Client"] ==>|"TCP conn #35;1"| lb["L7 Load Balancer<br/>(reverse proxy)"] ==>|"TCP conn #35;2"| be["Backend"]

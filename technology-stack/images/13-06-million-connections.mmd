@@ -1,0 +1,7 @@
+flowchart LR
+  a["1 triệu connection + spawn 1 thread / connection"] --> a2["HÀNG TRIỆU thread context"] --> a3["KHÔNG VỪA memory ❌"]
+  b["1 triệu connection + Node.js Event Loop"] --> b2["1 thread context ✅"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a3 bad
+  class b2 good

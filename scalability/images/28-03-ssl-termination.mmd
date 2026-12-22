@@ -1,0 +1,3 @@
+flowchart LR
+  c["Client"] ==>|"HTTPS (mã hóa)"| lb["L7 LB: SSL termination<br/><i>giải mã tại đây</i>"]
+  lb -->|"HTTP<br/>(nội bộ, nhanh hơn)"| be["Backend"]

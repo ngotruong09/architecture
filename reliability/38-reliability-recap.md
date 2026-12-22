@@ -6,22 +6,9 @@
 
 ## 1. Bản đồ tư duy toàn module
 
-```
-                                 HỆ THỐNG CÓ KHẢ NĂNG PHỤC HỒI CAO
-                                    (HIGHLY RESILIENT SYSTEM)
-                                              │
-        ┌──────────────────┬──────────────────┼──────────────────┬──────────────────┐
-        ▼                  ▼                  ▼                  ▼                  ▼
-  ① KHÁI NIỆM       ② REDUNDANCY      ③ FAULT DETECTION   ④ FAILOVER /       ⑤ STABILITY
-  Availability,     (dự phòng)        (phát hiện lỗi –    RECOVERY           PATTERNS
-  Reliability,      • Tìm SPOF         TỰ ĐỘNG)           (TỰ ĐỘNG)          • Client:
-  Fault Tolerance   • Hot / Warm /    • External monitor  • Stateless          Timeout, Retry,
-                      Cold            • Heartbeat/cluster • Stateful: VIP,     Circuit Breaker
-                    • Stateless vs                          Registry, DNS,   • Server:
-                      Stateful                              Router             Fail Fast,
-                                                          • LB, DB (hot/       Shed Load,
-                                                            warm/cold)         Back Pressure
-```
+![Bản đồ hệ thống có khả năng phục hồi cao](images/38-01-resilient-system-map.png)
+
+<sub>Nguồn Mermaid: [images/38-01-resilient-system-map.mmd](images/38-01-resilient-system-map.mmd)</sub>
 
 ---
 
@@ -69,16 +56,9 @@
 
 ## 3. Công thức tổng quát
 
-```
-   Redundancy  +  Tự động phát hiện lỗi  +  Tự động failover  +  Stability patterns
-   (loại SPOF)    (monitor, heartbeat)      (stateless/stateful)  (client + server)
-        │                 │                        │                     │
-        └─────────────────┴────────────┬───────────┴─────────────────────┘
-                                       ▼
-                 HIGH AVAILABILITY + HIGH RELIABILITY
-                                       =
-                        🛡️ HIGHLY RESILIENT SYSTEM
-```
+![Công thức highly resilient system](images/38-02-resilience-formula.png)
+
+<sub>Nguồn Mermaid: [images/38-02-resilience-formula.mmd](images/38-02-resilience-formula.mmd)</sub>
 
 > Làm **tất cả** những việc trên, ta có hệ thống **highly available** và **highly reliable**. Gộp lại, gọi là **hệ thống có khả năng phục hồi cao (highly resilient system)**.
 

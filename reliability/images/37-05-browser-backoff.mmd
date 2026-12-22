@@ -1,0 +1,6 @@
+flowchart LR
+  s["Server"] -->|"(tải JS/SPA về)"| b["Browser"]
+  b2["Browser chạy JS của TA"] -->|"AJAX"| so["Server quá tải"] -->|"❌"| js["JS tự backoff (1s, 2s, 4s...) ✅"]
+  b ~~~ b2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class js good

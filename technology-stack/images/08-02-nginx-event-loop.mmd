@@ -1,0 +1,27 @@
+flowchart TB
+  title["<b>1 WORKER THREAD (loop)</b>"]
+  cc["CLIENT CONNECTIONS"]
+  p1["<b>①</b> POLL connection: có request mới?"]
+  p2["<b>②</b> XỬ LÝ request"]
+  done["xong luôn ──► GHI response về connection"]
+  need["cần DB / service / file trên đĩa<br/>──► gửi ASYNC I/O request<br/>KHÔNG CHỜ, chạy tiếp"]
+  os["OS / mạng / đĩa"]
+  p3["<b>③</b> POLL I/O response: có kết quả chưa?"]
+  yes["có ──► xử lý ──► biết thuộc request nào<br/>──► GHI về ĐÚNG connection"]
+  loop["... lặp lại ①②③, KHÔNG BAO GIỜ tự rời CPU"]
+  title ~~~ cc
+  cc -->|"đọc stream, lấy request"| p1
+  p1 --> p2
+  p2 --> done
+  p2 --> need
+  need --> os
+  os --> p3
+  need -.-> p3
+  p3 --> yes --> loop
+  loop -.-> p1
+  done -->|"(ghi response)"| cc
+  yes -->|"(ghi response)"| cc
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class loop note
+  class p1,p2,done,need,p3,yes warn

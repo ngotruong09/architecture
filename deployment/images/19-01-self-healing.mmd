@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph INST[" "]
+    direction TB
+    s1["Svc #35;1<br/>✅"]
+    s2["Svc #35;2<br/>❌"]
+    s3["Svc #35;3<br/>✅"]
+  end
+  det["<b>① PHÁT HIỆN</b><br/>'Svc #35;2 unhealthy / không phản hồi'"]
+  rm["loại Svc #35;2"]
+  rep["<b>② THAY THẾ</b><br/>tạo Svc #35;2' (instance khỏe)"]
+  new["Svc #35;2' ✅"]
+  INST --> det
+  s2 --> rm --> rep --> new
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class s1,s3,new good
+  class s2 bad

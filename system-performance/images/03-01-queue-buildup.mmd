@@ -1,0 +1,9 @@
+flowchart LR
+  p["<b>Performance Problem</b> = Queue buildup<br/>(hàng đợi request bị dồn ứ)"]
+  w["Xảy ra ở đâu?"]
+  y["Vì sao?"]
+  p --> w & y
+  w --> w1["Network socket queue"] & w2["Database"] & w3["IO queue"] & w4["OS run queue (CPU / threads)"]
+  y --> y1["1. Inefficient slow processing<br/>→ code/thuật toán chậm"]
+  y --> y2["2. Serial resource access<br/>→ chỉ 1 thread được truy cập mỗi lúc"]
+  y --> y3["3. Limited resource capacity<br/>→ phần cứng có hạn (đường 2 làn vs 6 làn)"]

@@ -1,0 +1,18 @@
+flowchart TB
+  client["<b>CLIENT</b><br/>cache TABLET METADATA (index dạng B-tree) trong bộ nhớ"]
+  lock["<b>LOCK SERVER</b><br/>(Chubby)<br/>mỗi tablet server giữ 1 LOCK"]
+  master["<b>MASTER</b><br/>- node còn sống?<br/>- gán tablet"]
+  subgraph TS["TABLET SERVERS"]
+    direction LR
+    ts1["<b>TABLET SERVER</b><br/>tablet trong BỘ NHỚ<br/>(1 bản duy nhất)"]
+    ts2["<b>TABLET SERVER</b><br/>tablet trong BỘ NHỚ"]
+    ts3["<b>TABLET SERVER</b><br/>tablet trong BỘ NHỚ"]
+    ts1 ~~~ ts2 ~~~ ts3
+  end
+  gfs["<b>GOOGLE FILE SYSTEM (GFS)</b>: lưu trữ BỀN, TIN CẬY<br/>SSTable (file lớn) + WRITE-AHEAD LOG, REPLICATE trên<br/>nhiều node (petabyte / exabyte)"]
+  client -->|"(CHỈ 1 LẦN: lấy tablet metadata)"| master
+  client -->|"đọc / ghi TRỰC TIẾP"| TS
+  master --> lock
+  master -->|"gán tablet"| TS
+  TS -->|"giữ lock (gửi message định kỳ)"| lock
+  TS -->|"load SSTable / ghi log / flush"| gfs

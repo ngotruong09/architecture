@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph CLI["MEMCACHED CLIENT (service)"]
+    lib["client library"]
+  end
+  dns["DNS"]
+  lib -->|"① DNS call"| dns
+  dns -->|"DNS trả IP của 1 (hoặc vài) node, vd Node 1"| lib
+  lib -->|"② gọi Node 1: 'cho tôi cluster info'"| n1["<b>Node 1 trả về:</b><br/>• cluster có BAO NHIÊU node<br/>• IP của TẤT CẢ các node"]
+  n1 -->|"③ client library CACHE thông tin này"| ok["Client biết TOÀN BỘ thông tin<br/>cần để làm việc với cluster"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class ok good

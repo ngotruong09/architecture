@@ -38,13 +38,9 @@ Trước giờ load balancing **được nhắc đến rải rác nhưng chưa b
 - Gateway **chỉ kết nối tới load balancer**, vốn **có một IP duy nhất**, và **load balancer route request** tới Catalog service.
 - 👉 **Rất tiện cho client.**
 
-```
-                                         ┌─► Catalog #1
-   Gateway ──► [ LB Catalog (1 IP) ] ────┼─► Catalog #2
-                                         ├─► ...
-                                         └─► Catalog #100
-               round robin / random / least load...
-```
+![Load balancer cho một service](images/24-01-lb-per-service.png)
+
+<sub>Nguồn Mermaid: [images/24-01-lb-per-service.mmd](images/24-01-lb-per-service.mmd)</sub>
 
 ### Cấu hình
 
@@ -55,19 +51,9 @@ Trước giờ load balancing **được nhắc đến rải rác nhưng chưa b
 
 ## 3. Kiến trúc: đặt load balancer trước mỗi component
 
-```
-                    PUBLIC IP
-   Internet ──► [ LB ngoài cùng ] ──► Web App × N
-                (tải lớn nhất)            │
-                                          ▼
-                                    [ LB Gateway ] ──► Gateway × N
-                                                          │
-                       ┌──────────────────┬───────────────┼────────────────┐
-                       ▼                  ▼               ▼                ▼
-                 [ LB Catalog ]     [ LB Order ]    [ LB User ]     [ LB Inventory ]
-                       │                  │               │                │
-                 Catalog × N         Order × N       User × N        Inventory × N
-```
+![Load balancer ở mọi tầng](images/24-02-lb-every-tier.png)
+
+<sub>Nguồn Mermaid: [images/24-02-lb-every-tier.mmd](images/24-02-lb-every-tier.mmd)</sub>
 
 ### Các load balancer khác nhau ra sao?
 

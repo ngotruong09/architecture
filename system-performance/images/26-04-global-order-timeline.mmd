@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph TT["Thời gian ──▶"]
+    direction TB
+    subgraph R1["T1"]
+      direction LR
+      a1["🔒 lock(X) ✅"] --> a2["🔒 lock(Y) ✅"] --> a3["chuyển tiền"] --> a4["🔓 nhả X, Y"]
+    end
+    subgraph R2["T2"]
+      direction LR
+      b0["lock(X) ⏳ chờ T1 nhả X ......"] --> b1["🔒 lock(X) ✅"] --> b2["🔒 lock(Y) ✅"] --> b3["..."]
+    end
+    R1 ~~~ R2
+  end
+  TT --> n["→ KHÔNG còn deadlock: T2 không giữ Y trong lúc chờ X"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class n good
+  class b0 warn

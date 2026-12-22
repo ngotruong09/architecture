@@ -14,12 +14,9 @@ Ngoài load balancer (đã có primary và secondary), hạ tầng còn:
 | **Internet connection** (kết nối từ external client) | Ứng dụng **không sẵn sàng** với bên ngoài | **Nhiều đường Internet** vào data center, từ **nhiều nhà cung cấp (vendor) khác nhau**. Một đường hỏng thì hệ thống **vẫn được expose qua đường khác** |
 | **Power supply** (nguồn điện) | Toàn bộ máy móc ngừng | Cần redundancy, nhưng **bài này không đi vào chi tiết** cách làm |
 
-```
-                ┌── ISP A ──┐
-   Internet ────┤           ├──► Data Center (LAN, LB, servers, power...)
-                └── ISP B ──┘
-       (multi-homing: nhiều vendor, một đường hỏng vẫn còn đường khác)
-```
+![Multi-homing qua nhiều ISP](images/16-01-multi-homing-isp.png)
+
+<sub>Nguồn Mermaid: [images/16-01-multi-homing-isp.mmd](images/16-01-multi-homing-isp.mmd)</sub>
 
 ---
 
@@ -29,13 +26,9 @@ Ngoài load balancer (đã có primary và secondary), hạ tầng còn:
 - ❓ **Nếu cả data center sập thì sao?** Ví dụ do **động đất**, **lũ lụt**, **sự cố điện**.
 - 👉 Nếu **tạo được redundancy cho chính data center**, thì **những thứ như LAN, Internet, nguồn điện** cũng **được giải quyết** luôn.
 
-```
-   ┌──────── DATA CENTER (primary) ────────┐      ┌──────── DATA CENTER (redundant) ────────┐
-   │ LAN · Internet · Power · LB · Servers  │ ───► │ LAN · Internet · Power · LB · Servers    │
-   └────────────────────────────────────────┘      └──────────────────────────────────────────┘
-      ✘ động đất / lũ / mất điện                       ⇒ tiếp quản, giải quyết luôn mọi
-                                                         thành phần hạ tầng bên trong
-```
+![Data center dự phòng](images/16-02-datacenter-redundancy.png)
+
+<sub>Nguồn Mermaid: [images/16-02-datacenter-redundancy.mmd](images/16-02-datacenter-redundancy.mmd)</sub>
 
 ---
 

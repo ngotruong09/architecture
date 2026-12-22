@@ -96,30 +96,9 @@
 
 ## 6. Sơ đồ tư duy toàn module
 
-```
-                              SCALABILITY
-                                   │
-        ┌──────────────────────────┼───────────────────────────┐
-        │                          │                           │
-  NGUYÊN TẮC                 KỸ THUẬT                     HẠ TẦNG
-  ├ Decentralization         ├ Modularity → Services      ├ Load Balancer (HW L4/L7, SW L7)
-  └ Independence             ├ Replication (stateless!)   ├ Discovery Service (+ health check)
-                             ├ Caching (giảm READ)        ├ DNS / GSLB (global)
-                             ├ Async (làm phẳng WRITE)    └ Auto Scaling
-                             └ Partitioning
-                                ├ Vertical (microservices)
-                                └ Horizontal (range/hash) ← LAST RESORT
-                                          │
-                                          ▼
-                              MICROSERVICES (extreme)
-                              ├ Shared nothing (DB + schema riêng)
-                              ├ Transaction: 2PC ✘ → SAGA ✔ (compensating)
-                              ├ Event-based SAGA (orchestrator + queue)
-                              └ NoSQL (aggregate) + Kafka (partition key)
-                                          │
-                                          ▼
-                              ⚠ Cái giá: EVENTUAL CONSISTENCY
-```
+![Tổng kết System Scalability](images/42-01-scalability-mindmap.png)
+
+<sub>Nguồn Mermaid: [images/42-01-scalability-mindmap.mmd](images/42-01-scalability-mindmap.mmd)</sub>
 
 ---
 

@@ -1,0 +1,10 @@
+flowchart TB
+  b["Browser cần file JPEG"] --> q{"NGINX: file có trong MEMORY?"}
+  q -->|"KHÔNG<br/>CACHE MISS"| d["lấy từ<br/>DISK"]
+  q -->|"CÓ<br/>CACHE HIT"| m["lấy từ<br/>MEMORY"]
+  d --> r["trả response"]
+  m --> r
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d bad
+  class m good

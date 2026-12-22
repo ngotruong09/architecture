@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph G1["Giai đoạn 1: THẢ THỬ (canary)"]
+    direction LR
+    lb["Load Balancer"]
+    v1["[v1][v1][v1][v1][v1][v1][v1][v1][v1]"]
+    v2["[v2]"]
+    lb -->|"~90% request"| v1
+    lb -->|"~10%"| v2
+  end
+  mon["theo dõi … cho tới khi TỰ TIN tính năng chạy tốt"]
+  G1 --> mon
+  mon --> bad["<b>CÓ VẤN ĐỀ ❌</b><br/>thiệt hại chỉ ở ~10% request<br/>→ gỡ v2, quay về v1"]
+  mon --> good["<b>ỔN ✅</b><br/>Giai đoạn 2: MỞ RỘNG dần<br/>[v1]…[v2][v2][v2] → … → [v2] × toàn bộ<br/>nhiều request hơn → TẤT CẢ request"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class good good
+  class bad bad

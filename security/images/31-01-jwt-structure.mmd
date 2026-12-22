@@ -1,0 +1,7 @@
+flowchart LR
+  h["<b>HEADER</b><br/>eyJhbGciOiJIUzI1NiIs...<br/><br/>thuật toán ký<br/>(alg)"]
+  d1(("."))
+  p["<b>PAYLOAD</b><br/>eyJpc3MiOiJodHRwczov...<br/><br/>nội dung token<br/>(phần CỐT LÕI)"]
+  d2(("."))
+  s["<b>SIGNATURE</b><br/>lW8KFSoibdlCzRFiMHDh...<br/><br/>chữ ký trên<br/>header + payload"]
+  h --- d1 --- p --- d2 --- s

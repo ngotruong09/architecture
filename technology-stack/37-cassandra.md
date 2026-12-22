@@ -6,14 +6,9 @@
 
 ## 1. Cassandra = Bigtable + DynamoDB
 
-```
-   Bigtable ───────────┐                      ┌──── DynamoDB (Dynamo)
-   • column family      │                      │  • partition key + sort key
-   • memtable / SSTable │   ┌──────────────┐   │  • hash partition
-   • commit log (WAL)   ├──►│  CASSANDRA   │◄──┤  • peer-to-peer, không master
-   • lưu thưa, triệu cột│   │ (mã nguồn mở)│   │  • replication, xử lý xung đột ghi
-                        │   └──────────────┘   │
-```
+![Cassandra kế thừa Bigtable và DynamoDB](images/37-01-cassandra-origins.png)
+
+<sub>Nguồn Mermaid: [images/37-01-cassandra-origins.mmd](images/37-01-cassandra-origins.mmd)</sub>
 
 - Cassandra là **cơ sở dữ liệu mã nguồn mở**.
 - Nó **ra đời sau DynamoDB và Bigtable**, nên **có đặc điểm của cả hai**.
@@ -71,20 +66,9 @@
 
 - Khi đưa cấu trúc này vào **lưu trữ**, nó **trông khá giống lưu trữ Bigtable**. Đó là lý do Cassandra được gọi là **cơ sở dữ liệu column family**.
 
-```
-   LOGIC (1 row, 2 cột có giá trị)              LƯU TRỮ (2 row)
-   ┌──────┬────┬──────┬──────────┐         ┌──────┬────┬──────────┬─────────┐
-   │ 1001 │ L  │ name │ quantity │   ──►   │ 1001 │ L  │ name     │ <value> │
-   └──────┴────┴──────┴──────────┘         │ 1001 │ L  │ quantity │ <value> │
-                                           └──────┴────┴──────────┴─────────┘
+![Row logic vs row lưu trữ trong Cassandra](images/37-02-logical-vs-storage-rows.png)
 
-   LOGIC (1 row, 3 cột có giá trị)              LƯU TRỮ (3 row)
-   ┌──────┬────┬──────┬──────────┬──────────┐ ┌──────┬────┬──────────┬─────────┐
-   │ 1002 │ M  │ name │ quantity │ discount │ │ 1002 │ M  │ name     │ <value> │
-   └──────┴────┴──────┴──────────┴──────────┘ │ 1002 │ M  │ quantity │ <value> │
-                                    ──►       │ 1002 │ M  │ discount │ <value> │
-                                              └──────┴────┴──────────┴─────────┘
-```
+<sub>Nguồn Mermaid: [images/37-02-logical-vs-storage-rows.mmd](images/37-02-logical-vs-storage-rows.mmd)</sub>
 
 ### Product 1001, size L
 
@@ -108,17 +92,9 @@
 
 ## 4. Khác Bigtable: partition theo HASH, chỉ sắp xếp TRONG partition
 
-```
-   hash(1001) ──► Partition X ──► Node A        hash(1002) ──► Partition Y ──► Node C
-                  ┌─────────────────────┐                      ┌─────────────────────┐
-                  │ 1001 | L | ...      │                      │ 1002 | M | ...      │
-                  │ 1001 | XL| ...      │ ◄─ sắp xếp           │ 1002 | S | ...      │
-                  └─────────────────────┘   THEO SORT KEY      └─────────────────────┘
-                                            trong partition
+![Hash partition và sắp xếp theo sort key](images/37-03-hash-partition-sort-key.png)
 
-   Giữa các partition: KHÔNG sắp xếp, KHÔNG nằm liền nhau (khác Bigtable),
-   rơi vào partition "ngẫu nhiên" theo giá trị băm (giống DynamoDB)
-```
+<sub>Nguồn Mermaid: [images/37-03-hash-partition-sort-key.mmd](images/37-03-hash-partition-sort-key.mmd)</sub>
 
 - **Điểm khác**: **mỗi product ID** sẽ được đưa tới **một partition khác nhau**.
   - Vd product ID này nằm trên **partition X**, ở **một node nào đó**,
@@ -148,15 +124,9 @@
 
 ## 6. Cluster: mượn HOÀN TOÀN từ DynamoDB
 
-```
-            ┌──── Node A ────┐
-           ╱                  ╲
-     Node F                    Node B        • Peer-to-peer, KHÔNG có master
-       │      (ring, mỗi node    │           • Phi tập trung hoàn toàn
-     Node E    chịu trách nhiệm  Node C       • Mỗi node chịu trách nhiệm một tập KEY
-           ╲   một tập key)     ╱            • Bản sao (replica) trên các node khác
-            └──── Node D ──────┘
-```
+![Cassandra ring peer-to-peer](images/37-04-cassandra-ring.png)
+
+<sub>Nguồn Mermaid: [images/37-04-cassandra-ring.mmd](images/37-04-cassandra-ring.mmd)</sub>
 
 - **Giống Bigtable và DynamoDB**, Cassandra là database **mở rộng theo chiều ngang**, **chạy theo cluster**: dữ liệu **được phân vùng ra nhiều node khác nhau**.
 - Nhưng **phần cluster** **được mượn hoàn toàn từ DynamoDB**, và **hai bên hoàn toàn giống nhau**:
@@ -183,24 +153,9 @@
 - Đây là chức năng Cassandra **mượn từ Bigtable**.
 - (Giảng viên lưu ý đã **sửa lại hình minh họa**; nếu **số thứ tự các bước** trong video **chưa đúng** thì sẽ sửa.)
 
-```
-   Client
-     │ (1) ghi tới Cassandra
-     ▼
-   ┌───────────────────────── NODE CASSANDRA ─────────────────────────┐
-   │ (2) APPEND vào COMMIT LOG (write-ahead log) trên ĐĨA              │
-   │     • file đã MỞ sẵn, chỉ thêm vào CUỐI file                      │
-   │     • I/O TUẦN TỰ → cực nhanh                                     │
-   │ (3) ghi vào MEMTABLE (trong BỘ NHỚ)                               │
-   │ (4) ──► ACK cho client: "ghi xong"                                 │
-   │                                                                   │
-   │  …sau này, khi memtable ĐẦY:                                       │
-   │  MEMTABLE ──flush──► SSTable trên ĐĨA                             │
-   └───────────────────────────────────────────────────────────────────┘
-          │ đồng thời
-          ▼
-   Thao tác cũng được REPLICATE tới các NODE BẢN SAO chịu trách nhiệm key đó
-```
+![Luồng ghi Cassandra: commit log, memtable, SSTable](images/37-05-cassandra-write-path.png)
+
+<sub>Nguồn Mermaid: [images/37-05-cassandra-write-path.mmd](images/37-05-cassandra-write-path.mmd)</sub>
 
 1. **Bước 1**: một thao tác ghi **tới Cassandra**.
 2. **Bước 2**: **bất kỳ thao tác ghi nào** cũng **được ghi vào file write-ahead log** (commit log), **giống Bigtable**.
@@ -240,11 +195,9 @@
 
 ## 9. Đường ĐỌC (giống Bigtable)
 
-```
-   Đọc key K
-     ├── K có trong MEMTABLE? ──► lấy THẲNG từ BỘ NHỚ (nhanh)
-     └── không có ──► nạp SSTable vào bộ nhớ ──► hoàn tất đọc (có thể chậm hơn)
-```
+![Luồng đọc Cassandra](images/37-06-cassandra-read-path.png)
+
+<sub>Nguồn Mermaid: [images/37-06-cassandra-read-path.mmd](images/37-06-cassandra-read-path.mmd)</sub>
 
 - **Đọc cũng hoạt động giống Bigtable**:
   - nếu **key cần đọc đã có trong memtable**, nó được **lấy thẳng ra khỏi bộ nhớ**,

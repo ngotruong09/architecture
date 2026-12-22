@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    titleFontSize: 15
+    width: 1100
+    height: 550
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2e7d32, #ef6c00, #d9534f"
+---
+xychart-beta
+  title "Xanh lá: Perfectly Parallel (tuyến tính) · Cam: Thực tế (có serial portion) · Đỏ: Perfectly Serial (nằm ngang)"
+  x-axis "Số processor" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  y-axis "Throughput" 0 --> 12
+  line [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  line [1, 1.9, 2.7, 3.4, 4.0, 4.5, 4.9, 5.2, 5.4, 5.6, 5.7, 5.8]
+  line [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

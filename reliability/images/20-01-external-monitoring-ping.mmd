@@ -1,0 +1,10 @@
+flowchart LR
+  m["EXTERNAL<br/>MONITORING SVC"]
+  m -->|"ping"| s1["Service Instance #35;1"] --> r1["✔ response (healthy)"]
+  m -->|"ping"| s2["Service Instance #35;2"] --> r2["✔ response (healthy)"]
+  m -->|"ping"| s3["Service Instance #35;3"] --> r3["✘ không response (unhealthy)"]
+  r3 -.-> n["⇒ #35;3 cần được thay thế"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r1,r2 good
+  class r3,n bad

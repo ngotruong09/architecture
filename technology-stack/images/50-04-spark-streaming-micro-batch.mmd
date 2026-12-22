@@ -1,0 +1,10 @@
+flowchart LR
+  k[("KAFKA")]
+  k --> b1["[batch 1: các record trong một cửa sổ thời gian nhỏ]"] --> d1["chạy DAG (#quot;MapReduce#quot;)"] --> w1["ghi kết quả"]
+  k --> b2["[batch 2]"] --> d2["chạy DAG"] --> w2["ghi kết quả"]
+  k --> b3["[batch 3]"] --> d3["chạy DAG"] --> w3["ghi kết quả"]
+  k -.-> bd["..."]
+  nt["(khá nhanh, nhưng micro-batch có OVERHEAD)"]
+  d3 ~~~ nt
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class nt warn

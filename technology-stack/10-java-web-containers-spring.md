@@ -6,13 +6,9 @@
 
 ## 1. Khi nào cần web container?
 
-```
-   Dynamic content, logic ĐƠN GIẢN                Dynamic content, logic PHỨC TẠP
-   ─────────────────────────────                  ──────────────────────────────
-   Script: PHP / Python / Perl                    JAVA (hướng đối tượng)
-   Host trên: Apache / NGINX           ──────►    Host trên: WEB CONTAINER
-                                                  (Servlet engine)
-```
+![Dynamic content đơn giản và phức tạp](images/10-01-simple-vs-complex-dynamic.png)
+
+<sub>Nguồn Mermaid: [images/10-01-simple-vs-complex-dynamic.mmd](images/10-01-simple-vs-complex-dynamic.mmd)</sub>
 
 - Giả sử phải phục vụ **dynamic web content** có **business logic phức tạp hơn một chút**, mà ta **không muốn diễn đạt** bằng **ngôn ngữ script** như **PHP, Python hay Perl** (loại dễ host trên **Apache** hay **NGINX**).
 - Khi đó ta dùng **web container**, nơi có thể viết **business logic phức tạp** bằng **Java**:
@@ -43,20 +39,9 @@
 
 ## 3. Lựa chọn khác: Application Server đầy đủ (full-fledged)
 
-```
-   ┌───────────── APPLICATION SERVER ─────────────┐
-   │  ┌──────────────┐                            │
-   │  │Servlet engine│  ◄── WEB CONTAINER chỉ có  │
-   │  └──────────────┘      phần này              │
-   │  + EJB container                             │
-   │  + Session clustering                        │
-   │  + Connection pooling                        │
-   │  + Caching                                   │
-   │  + JMX                                       │
-   │  + JMS                                       │
-   │  + rất nhiều tính năng khác                  │
-   └──────────────────────────────────────────────┘
-```
+![Application server và web container](images/10-02-application-server.png)
+
+<sub>Nguồn Mermaid: [images/10-02-application-server.mmd](images/10-02-application-server.mmd)</sub>
 
 - Ngoài **Servlet engine**, application server còn có **EJB container**.
 - Nó cung cấp **session clustering**, **connection pooling**, **caching**, **JMX**, **JMS**, và **hàng loạt tính năng khác**.
@@ -81,17 +66,9 @@
 
 ## 4. Spring Boot: cách khác để chạy web container
 
-```
-   CÁCH TRUYỀN THỐNG                       SPRING BOOT
-   ┌─────────────────────┐                 ┌───────────────────────────┐
-   │   Web container     │                 │   Java application        │
-   │   (Tomcat / Jetty)  │                 │  ┌─────────────────────┐  │
-   │  ┌───────────────┐  │                 │  │ EMBEDDED Tomcat     │  │
-   │  │  ứng dụng     │  │                 │  │ (hoặc Jetty)        │  │
-   │  │  deploy vào   │  │                 │  └─────────────────────┘  │
-   │  └───────────────┘  │                 │   + ứng dụng của ta       │
-   └─────────────────────┘                 └───────────────────────────┘
-```
+![Cách truyền thống và Spring Boot](images/10-03-traditional-vs-spring-boot.png)
+
+<sub>Nguồn Mermaid: [images/10-03-traditional-vs-spring-boot.mmd](images/10-03-traditional-vs-spring-boot.mmd)</sub>
 
 - Nếu dùng **Spring Framework** (thứ mà **hầu như web application nào ngày nay cũng dùng**), thì **cách khác** để chạy web container là **chạy qua Spring Boot**.
 - **Spring Boot chạy như một Java application**, và có **web container Tomcat nhúng sẵn (embedded)** bên trong.
@@ -113,12 +90,9 @@
 - **MVC = Model – View – Controller**.
 - Có **nhiều framework** để hiện thực kiến trúc MVC. **Framework phổ biến nhất hiện nay** cho MVC là **Spring**.
 
-```
-   Request ──► CONTROLLER ──► MODEL ──► VIEW (JSP) ──► Response
-              (servlet)      (servlet)  (presentation)
-              └──────── việc CHUYỂN QUYỀN ĐIỀU KHIỂN giữa các phần ────────┘
-                         do MVC FRAMEWORK (SPRING) đảm nhận
-```
+![Luồng MVC do Spring đảm nhận](images/10-04-mvc-flow.png)
+
+<sub>Nguồn Mermaid: [images/10-04-mvc-flow.mmd](images/10-04-mvc-flow.mmd)</sub>
 
 | Thành phần MVC | Hiện thực bằng |
 |---|---|
@@ -137,17 +111,9 @@
 - Nó còn cung cấp **nhiều khả năng cốt lõi (core capabilities)** khác, **quan trọng cho mọi web application**, và **cả cho mọi service**. Ví dụ khi viết **RESTful service**, các khả năng này **cũng hữu ích**.
 - Spring Framework **chạy như một container bên trong web container**.
 
-```
-   ┌──────────────── WEB CONTAINER (Tomcat / Jetty) ────────────────┐
-   │   ┌────────────── SPRING CONTAINER ──────────────┐             │
-   │   │  • Inversion of Control (IoC)                │             │
-   │   │  • Model-View-Controller (MVC)               │             │
-   │   │  • JDBC templates                            │             │
-   │   │  • Connection pools                          │             │
-   │   │  • ... nhiều khả năng khác                   │             │
-   │   └──────────────────────────────────────────────┘             │
-   └────────────────────────────────────────────────────────────────┘
-```
+![Spring container bên trong web container](images/10-05-spring-in-web-container.png)
+
+<sub>Nguồn Mermaid: [images/10-05-spring-in-web-container.mmd](images/10-05-spring-in-web-container.mmd)</sub>
 
 ### Các khả năng chính nên tìm hiểu
 

@@ -1,0 +1,10 @@
+stateDiagram-v2
+  direction LR
+  CLOSED: CLOSED<br/>(bình thường – gọi bình thường)
+  OPEN: OPEN<br/>(ngừng gọi – dùng fallback)
+  HALF: HALF-OPEN<br/>(thăm dò: Service A đã hồi phục chưa?)
+  [*] --> CLOSED
+  CLOSED --> OPEN: tỷ lệ lỗi > ngưỡng
+  OPEN --> HALF: sau một khoảng thời gian chờ (tạm thời thử)
+  HALF --> OPEN: vẫn lỗi > ngưỡng
+  HALF --> CLOSED: các lời gọi thành công

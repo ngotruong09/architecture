@@ -6,12 +6,9 @@
 
 ## 1. Bối cảnh
 
-```
-  ┌──────────────┐            PUBLIC INTERNET (không an toàn)           ┌─────────────────┐
-  │   Browser    │ ◄──────────────────────────────────────────────────► │ Web Application │
-  │   (client)   │                     👤 MITM                          │    (server)     │
-  └──────────────┘                                                      └─────────────────┘
-```
+![Browser và Web App qua Internet không an toàn](images/05-01-browser-webapp-internet.png)
+
+<sub>Nguồn Mermaid: [images/05-01-browser-webapp-internet.mmd](images/05-01-browser-webapp-internet.mmd)</sub>
 
 - Ví dụ là **Web Application** và **Browser** giao tiếp qua **Internet công cộng**. Thực tế có thể là **bất kỳ ứng dụng và client nào**.
 - 👉 **Bắt buộc** phải có cách giao tiếp **an toàn**.
@@ -28,26 +25,9 @@
 
 ## 3. Quy trình 3 bước
 
-```
-   BROWSER (client)                                                      WEB APP (server)
-                                                                         🔓 Public key  (S_pub)
-                                                                         🔐 Private key (S_priv)
-        │                                                                       │
-        │ ── ⓪ "Tôi muốn HTTPS" (khởi động SSL/TLS) ──────────────────────────►│
-        │                                                                       │
-        │ ◄── ① CERTIFICATE (chứa S_pub)  ─────────────────────────────────── │
-        │      ⚠️ KHÔNG mã hóa, cũng KHÔNG cần: public key ai xem cũng được     │
-        │                                                                       │
-   ② Sinh 🔑 SYMMETRIC KEY (K)                                                  │
-      Mã hóa K bằng S_pub ⇒ [K]enc                                              │
-        │ ── ② [K]enc ─────────────────────────────────────────────────────────►│
-        │          ▲                                                    Giải mã [K]enc
-        │          │ 👤 MITM bắt được [K]enc                              bằng S_priv ⇒ 🔑 K
-        │          │    nhưng KHÔNG có S_priv ⇒ không mở được ❌                │
-        │                                                                       │
-        │ ═══ ③ Cả hai cùng có 🔑 K ⇒ mã hóa/giải mã MỌI dữ liệu bằng K ═══════ │
-        │ ◄═══════════════════ dữ liệu ứng dụng (đã mã hóa bằng K) ═══════════► │
-```
+![Trao đổi symmetric key trong SSL/TLS](images/05-02-ssl-tls-key-exchange.png)
+
+<sub>Nguồn Mermaid: [images/05-02-ssl-tls-key-exchange.mmd](images/05-02-ssl-tls-key-exchange.mmd)</sub>
 
 ### Bước ①: Server gửi **Public Key** (qua Certificate)
 
@@ -89,10 +69,9 @@
 
 👉 **Kết hợp ưu điểm của cả hai:**
 
-```
-   Asymmetric (chậm, nhưng chia sẻ key an toàn)  ──dùng để──►  TRAO symmetric key (1 lần, lúc đầu)
-   Symmetric  (nhanh, nhưng khó chia sẻ key)    ──dùng để──►  MÃ HÓA TOÀN BỘ dữ liệu (suốt phiên)
-```
+![Vai trò của mã hóa bất đối xứng và đối xứng](images/05-03-asymmetric-vs-symmetric-roles.png)
+
+<sub>Nguồn Mermaid: [images/05-03-asymmetric-vs-symmetric-roles.mmd](images/05-03-asymmetric-vs-symmetric-roles.mmd)</sub>
 
 - Symmetric key có nhược điểm **không có cách an toàn để trao đổi** giữa client và server.
 - Ta khắc phục bằng **public/private key**, dùng nó để **chia sẻ symmetric key** một cách an toàn.

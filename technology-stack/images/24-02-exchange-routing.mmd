@@ -1,0 +1,5 @@
+flowchart LR
+  p["Producer"] --> ex{{"<b>EXCHANGE</b><br/>(xem message,<br/>áp ROUTING RULES)"}}
+  ex --> a[["QUEUE / TOPIC A"]]
+  ex --> b[["QUEUE / TOPIC B"]]
+  ex --> c[["QUEUE / TOPIC C"]]

@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph F["FILE 1 GB (mỗi chunk ~100 MB)"]
+    c1["chunk 1"]
+    c2["chunk 2"]
+    c3["chunk 3"]
+    c4["chunk 4"]
+    cd["..."]
+    c9["chunk 9"]
+    c10["chunk 10"]
+  end
+  subgraph P["◄── SONG SONG"]
+    n1["Node 1<br/>đếm từ"]
+    n2["Node 2<br/>đếm từ"]
+    n3["Node 3<br/>đếm từ"]
+    n4["Node 4<br/>đếm từ"]
+    nd["...<br/>đếm từ"]
+    n9["Node 9<br/>đếm từ"]
+    n10["Node 10<br/>đếm từ"]
+  end
+  c1 --> n1
+  c2 --> n2
+  c3 --> n3
+  c4 --> n4
+  cd --> nd
+  c9 --> n9
+  c10 --> n10
+  r["NHANH HƠN ~10 LẦN"]
+  n1 & n2 & n3 & n4 & nd & n9 & n10 --> r
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r good

@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant B as Browser
+  participant W as Web Application
+  participant A as Auth Server
+  participant C as Catalog Service
+  B->>W: ① vào web app
+  B->>A: ② REDIRECT
+  A-->>B: ③ form đăng nhập
+  B->>A: ④ username/password
+  Note over A: kiểm tra
+  A-->>B: ⑤ REDIRECT về web app + code
+  B->>W: 
+  W->>A: ⑥ đổi code lấy token
+  A-->>W: token
+  W->>C: ⑦ gọi với token

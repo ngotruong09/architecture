@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant U as User + Browser<br/>(Resource Owner +<br/>User Agent)
+  participant C as Stack Overflow<br/>(Client)
+  participant A as Google<br/>Authorization Server
+  participant R as Google<br/>Resource Server<br/>(identity, mail, ảnh…)
+  U->>C: ① bấm 'Login with Google'
+  C-->>U: ② REDIRECT tới Google (kèm tham số: 'do Stack Overflow gửi tới')
+  U->>A: 
+  A-->>U: ③ form đăng nhập
+  U->>A: nhập username + password (gửi cho GOOGLE, không phải SO)
+  Note over A: kiểm tra OK
+  A-->>U: ④ REDIRECT về Stack Overflow + AUTHORIZATION CODE
+  U->>C: 
+  C->>A: ⑤ đổi CODE lấy TOKEN
+  A-->>C: TOKEN
+  C->>R: ⑥ dùng TOKEN truy cập tài nguyên của user
+  R-->>C: 

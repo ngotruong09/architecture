@@ -1,0 +1,14 @@
+flowchart TB
+  root["<b>ROOT CA</b><br/>(public key CÀI SẴN<br/>trong máy client)<br/>ví dụ: VeriSign"]
+  t2a["TIER 2 CA<br/>(Intermediate CA)"]
+  t2b["TIER 2 CA<br/>(Intermediate CA)"]
+  t2c["TIER 2 CA<br/>(Intermediate CA)"]
+  t3a["TIER 3 CA<br/>(Intermediate CA)"]
+  t3b["TIER 3 CA<br/>(Intermediate CA)"]
+  root -->|"ủy quyền"| t2a
+  root -->|"ủy quyền"| t2b
+  root -->|"ủy quyền"| t2c
+  t2a -->|"ủy quyền"| t3a
+  t2a -->|"ủy quyền"| t3b
+  classDef base fill:#fff4e5,stroke:#ef6c00,color:#222
+  class root base

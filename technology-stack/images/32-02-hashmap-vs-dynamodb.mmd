@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph HM["Java HashMap"]
+    direction TB
+    h1["• trong MEMORY"] ~~~ h2["• trên 1 máy"]
+  end
+  subgraph DT["DynamoDB table"]
+    direction TB
+    d1["• PERSISTENT (lưu đĩa, đọc lại được)"]
+    d2["• PHÂN TÁN (distributed):"]
+    ht["<b>HASH TABLE lớn</b><br/>k1:v1  k2:v2  k3:v3  k4:v4 …"]
+    split["chia thành nhiều phần"]
+    na["<b>Node A</b><br/>k1:v1, k4:v4"]
+    nb["<b>Node B</b><br/>k2:v2"]
+    nc["<b>Node C</b><br/>k3:v3, ..."]
+    d1 ~~~ d2 --- ht --- split
+    split --> na & nb & nc
+  end
+  HM ~~~ DT
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class split note

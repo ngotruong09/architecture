@@ -13,10 +13,9 @@
 | **Reliability**, **Availability** | **Mục tiêu (goal)**: thứ người dùng cảm nhận |
 | **Fault Tolerance** | **Phương tiện (means)**: cách **engineer** reliability và availability |
 
-```
-   FAULT TOLERANCE ──(engineering)──► RELIABILITY + AVAILABILITY ──► USER EXPERIENCE
-     (cách làm)                          (mục tiêu)
-```
+![Fault tolerance dẫn tới reliability, availability và user experience](images/07-01-fault-tolerance-to-ux.png)
+
+<sub>Nguồn Mermaid: [images/07-01-fault-tolerance-to-ux.mmd](images/07-01-fault-tolerance-to-ux.mmd)</sub>
 
 ---
 
@@ -34,9 +33,9 @@
 | 2 | **Handle** (xử lý) | Khi lỗi **xảy ra**, phải **có cách xử lý** |
 | 3 | **Recover** (khôi phục) | Cuối cùng phải **khôi phục được** từ partial failure |
 
-```
-   Lỗi xảy ra ──► [1] DETECT (tự động) ──► [2] HANDLE ──► [3] RECOVER ──► hệ thống bình thường
-```
+![Lỗi xảy ra: detect, handle, recover](images/07-02-detect-handle-recover.png)
+
+<sub>Nguồn Mermaid: [images/07-02-detect-handle-recover.mmd](images/07-02-detect-handle-recover.mmd)</sub>
 
 👉 Đây là **các khía cạnh phải engineer hoặc xây dựng vào hệ thống**, và sẽ được học **rất chi tiết** trong module này.
 

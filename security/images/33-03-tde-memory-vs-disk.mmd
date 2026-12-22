@@ -1,0 +1,14 @@
+flowchart LR
+  cl["SQL: SELECT ..."] --> mem
+  mem -->|"dữ liệu rõ"| cl
+  subgraph DS["DATABASE SERVER"]
+    direction TB
+    subgraph M["MEMORY (RAM)"]
+      mem["dữ liệu ĐÃ GIẢI MÃ"]
+    end
+    df[("DATA FILES (đĩa)<br/>▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓<br/>← luôn MÃ HÓA")]
+    mem -->|"mã hóa<br/>bằng DEK (khi flush xuống đĩa)"| df
+    df -->|"giải mã<br/>bằng DEK"| mem
+  end
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class df good

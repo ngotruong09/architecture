@@ -8,17 +8,9 @@
 
 ## 1. Các thực thể trong mô hình RBAC
 
-```
-   PHÍA NGƯỜI DÙNG                                       PHÍA TÀI NGUYÊN
+![Khái niệm RBAC: phía người dùng và phía tài nguyên](images/23-01-rbac-concepts.png)
 
-   User IDs ──gom vào──► User Groups                     Resources
-   (alice, bob,          (Customers,                     (service functions,
-    carol, ...)           Catalog Admins, ...)            APIs)
-
-                          Permissions ──gom vào──► Roles
-                          (xem catalog,             (CatalogViewer,
-                           sửa sản phẩm, ...)        ProductEditor, ...)
-```
+<sub>Nguồn Mermaid: [images/23-01-rbac-concepts.mmd](images/23-01-rbac-concepts.mmd)</sub>
 
 | Thực thể | Là gì | Ghi chú |
 |---|---|---|
@@ -32,14 +24,9 @@
 
 ## 2. Kết nối các thực thể
 
-```
-  ┌─────────┐   thuộc    ┌────────────┐  được gán  ┌────────┐  gồm    ┌──────────────┐  bảo vệ   ┌──────────┐
-  │ User ID │──────────► │ User Group │──────────► │  Role  │───────► │  Permission  │──────────►│ Resource │
-  └─────────┘   (N:N)    └────────────┘   (N:N)    └────────┘  (N:N)  └──────────────┘           │  (API)   │
-                                                                                                └──────────┘
-        ╳ tránh: gán Role trực tiếp cho User ID         (gánh nặng quản trị)
-        ╳ tránh: gán Permission trực tiếp cho Group/User (gánh nặng quản trị)
-```
+![Chuỗi RBAC User ID → Group → Role → Permission → Resource](images/23-02-rbac-chain.png)
+
+<sub>Nguồn Mermaid: [images/23-02-rbac-chain.mmd](images/23-02-rbac-chain.mmd)</sub>
 
 1. **Gom User ID vào Group**.
 2. **Gom Permission vào Role**.
@@ -58,16 +45,9 @@ Khi đã xây xong mô hình RBAC, ta dùng nó để **authorization**.
 
 ### Ví dụ cụ thể cho hệ thống e-commerce
 
-```
-  User IDs         Groups               Roles              Permissions           Resources (API)
-  ────────         ──────               ─────              ───────────           ───────────────
-  alice ─┐
-  bob   ─┼──► Customers ───────────► Shopper ────────► catalog-viewer ──────► GET  /products
-         │                                        └──► order-creator ───────► POST /orders
-  carol ─┼──► Catalog Team ────────► Merchandiser ─┬─► catalog-viewer
-         │                                         └─► product-editor ──────► PUT  /products
-  dave  ─┘──► Customers + Catalog Team  (thuộc 2 nhóm → có quyền của cả 2 role)
-```
+![Ví dụ ánh xạ user, group, role, permission, API](images/23-03-rbac-example-mapping.png)
+
+<sub>Nguồn Mermaid: [images/23-03-rbac-example-mapping.mmd](images/23-03-rbac-example-mapping.mmd)</sub>
 
 ---
 
@@ -138,22 +118,9 @@ public class AuthorizationFilter implements ContainerRequestFilter {
 
 ### 3.3. Luồng xử lý
 
-```
-  HTTP request
-  Authorization: Bearer <token>
-         │
-         ▼
-  ┌──────────────────────────── AuthorizationFilter ────────────────────────────┐
-  │ ① lấy header Authorization                                                  │
-  │ ② tách token                                                                │
-  │ ③ parse token → role = "Shopper"                                            │
-  │ ④ method sắp gọi = createProduct() → @Secured = "product-editor"            │
-  │ ⑤ Role "Shopper" có permission "product-editor"?                            │
-  └──────────────────────────────────┬──────────────────────────────────────────┘
-                     ┌───────────────┴───────────────┐
-                     ▼ CÓ                            ▼ KHÔNG
-           gọi createProduct() ✅               403 Forbidden ❌
-```
+![AuthorizationFilter kiểm tra role và permission trước khi gọi method](images/23-04-authorization-filter.png)
+
+<sub>Nguồn Mermaid: [images/23-04-authorization-filter.mmd](images/23-04-authorization-filter.mmd)</sub>
 
 Tóm lại, ta kiểm tra: **user có role không**, và **role đó có permission mà resource yêu cầu không**. Đó là cách **mô hình hóa RBAC** và dùng nó cho **authorization**.
 

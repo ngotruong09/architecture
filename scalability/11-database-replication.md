@@ -73,20 +73,9 @@
 
 ## 6. Cấu hình điển hình
 
-```
-                         ┌───────────────┐
-      Write + Read ────► │    MASTER     │
-                         └───────┬───────┘
-                 replication     │     replication
-         ┌───────────────┬───────┴───────┬──────────────────┐
-         ▼               ▼               ▼                  ▼
-  ┌────────────┐  ┌────────────┐  ┌────────────┐     ┌────────────┐
-  │ Read       │  │ Read       │  │ Read       │     │  BACKUP    │
-  │ Replica 1  │  │ Replica 2  │  │ Replica N  │     │ (standby)  │
-  └────────────┘  └────────────┘  └────────────┘     └────────────┘
-     ▲  Read           ▲ Read         ▲ Read          master sập ⇒ promote
-                                                       thành master mới
-```
+![Master, read replica và backup](images/11-01-master-replicas-backup.png)
+
+<sub>Nguồn Mermaid: [images/11-01-master-replicas-backup.mmd](images/11-01-master-replicas-backup.mmd)</sub>
 
 > 💡 **Cấu hình thường dùng:** **1 master**, **nhiều read replica** và **1 backup instance**.
 >

@@ -28,19 +28,9 @@ Hệ thống mẫu này **khá điển hình**: nó giống phần lớn các h�
 
 ## Sơ đồ kiến trúc
 
-```
-┌─────────────┐      ┌─────────────────┐      ┌──────────────────────┐      ┌──────────────┐
-│ Web Browser │ ───▶ │ Web Application │ ───▶ │ Service              │ ───▶ │  Database    │
-└─────────────┘      └─────────────────┘      │ (Business App)       │      │  (RDBMS)     │
-                                              └──────────────────────┘      └──────┬───────┘
-                                                                                   │ ▲
-                                                                           đọc dữ  │ │ ghi kết
-                                                                           liệu    ▼ │ quả
-                                                                            ┌──────────────────┐
-                                                                            │ Reporting        │
-                                                                            │ (Batch process)  │
-                                                                            └──────────────────┘
-```
+![Hệ thống ví dụ: Browser → Web App → Service → Database ↔ Reporting](images/01-01-example-system.png)
+
+<sub>Nguồn Mermaid: [images/01-01-example-system.mmd](images/01-01-example-system.mmd)</sub>
 
 Luồng dữ liệu chính: **Browser → Web App → Service → Database**
 

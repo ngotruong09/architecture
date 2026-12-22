@@ -1,0 +1,5 @@
+flowchart TB
+  u["Users"] --> gw["<b>Gateway Service</b><br/>(proxy ở giữa)"]
+  gw -->|"① proxy"| s1["Service 1"]
+  s1 -->|"③ gọi (qua GW)"| gw
+  gw -->|"④ proxy"| s2["Service 2"]

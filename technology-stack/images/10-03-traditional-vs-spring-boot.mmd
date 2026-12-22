@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph T["CÁCH TRUYỀN THỐNG"]
+    direction TB
+    subgraph WC["Web container (Tomcat / Jetty)"]
+      app1["ứng dụng<br/>deploy vào"]
+    end
+  end
+  subgraph SB["SPRING BOOT"]
+    direction TB
+    subgraph JA["Java application"]
+      direction TB
+      emb["EMBEDDED Tomcat<br/>(hoặc Jetty)"]
+      app2["+ ứng dụng của ta"]
+      emb ~~~ app2
+    end
+  end
+  T ~~~ SB

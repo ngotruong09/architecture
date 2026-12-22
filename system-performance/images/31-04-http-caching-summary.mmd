@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>Static Data Caching (HTTP Caching)</b>"]
+  a["Cache ở đâu?"]
+  b["Cái gì cache?"]
+  c["Cache-Control header (do server đặt)"]
+  d["ETag = phiên bản tài nguyên (+ no-cache để bắt buộc kiểm tra)"]
+  root --> a & b & c & d
+  a --> a1["Browser → PRIVATE"] & a2["Proxy server → PUBLIC (gần client, nhiều browser dùng chung)"] & a3["Reverse proxy → PRIVATE (gần hệ thống, có thể host static + đặt header)"]
+  b --> b1["GET → ứng viên (POST/PUT/DELETE: không)"] & b2["Nhưng chỉ GET trả nội dung ÍT ĐỔI (logo, image...)"]
+  c --> c1["no-cache → cache, nhưng validate MỖI LẦN trước khi dùng"] & c2["must-revalidate → validate SAU KHI max-age hết"] & c3["no-store → TUYỆT ĐỐI không cache"] & c4["public / private → nhiều user / một user (KHÔNG phải bảo mật)"] & c5["max-age → cache bao lâu"]
+  d --> d1["ETag khớp → dùng cache (304 Not Modified)"] & d2["ETag khác → tải lại, lưu ETag mới"]

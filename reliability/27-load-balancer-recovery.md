@@ -8,22 +8,9 @@
 
 Cấu hình redundancy này đã học ở [bài 15: Redundancy cho Load Balancer](15-redundancy-load-balancers.md):
 
-```
-                 Client
-                    │  gọi Floating IP (VIP) 10.0.0.100
-                    ▼
-   ┌─────────────────────────┐  heartbeat  ┌─────────────────────────┐
-   │   LB #1 – ACTIVE        │◄───────────►│   LB #2 – STANDBY       │
-   │   (Primary)             │             │   (sẵn sàng, không      │
-   │   + Floating IP         │             │    nhận tải)            │
-   └───────────┬─────────────┘             └───────────┬─────────────┘
-               │ route                                  ┆ (có khả năng route
-     ┌─────────┼─────────┐                              ┆  nhưng chưa làm)
-     ▼         ▼         ▼                              ┆
- ┌───────┐ ┌───────┐ ┌───────┐ ◄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘
- │ App 1 │ │ App 2 │ │ App 3 │
- └───────┘ └───────┘ └───────┘
-```
+![LB active và LB standby với floating IP](images/27-01-lb-active-standby.png)
+
+<sub>Nguồn Mermaid: [images/27-01-lb-active-standby.mmd](images/27-01-lb-active-standby.mmd)</sub>
 
 | Đặc điểm | Mô tả |
 |----------|-------|
@@ -38,13 +25,9 @@ Cấu hình redundancy này đã học ở [bài 15: Redundancy cho Load Balance
 
 ## 2. Quy trình khôi phục khi LB Active sập
 
-```
-  BƯỚC 1: LB Active sập           BƯỚC 2: Standby phát hiện       BƯỚC 3: Chuyển VIP
-  ┌──────────┐  ┌──────────┐       ┌──────────┐ ✗✗✗ ┌──────────┐    ┌──────────┐  ┌──────────────┐
-  │ LB1  ✗   │  │ LB2      │       │ LB1  ✗   │     │ LB2      │    │ LB1  ✗   │  │ LB2 = ACTIVE │
-  │ +VIP     │  │ standby  │  ──►  │ +VIP     │     │ mất HB!  │ ─► │          │  │ + VIP        │
-  └──────────┘  └──────────┘       └──────────┘     └──────────┘    └──────────┘  └──────────────┘
-```
+![Ba bước failover load balancer](images/27-02-lb-failover-steps.png)
+
+<sub>Nguồn Mermaid: [images/27-02-lb-failover-steps.mmd](images/27-02-lb-failover-steps.mmd)</sub>
 
 1. **LB Active (Primary) sập.**
 2. LB Standby **không nhận được heartbeat** nên biết LB Active đã chết.

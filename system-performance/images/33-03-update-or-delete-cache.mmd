@@ -1,0 +1,6 @@
+flowchart LR
+  app["Ứng dụng cập nhật dữ liệu:"]
+  app -->|"(1)"| db["UPDATE Database: price = 120"]
+  app -->|"(2a)"| up["UPDATE Cache: price = 120"]
+  app -->|"(2b)"| del["DELETE Cache[price] → lần sau cache miss → đọc DB → nạp lại cache"]
+  up ~~~|"HOẶC"| del

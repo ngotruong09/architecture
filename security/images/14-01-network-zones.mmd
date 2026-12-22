@@ -1,0 +1,26 @@
+flowchart TB
+  inet(["INTERNET (bên ngoài)"])
+  subgraph SYS["RANH GIỚI HỆ THỐNG (intranet / domain)"]
+    direction TB
+    subgraph DMZ["🟡 DMZ – Demilitarized Zones (truy cập được từ Internet)"]
+      direction LR
+      s1["SUBNET 1<br/>(ví dụ: Load Balancer)"]
+      s2["SUBNET 2<br/>(ví dụ: Web Apps)"]
+      s1 ~~~ s2
+    end
+    svc["🔵 SERVICES SUBNET (chỉ nội bộ)<br/>Catalog │ Order │ Inventory │ ...   :8080"]
+    db[("🔴 DB SUBNET (chỉ nội bộ)<br/>Database   :1522")]
+    DMZ -->|"✅ CHỈ port 8080"| svc
+    svc -->|"✅ CHỈ port 1522<br/>(CHỈ từ Services subnet)"| db
+    r1["❌ Web Apps (DMZ) ──X──► DB subnet  (không cần ⇒ không cho)<br/>❌ Internet ────────X──► Services subnet / DB subnet"]
+    db ~~~ r1
+  end
+  inet -->|"✅ CHỈ port 443 (HTTPS/TLS)<br/>❌ mọi port khác (kể cả HTTP 80)"| DMZ
+  classDef dmz fill:#fff9c4,stroke:#f9a825,color:#222
+  classDef svc fill:#e3f2fd,stroke:#1e88e5,color:#222
+  classDef dbz fill:#fdecea,stroke:#d9534f,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class s1,s2 dmz
+  class svc svc
+  class db dbz
+  class r1 bad

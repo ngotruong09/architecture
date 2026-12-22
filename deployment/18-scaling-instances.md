@@ -8,20 +8,9 @@
 
 Các sơ đồ từ đầu module tới giờ đều vẽ **mỗi tầng một instance**:
 
-```
-   CHO TỚI NAY (trên sơ đồ)                 ĐIỀU TA CẦN
-   ┌──────┐                                 ┌──────┐┌──────┐   ┌──────┐
-   │ Web  │ ×1                              │ Web  ││ Web  │ … │ Web  │  ×1000
-   └──┬───┘                                 └──────┘└──────┘   └──────┘
-      ▼                                     ┌──────┐┌──────┐   ┌──────┐
-   ┌──────┐                                 │ Svc  ││ Svc  │ … │ Svc  │  ×1000
-   │ Svc  │ ×1                              └──────┘└──────┘   └──────┘
-   └──┬───┘                                 ┌──────┐┌──────┐┌──────┐
-      ▼                                     │ DB 1 ││ DB 2 ││ DB 3 │  ×3 … ×20
-   ┌──────┐                                 └──────┘└──────┘└──────┘
-   │  DB  │ ×1                              (DB phân tán, vd Cassandra)
-   └──────┘
-```
+![Nhu cầu scale số instance](images/18-01-scaling-need.png)
+
+<sub>Nguồn Mermaid: [images/18-01-scaling-need.mmd](images/18-01-scaling-need.mmd)</sub>
 
 > **Ý cốt lõi:** hệ thống **không được giới hạn ở một instance**.
 

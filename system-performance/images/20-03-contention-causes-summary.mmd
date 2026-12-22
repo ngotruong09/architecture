@@ -1,0 +1,16 @@
+flowchart LR
+  root["<b>Nguyên nhân gây Contention</b>"]
+  a["1. Network queues (Listen / Accept)"]
+  b["2. Thread pool → request phải có thread mới được chạy trên CPU"]
+  c["3. Connection pool → backend chậm hơn tốc độ xử lý của thread"]
+  d["4. Tài nguyên cơ bản"]
+  e["5. LOCKS ⭐ → nguồn contention LỚN NHẤT, gatekeeper của serial portion"]
+  f["Database: tương tự, nhưng contention Disk + CPU rất nặng"]
+  root --> a & b & c & d & e & f
+  a --> a1["Server quá tải / backend chậm / thiếu processor"] & a2["Vượt kích thước → request bị TỪ CHỐI, client thấy lỗi"] & a3["Hàng đợi dài → cộng thêm thời gian chờ vào latency"]
+  b --> b1["Nhiều lock → tăng cả context switching"]
+  d --> d1["CPU → qua thread pool"] & d2["Disk → giả định truy cập tuần tự; rất nặng ở DB"] & d3["Network → nghẽn mạng nội bộ (microservices)"]
+  k["<b>Hàng đợi = latency không mong muốn = sát thủ của concurrency</b>"]
+  root ~~~ k
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class e,k bad

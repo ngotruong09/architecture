@@ -1,0 +1,13 @@
+flowchart TB
+  una["User (North America)"]
+  dns["DNS<br/>(geo-aware)"]
+  uap["User (Asia-Pacific)"]
+  una --> dns
+  uap --> dns
+  na["<b>North America DC</b><br/>[LB] → Web/Svc/DB"]
+  ap["<b>Asia-Pacific DC</b><br/>[LB] → Web/Svc/DB"]
+  dns ~~~ na
+  dns ~~~ ap
+  una -->|"IP NA DC"| na
+  uap -->|"IP APAC DC"| ap
+  na <-->|"data sync"| ap

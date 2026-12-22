@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph stack["Module"]
+    direction TB
+    l1["<b>API / Protocol layer</b><br/>← cách client gọi vào (có thể đổi tự do)"]
+    l2["<b>Business logic</b><br/>← các module loosely coupled"]
+    l3["<b>Data access layer</b><br/>← cách truy cập DB (có thể đổi tự do)"]
+    l1 --- l2 --- l3
+  end
+  db[("Database")]
+  stack --> db

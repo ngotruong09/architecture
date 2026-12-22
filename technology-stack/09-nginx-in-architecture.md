@@ -6,19 +6,9 @@
 
 ## 1. Kiến trúc mẫu
 
-```
-                     ┌──────────────── NGINX ─────────────────┐
-                     │                                        │
-                     │  ① CACHE                               │        ┌──────────┐
- Browser ──HTTP──►   │   static file? ── cache HIT ──► MEMORY │        │  Apache  │
-                     │                 └ cache MISS ──► DISK  │        │  (PHP)   │
-                     │                                        │  ┌───► ├──────────┤
-                     │  ② REVERSE PROXY + LOAD BALANCING ─────┼──┼───► │  Apache  │
-                     │                                        │  └───► ├──────────┤
-                     └────────────────────────────────────────┘        │  Apache  │
-                                                                       └──────────┘
-                                                                     WEB APPLICATION
-```
+![NGINX cache và reverse proxy trước các Apache](images/09-01-nginx-in-front-of-apache.png)
+
+<sub>Nguồn Mermaid: [images/09-01-nginx-in-front-of-apache.mmd](images/09-01-nginx-in-front-of-apache.mmd)</sub>
 
 ### Web application chạy trên Apache
 
@@ -39,25 +29,9 @@
 
 ### Cơ chế cache hit / cache miss
 
-```
-  Browser cần file JPEG
-        │
-        ▼
-   NGINX: file có trong MEMORY?
-        │
-   ┌────┴─────┐
-   ▼          ▼
- KHÔNG       CÓ
- CACHE MISS  CACHE HIT
-   │          │
-   ▼          ▼
- lấy từ     lấy từ
- DISK       MEMORY
-   │          │
-   └────┬─────┘
-        ▼
-   trả response
-```
+![NGINX quyết định cache hit / miss](images/09-02-nginx-cache-decision.png)
+
+<sub>Nguồn Mermaid: [images/09-02-nginx-cache-decision.mmd](images/09-02-nginx-cache-decision.mmd)</sub>
 
 | Trường hợp | Xử lý |
 |---|---|
@@ -92,17 +66,9 @@
 
 ## 4. Vị trí thứ hai: đứng trước SERVICE LAYER
 
-```
-                 ┌──── NGINX ────┐                 ┌──── NGINX ────┐
- Browser ──────► │ reverse proxy │ ──► Web app ──► │ reverse proxy │ ──► RESTful service
-                 │ + LB          │    (Apache)     │ + LB          │ ──► RESTful service
-                 │ + HTTP cache  │                 │ + HTTP cache  │ ──► RESTful service
-                 └───────────────┘                 │ (cache HTTP   │
-                  trước WEB APP                    │  response từ  │
-                                                   │  service)     │
-                                                   └───────────────┘
-                                                   trước SERVICES
-```
+![NGINX trước web app và trước services](images/09-03-nginx-two-tiers.png)
+
+<sub>Nguồn Mermaid: [images/09-03-nginx-two-tiers.mmd](images/09-03-nginx-two-tiers.mmd)</sub>
 
 - **Một vị trí nữa** có thể dùng NGINX: **đứng trước bất kỳ service nào** với vai trò **reverse proxy**.
 - Ví dụ có **backend service**, như một **lớp RESTful service**: NGINX có thể làm **reverse proxy load balancer** cho cả trường hợp này.

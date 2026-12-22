@@ -24,18 +24,9 @@ Xảy ra ở các process chạy **Garbage Collector (GC)**, ví dụ:
 
 **Diễn biến:**
 
-```
-Process sắp hết bộ nhớ (gần out of memory)
-        │
-        ▼
-GC chạy RẤT RÁO RIẾT (aggressively) để cố dọn bộ nhớ
-        │
-        ▼
-CPU bị GC chiếm → hiệu năng xử lý request GIẢM MẠNH
-        │
-        ▼
-Nếu kéo dài → người dùng chịu hiệu năng RẤT TỆ suốt khoảng thời gian đó
-```
+![GC chạy ráo riết khi sắp hết bộ nhớ](images/10-01-gc-near-oom.png)
+
+<sub>Nguồn Mermaid: [images/10-01-gc-near-oom.mmd](images/10-01-gc-near-oom.mmd)</sub>
 
 ⚠️ Đây là **trạng thái rất tệ**, vì nếu nó **kéo dài đáng kể** thì **trong suốt khoảng thời gian đó**, người dùng sẽ gặp **hiệu năng rất kém**.
 
@@ -50,13 +41,9 @@ Nếu kéo dài → người dùng chịu hiệu năng RẤT TỆ suốt khoản
 - Việc này dẫn đến **swapping**: dữ liệu bị **đổi qua lại** giữa **bộ nhớ vật lý** và **ổ cứng**.
 - 🔴 Hiệu năng của process **giảm nghiêm trọng**.
 
-```
-┌──────────────── Heap (rất lớn) ────────────────┐
-│   phần nằm trong RAM      │  phần tràn ra Disk  │
-└───────────────────────────┴─────────────────────┘
-              ▲     swapping (đổi qua lại)    ▼
-              └───────────── CHẬM ────────────┘
-```
+![Heap lớn hơn RAM gây swapping](images/10-02-heap-swapping.png)
+
+<sub>Nguồn Mermaid: [images/10-02-heap-swapping.mmd](images/10-02-heap-swapping.mmd)</sub>
 
 ### Trường hợp 2: RAM đủ lớn, nhưng runtime dùng GC
 
@@ -87,11 +74,9 @@ Nếu kéo dài → người dùng chịu hiệu năng RẤT TỆ suốt khoản
 
 Ví dụ, **ghi (write)** một bản ghi:
 
-```
-1. Đọc bản ghi:  Hard Disk ──────▶ DB Buffer Memory
-2. Sửa bản ghi:  thay đổi ngay TRONG bộ nhớ
-3. Ghi lại:      DB Buffer Memory ──────▶ Hard Disk
-```
+![Đọc/sửa/ghi bản ghi qua DB buffer memory](images/10-03-db-buffer-memory.png)
+
+<sub>Nguồn Mermaid: [images/10-03-db-buffer-memory.mmd](images/10-03-db-buffer-memory.mmd)</sub>
 
 ### Vì sao buffer memory cực kỳ quan trọng?
 
@@ -126,24 +111,8 @@ Ví dụ, **ghi (write)** một bản ghi:
 
 ## Tóm tắt
 
-```
-Memory-related Performance Issues
-│
-├── 1. Finite heap memory
-│     ├── Vượt giới hạn → crash
-│     └── (GC runtime: Java, .NET) sắp hết bộ nhớ → GC chạy ráo riết → chậm kéo dài
-│
-├── 2. Large heap memory
-│     ├── Heap > RAM → swapping RAM ⇄ Disk → rất chậm
-│     └── RAM đủ nhưng heap lớn → GC quét nhiều → chậm
-│
-├── 3. GC algorithm
-│     └── Mỗi thuật toán hợp một tình huống → chọn sai → chậm với dữ liệu lớn
-│
-└── 4. DB buffer memory
-      ├── Mọi đọc/ghi DB đều diễn ra trong bộ nhớ (Disk → Memory → sửa → Disk)
-      ├── Quyết định số thao tác/giây = throughput DB
-      └── Thiếu (cấp phát kém, schema kém) → cả hệ thống chậm
-```
+![Tóm tắt vấn đề hiệu năng liên quan memory](images/10-04-memory-issues-summary.png)
+
+<sub>Nguồn Mermaid: [images/10-04-memory-issues-summary.mmd](images/10-04-memory-issues-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Bộ nhớ gây vấn đề hiệu năng theo 4 cách: **heap có giới hạn** (crash, hoặc GC chạy ráo riết khi sắp hết bộ nhớ), **heap quá lớn** (swapping với disk, hoặc GC phải quét nhiều), **chọn sai thuật toán GC**, và **thiếu buffer memory trên DB** (giảm throughput của DB và của cả hệ thống). Bài tiếp theo sẽ bàn **các cách giải quyết** những vấn đề này.

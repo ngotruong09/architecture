@@ -20,12 +20,9 @@ Có **hai cách (hai cấu hình)** để làm database replication:
   - **Chỉ gửi đọc** tới **slave**.
 - Hai database đồng bộ bằng **replication một chiều (unidirectional)**: **mọi thay đổi trên master** được **truyền sang slave sau một khoảng thời gian**.
 
-```
-              Read + Write                 Read only
-   Client ───────────────► MASTER   Client ─────────► SLAVE
-                             │                          ▲
-                             └──── replication 1 chiều ─┘
-```
+![Cấu hình Master-Slave](images/12-01-master-slave.png)
+
+<sub>Nguồn Mermaid: [images/12-01-master-slave.mmd](images/12-01-master-slave.mmd)</sub>
 
 ## 2. Hai cách replication: Asynchronous và Synchronous
 
@@ -37,11 +34,9 @@ Có **hai cách (hai cấu hình)** để làm database replication:
 
 👉 **Có độ trễ (lag)** giữa master và slave.
 
-```
- Client ──write──► Master ──ACK──► Client
-                     │
-                     └──(sau đó, async)──► Slave
-```
+![Replication bất đồng bộ](images/12-02-async-replication.png)
+
+<sub>Nguồn Mermaid: [images/12-02-async-replication.mmd](images/12-02-async-replication.mmd)</sub>
 
 ### b. Synchronous (đồng bộ)
 
@@ -51,11 +46,9 @@ Có **hai cách (hai cấu hình)** để làm database replication:
 
 👉 Khi transaction hoàn tất, **cả hai database đã đồng bộ**.
 
-```
- Client ──write──► Master ──replicate──► Slave
-                     ◄──────── OK ───────┘
- Client ◄──ACK──── Master
-```
+![Replication đồng bộ](images/12-03-sync-replication.png)
+
+<sub>Nguồn Mermaid: [images/12-03-sync-replication.mmd](images/12-03-sync-replication.mmd)</sub>
 
 ---
 
@@ -143,15 +136,9 @@ Lý do phổ biến để dùng master–slave là **high read scalability** và
   - **Master và backup luôn đồng bộ.**
   - Việc này **làm tăng write latency một chút**, nhưng **tăng availability cho việc ghi**: master sập thì **promote backup lên làm primary** mà **không mất dữ liệu**.
 
-```
-                        ┌──────────┐   sync    ┌──────────┐
-       Read + Write ──► │  MASTER  │ ◄───────► │  BACKUP  │  (không mất dữ liệu,
-                        └────┬─────┘           └──────────┘   promote khi master sập)
-                   async     │     async
-          ┌──────────┬───────┴──┬──────────┐
-          ▼          ▼          ▼          ▼
-       Replica1  Replica2   Replica3   Replica4/5   ← phục vụ đọc
-```
+![Master với backup sync và replica async](images/12-04-semi-sync-backup.png)
+
+<sub>Nguồn Mermaid: [images/12-04-semi-sync-backup.mmd](images/12-04-semi-sync-backup.mmd)</sub>
 
 ---
 
@@ -165,9 +152,9 @@ Lý do phổ biến để dùng master–slave là **high read scalability** và
 - **Replication hai chiều (bidirectional)**: thay đổi trên DB này được truyền sang DB kia, và ngược lại.
 - **Kiểu phổ biến nhất** là **asynchronous**.
 
-```
-   Client ◄─R/W─► Instance 1 ◄══ replication 2 chiều (async) ══► Instance 2 ◄─R/W─► Client
-```
+![Cấu hình Master-Master](images/12-05-master-master.png)
+
+<sub>Nguồn Mermaid: [images/12-05-master-master.mmd](images/12-05-master-master.mmd)</sub>
 
 > Master–master **không phổ biến lắm**, nhưng **có use case riêng**, nên vẫn cần học.
 
@@ -201,14 +188,9 @@ Lý do phổ biến để dùng master–slave là **high read scalability** và
   - User North America được **đọc và ghi latency tốt**.
   - User APAC phải **ghi qua mạng xuyên lục địa** vào DB ở North America, nên **write latency rất tệ**.
 
-```
-  North America                                      Asia-Pacific
-  ┌──────────────┐   bidirectional async   ┌──────────────┐
-  │ Instance 1   │ ◄─────────────────────► │ Instance 2   │
-  └──────▲───────┘                         └──────▲───────┘
-         │ R/W (latency thấp)                     │ R/W (latency thấp)
-     Users NA                                  Users APAC
-```
+![Master-Master giữa hai vùng địa lý](images/12-06-multi-region-master-master.png)
+
+<sub>Nguồn Mermaid: [images/12-06-multi-region-master-master.mmd](images/12-06-multi-region-master-master.mmd)</sub>
 
 ### Availability rất cao
 

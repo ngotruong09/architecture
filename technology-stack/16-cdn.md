@@ -10,11 +10,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 ### Hành trình của user
 
-```
-  Homepage ──► tìm sản phẩm ──► duyệt RẤT NHIỀU sản phẩm ──► ... (vd mất 5 phút) ──► MUA
-  └──────────────── NHIỀU trang (chủ yếu STATIC) ───────────────────┘          └─ ÍT trang
-                                                                                  (DYNAMIC)
-```
+![Hành trình mua sắm: nhiều trang static, ít trang dynamic](images/16-01-shopping-journey.png)
+
+<sub>Nguồn Mermaid: [images/16-01-shopping-journey.mmd](images/16-01-shopping-journey.mmd)</sub>
 
 1. User vào **homepage**.
 2. User **tìm sản phẩm**, **duyệt qua rất nhiều sản phẩm**, có khi **mất 5 phút** để chọn, sau khi đã xem **nhiều sản phẩm**.
@@ -36,10 +34,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 ## 2. Bài toán: static data + KHOẢNG CÁCH VẬT LÝ
 
-```
-   User ở BẮC MỸ ──────────── internet, XUYÊN LỤC ĐỊA ────────────► Hệ thống ở CHÂU Á
-                              ⏳ LATENCY RẤT CAO
-```
+![Latency cao khi truy cập xuyên lục địa](images/16-02-cross-continent-latency.png)
+
+<sub>Nguồn Mermaid: [images/16-02-cross-continent-latency.mmd](images/16-02-cross-continent-latency.mmd)</sub>
 
 - Bản thân việc **truyền static data** đã là **thách thức lớn**.
 - Cộng thêm **khoảng cách vật lý** → vấn đề **lớn hơn rất rất nhiều**.
@@ -52,14 +49,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 ## 3. CDN là gì?
 
-```
-                      ┌─────── CDN NETWORK ───────┐
-   User Bắc Mỹ ──►  [Edge server Bắc Mỹ]          │
-   User châu Âu ──► [Edge server châu Âu]  ───────┼──► ORIGIN SERVER (hệ thống của ta, châu Á)
-   User châu Á ──►  [Edge server châu Á]          │
-                      └───────────────────────────┘
-        nhiệm vụ: CACHE dữ liệu từ origin server (nếu dữ liệu đó CACHEABLE)
-```
+![Mạng CDN với edge server và origin server](images/16-03-cdn-network.png)
+
+<sub>Nguồn Mermaid: [images/16-03-cdn-network.mmd](images/16-03-cdn-network.mmd)</sub>
 
 - CDN về cơ bản có **rất nhiều server** đặt **ở mỗi châu lục** và **nhiều quốc gia**.
 - **Nhiệm vụ** của các server này: **cache mọi dữ liệu đi ra từ origin server**, **với điều kiện dữ liệu đó cacheable**.
@@ -71,13 +63,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 ### Cache miss: user đầu tiên
 
-```
-   User 1 (Bắc Mỹ) ──► CDN edge Bắc Mỹ: có ảnh sản phẩm? ❌ MISS
-                              │
-                              ▼  request tới ORIGIN (châu Á)
-                       Origin trả ảnh ──► CDN cache lại ──► User 1 tải ảnh từ server LOCAL
-                       ⏳ User 1 vẫn chịu NHIỀU latency (chờ CDN tải từ origin trước)
-```
+![CDN cache miss](images/16-04-cdn-cache-miss.png)
+
+<sub>Nguồn Mermaid: [images/16-04-cdn-cache-miss.mmd](images/16-04-cdn-cache-miss.mmd)</sub>
 
 - User **duyệt catalog**, xem **một sản phẩm**, mà **ảnh sản phẩm chưa có** trên **CDN cache server**.
 - → CDN **gửi request tới origin server** (hệ thống của ta), **lấy ảnh**, và user **tải ảnh từ server local**.
@@ -85,12 +73,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 ### Cache hit: user sau
 
-```
-   User 2 (Bắc Mỹ, lát sau, cùng sản phẩm) ──► CDN edge Bắc Mỹ: có ảnh? ✅ HIT
-                                                  │
-                                                  ▼
-                                          trả ảnh NGAY từ CDN local ──► latency TỐI THIỂU
-```
+![CDN cache hit](images/16-05-cdn-cache-hit.png)
+
+<sub>Nguồn Mermaid: [images/16-05-cdn-cache-hit.mmd](images/16-05-cdn-cache-hit.mmd)</sub>
 
 - **Một lúc sau**, **user khác** đến, xem **cùng sản phẩm**, cần **cùng ảnh**.
 - Nếu user này **ở Bắc Mỹ**, ảnh sẽ **đến từ CDN server local**, nơi **đã cache sẵn ảnh**. Đây là **cache hit**.
@@ -102,16 +87,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 Điểm **rất thú vị**: kể cả khi **cache miss**, CDN **vẫn tối ưu được một phần**, vì CDN server ở **Bắc Mỹ** khi tải ảnh từ server ở **châu Á** sẽ **dùng persistent connection**.
 
-```
-   KHÔNG có persistent connection:
-   miss ảnh SP1: [TCP handshake ⏳] [tải SP1]
-   miss ảnh SP2: [TCP handshake ⏳] [tải SP2]    ◄── mỗi lần đều mất 1 round trip xuyên lục địa
+![Persistent connection giữa CDN và origin](images/16-06-persistent-connection.png)
 
-   CÓ persistent connection (CDN Bắc Mỹ ⇄ Origin châu Á):
-   miss ảnh SP1: [TCP handshake ⏳] [tải SP1] ── connection GIỮ MỞ, không đóng ──┐
-   miss ảnh SP2:                    [tải SP2] ◄── DÙNG LẠI connection ────────────┘
-                                    ✅ tiết kiệm round trip tạo TCP connection
-```
+<sub>Nguồn Mermaid: [images/16-06-persistent-connection.mmd](images/16-06-persistent-connection.mmd)</sub>
 
 1. CDN server tải **ảnh sản phẩm 1** từ origin server → phải **tạo connection**, tức **một TCP connection**.
 2. Tải xong ảnh sản phẩm 1, vì đây là **persistent connection** nên nó **vẫn được giữ**, **không bị đóng**.
@@ -127,11 +105,9 @@ Giả sử một user truy cập **hệ thống e-commerce online**. Dữ liệu
 
 ## 6. CDN giảm tải cho backend
 
-```
-   KHÔNG có CDN:  mọi user ───────────────────────────► ORIGIN (gánh toàn bộ)
-   CÓ CDN:        user ──► CDN ── cache HIT ──► trả luôn (ORIGIN không bị chạm tới)
-                                └─ cache MISS ─► ORIGIN (chỉ phần nhỏ)
-```
+![Giảm tải origin nhờ CDN](images/16-07-origin-offload.png)
+
+<sub>Nguồn Mermaid: [images/16-07-origin-offload.mmd](images/16-07-origin-offload.mmd)</sub>
 
 - Mỗi khi **cache hit**, user **không phải truy cập origin server**. Dữ liệu đến từ **edge server**, tức **CDN server**.
 - → **Tải trên origin server giảm**, vì **nếu không có CDN** thì user **đã phải truy cập origin server**.

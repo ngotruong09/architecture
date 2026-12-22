@@ -33,15 +33,9 @@ Hệ thống xác định client này **được truy cập**:
 
 ## 3. So sánh
 
-```
-   👤 User ──► ① AUTHENTICATION ──────────────► ② AUTHORIZATION ─────────────► Truy cập
-                "Bạn là ai?"                     "Bạn được làm gì?"
-                • ID do hệ thống cấp             • Chức năng nào?
-                • Tên, tổ chức, ...              • Service nào?
-                ✅ "Đây là An, phòng Kế toán"     • Dữ liệu nào?
-                                                 ✅ "An được XEM báo cáo,
-                                                     KHÔNG được SỬA lương"
-```
+![Authentication rồi Authorization](images/16-01-authn-then-authz.png)
+
+<sub>Nguồn Mermaid: [images/16-01-authn-then-authz.mmd](images/16-01-authn-then-authz.mmd)</sub>
 
 | | **Authentication** (AuthN) | **Authorization** (AuthZ) |
 |---|---|---|

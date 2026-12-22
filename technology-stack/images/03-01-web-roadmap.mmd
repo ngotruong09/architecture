@@ -1,0 +1,10 @@
+flowchart TB
+  wa["WEB APPLICATIONS"]
+  a["<b>① STATIC CONTENT</b><br/>• Apache Web Server<br/>• Nginx<br/>• Cloud storage"]
+  b["<b>② DYNAMIC CONTENT</b><br/>• Java web containers<br/>(Jetty / Tomcat)<br/>• Spring Boot (dùng<br/>embedded container)"]
+  c["<b>③ SO SÁNH</b><br/>Jetty vs Node.js<br/>⭐ QUYẾT ĐỊNH CHÍNH"]
+  d["<b>④ CONTENT CACHING</b><br/>• Nginx (đằng nào<br/>cũng dùng làm<br/>reverse proxy)<br/>• (Varnish Cache)"]
+  e["<b>⑤ CONTENT DISTRIBUTION</b><br/>• CDN"]
+  wa --> a & b & c & d & e
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class c warn

@@ -1,0 +1,14 @@
+flowchart TB
+  all["<b>TOÀN BỘ DỮ LIỆU TRONG ELASTICSEARCH: có thể tới PETABYTE</b><br/>████████████████████████████████████████████████████████████"]
+  sm["KẾT QUẢ MỖI LẦN TÌM: một phần RẤT NHỎ"]
+  ok["✓ hợp Elasticsearch"]
+  bg["KẾT QUẢ ≈ cỡ toàn bộ dữ liệu"]
+  no["✗ KHÔNG hợp Elasticsearch (→ Hadoop)"]
+  sm -->|"▲"| all
+  sm --> ok
+  all ~~~ bg
+  bg --> no
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class ok good
+  class no bad

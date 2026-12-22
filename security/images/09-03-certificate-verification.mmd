@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph EX["Trao đổi"]
+    direction LR
+    c["CLIENT (browser)"] -->|"kết nối an toàn (HTTPS)"| w["WEBSITE của Mario"]
+    w -->|"📜 CERTIFICATE (tải về máy client)"| c
+  end
+  s1["① Xem certificate do CA nào ký"]
+  s2["② Lấy 🔓 PUBLIC KEY của CA đó ── từ kho Root CA cài sẵn trong HỆ ĐIỀU HÀNH"]
+  s3["③ Giải mã chữ ký CA ⇒ HASH B"]
+  s4["④ Tự tính hash(định danh + thời hạn + public key) ⇒ HASH A"]
+  s5{"⑤ HASH A == HASH B ?"}
+  ok["⇒ thông tin trong certificate ĐÚNG như CA đã xác nhận<br/>⇒ TIN CA ⇒ TIN certificate ⇒ TIN public key thuộc về Mario<br/>⇒ kiểm tra thêm: website đang kết nối có KHỚP thông tin trong cert?"]
+  bad["⇒ certificate bị giả mạo/sửa đổi ⇒ ⚠️ CẢNH BÁO"]
+  EX --> s1 --> s2 --> s3 --> s4 --> s5
+  s5 -->|"✅ Khớp"| ok
+  s5 -->|"❌ Không khớp"| bad
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class ok good
+  class bad bad

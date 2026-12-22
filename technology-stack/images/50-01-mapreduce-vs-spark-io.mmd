@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph H["HADOOP MAPREDUCE"]
+    direction LR
+    hd1[("ĐĨA<br/>(HDFS)")] -->|"(1) ĐỌC"| hm["MAP<br/>(RAM)"] -->|"(2) GHI"| hd2[("ĐĨA<br/>(data node)")] -->|"(3) ĐỌC"| hr["REDUCE<br/>(RAM)"] -->|"(4) GHI"| hd3[("ĐĨA<br/>(HDFS)")]
+  end
+  hn["══► 4 thao tác I/O ĐĨA"]
+  subgraph S["APACHE SPARK"]
+    direction LR
+    sd1[("ĐĨA<br/>(HDFS)")] -->|"(1) ĐỌC"| sm["MAP<br/>(RAM)"] ==>|"giữ KẾT QUẢ trong BỘ NHỚ<br/>(shuffle cấu trúc bộ nhớ)"| sr["REDUCE<br/>(RAM)"] -->|"(2) GHI"| sd2[("ĐĨA<br/>(HDFS)")]
+  end
+  sn["══► chỉ 2 thao tác I/O ĐĨA (đầu vào + đầu ra)"]
+  H ~~~ hn
+  hn ~~~ S
+  S ~~~ sn
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class hn bad
+  class sn good

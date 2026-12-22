@@ -6,18 +6,9 @@
 
 ## 1. Bức tranh tổng thể
 
-```
-                              XÂY DỰNG SERVICES
-                                      │
-   ┌──────────────┬───────────────────┼─────────────────────┬────────────────────┐
-   ▼              ▼                   ▼                     ▼                    ▼
- WEB           OBJECT            ASYNCHRONOUS          DEPLOYMENT           SERVICE MESH
- CONTAINERS    CACHING           MESSAGING             (microservices)
- ⏭ giống web   ✅ Memcached      ✅ RabbitMQ           → Kubernetes         Netflix, Istio
-   app, không  ✅ Redis          ✅ Kafka              ⏭ module            ⏳ CHƯA có,
-   nhắc lại                      ✅ Redis (trường        Deployment           sẽ bổ sung
-                                    hợp đặc biệt)                             sau
-```
+![Lộ trình sản phẩm xây dựng services](images/18-01-services-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/18-01-services-roadmap.mmd](images/18-01-services-roadmap.mmd)</sub>
 
 | Thành phần | Sản phẩm | Trạng thái trong module |
 |---|---|---|

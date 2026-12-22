@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant C as Client (có cert + private key)
+  participant S as Server
+  C->>S: ① Certificate (public key, CA ký)
+  Note over S: kiểm tra: CA có đáng tin?
+  C->>S: ② Dữ liệu được KÝ bằng private key của client
+  Note over S: dùng public key trong cert<br/>để kiểm tra chữ ký
+  Note over C,S: ✅ Server biết được 2 điều:<br/>(a) Client có cert do CA mà server tin cấp<br/>(b) Client đang giữ private key tương ứng

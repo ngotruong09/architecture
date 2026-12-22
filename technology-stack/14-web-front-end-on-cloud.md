@@ -28,14 +28,9 @@ Lên cloud, ta có **các dịch vụ được quản lý sẵn (managed service
 
 ### Triển khai toàn cầu
 
-```
-        ┌──────── GLOBAL NETWORK của nhà cung cấp cloud ────────┐
-        │                                                       │
-   CHÂU MỸ ◄──────────────── CHÂU Á (region deploy) ──────────► CHÂU ÂU
-   (khách hàng)                                                (khách hàng)
-        │                                                       │
-        └──── giải pháp cloud giúp phục vụ HIỆU QUẢ khách ở xa ──┘
-```
+![Global network của nhà cung cấp cloud](images/14-01-global-network.png)
+
+<sub>Nguồn Mermaid: [images/14-01-global-network.mmd](images/14-01-global-network.mmd)</sub>
 
 - **Deploy ở bất cứ đâu** trên thế giới: **châu Á**, **châu Âu**, **châu Mỹ**, tùy ý. Thực tế còn **deploy được ở nhiều nơi cùng lúc**.
 - Giả sử deploy ở **một region** (vd **châu Á**) nhưng **khách hàng toàn cầu**, cần **phục vụ hiệu quả** cả khách **ở châu Âu và châu Mỹ** → **trên cloud có sẵn giải pháp** làm được việc đó.
@@ -50,33 +45,9 @@ Lên cloud, ta có **các dịch vụ được quản lý sẵn (managed service
 
 ## 3. Kiến trúc web front-end trên cloud
 
-```
-                                   DNS
-                       ┌────────────┴─────────────┐
-                       ▼                          ▼  (dynamic data không cần cache:
-                     CDN                             user kết nối THẲNG LB)
-            ┌──────────┴────────────┐             │
-            ▼ static                ▼ dynamic     │
-  ┌──────────────────┐     ┌─────────────────────┐│
-  │  CLOUD STORAGE   │     │  L7 LOAD BALANCER   │◄┘
-  │  (S3 / GCS)      │     │  (AWS ALB /         │
-  │  static content  │     │   Google external   │
-  └──────────────────┘     │   HTTP LB)          │
-            ▲              └──────────┬──────────┘
-            │  (CDN có thể đi THẲNG   │ route theo URL
-            │   tới storage, hoặc     ▼
-            │   qua load balancer)  ┌──────────────────────────────────┐
-                                    │  WEB APPLICATION                 │
-                                    │  (Elastic Beanstalk / App Engine)│
-                                    └──────────────┬───────────────────┘
-                                                   ▼
-                                    ┌──────────────────────────────────┐
-                                    │  INTERNAL LB (ALB / NLB /        │
-                                    │  Google internal HTTP LB / NLB)  │
-                                    └──────────────┬───────────────────┘
-                                                   ▼
-                                           INTERNAL SERVICES
-```
+![Kiến trúc web front-end trên cloud](images/14-02-cloud-front-end-arch.png)
+
+<sub>Nguồn Mermaid: [images/14-02-cloud-front-end-arch.mmd](images/14-02-cloud-front-end-arch.mmd)</sub>
 
 Bài này **điểm qua ngắn gọn** các giải pháp; **một số** sẽ được **bàn kỹ hơn** ở các bài sau.
 
@@ -107,12 +78,9 @@ Bài này **điểm qua ngắn gọn** các giải pháp; **một số** sẽ đ
 
 ### Tính năng hấp dẫn ①: Health check
 
-```
-                         ┌──► Backend A, instance 1  ✅ alive  ──► nhận request
-   LOAD BALANCER ────────┼──► Backend A, instance 2  ❌ dead   ──► KHÔNG route tới
-   (health check theo    ├──► Backend B, instance 1  ✅ alive  ──► nhận request
-    tiêu chí ta đặt)     └──► Backend B, instance 2  ✅ alive  ──► nhận request
-```
+![Load balancer health check các backend](images/14-03-lb-health-check.png)
+
+<sub>Nguồn Mermaid: [images/14-03-lb-health-check.mmd](images/14-03-lb-health-check.mmd)</sub>
 
 - Cloud có **nhiều loại load balancer**, đi kèm **rất nhiều tính năng hấp dẫn**.
 - Có thể **cấu hình health check** tới backend, kiểm tra **backend còn sống (alive) hay không**:

@@ -78,22 +78,9 @@ synchronized (objectB) { [ Code phần B ] }
 
 ### Ví dụ: ConcurrentHashMap trong Java
 
-```
-HashMap thường (không concurrent):
-┌─────────────────────────────────────────────────┐
-│ 🔒 MỘT GLOBAL LOCK cho toàn bộ                  │
-│ [b0][b1][b2][b3][b4][b5][b6][b7] ... [bN]       │
-└─────────────────────────────────────────────────┘
-→ Mọi thao tác ghi đều tranh nhau 1 lock
+![HashMap so với ConcurrentHashMap](images/22-02-hashmap-vs-concurrenthashmap.png)
 
-ConcurrentHashMap (Lock Striping):
-┌──────────────┬──────────────┬─────┬──────────────┐
-│ Partition 0  │ Partition 1  │ ... │ Partition 15 │
-│ 🔒 lock 0    │ 🔒 lock 1    │     │ 🔒 lock 15   │
-│ [b][b][b]... │ [b][b][b]... │     │ [b][b][b]... │
-└──────────────┴──────────────┴─────┴──────────────┘
-→ 16 lock nhỏ, thao tác ở partition khác nhau KHÔNG chặn nhau
-```
+<sub>Nguồn Mermaid: [images/22-02-hashmap-vs-concurrenthashmap.mmd](images/22-02-hashmap-vs-concurrenthashmap.mmd)</sub>
 
 **Cơ chế:**
 1. ConcurrentHashMap có **rất nhiều bucket** (lớn có, nhỏ có).
@@ -154,15 +141,9 @@ Có **2 loại lock khác nhau**:
 
 **Luồng hoạt động:**
 
-```
-Thời gian ─────────────────────────────────────────────────────▶
+![Timeline Read-Write Lock](images/22-03-read-write-lock-timeline.png)
 
-Reader 1:  [══ đọc ══════]
-Reader 2:     [══ đọc ═══════]         ← nhiều reader ĐỒNG THỜI ✅
-Reader 3:        [══ đọc ═══]
-Writer 1:  chờ............chờ..........[██ ghi ██]   ← chờ TẤT CẢ reader xong
-Reader 4:                               chờ.......[══ đọc ══]  ← bị writer chặn
-```
+<sub>Nguồn Mermaid: [images/22-03-read-write-lock-timeline.mmd](images/22-03-read-write-lock-timeline.mmd)</sub>
 
 1. **Reader lấy read lock**, và **reader khác cũng lấy được** cùng lúc, nên **nhiều reader đọc đồng thời**.
 2. **Writer muốn lấy write lock** thì **phải chờ các reader đọc xong**.
@@ -197,21 +178,8 @@ Reader 4:                               chờ.......[══ đọc ══]  ← 
 
 ## Tóm tắt
 
-```
-Giảm Lock Contention
-│
-├── A. Giảm thời gian / phạm vi giữ lock
-│     ├── 1. Đưa code thừa ra khỏi lock (đặc biệt: KHÔNG log/I/O trong lock)
-│     ├── 2. Lock Splitting → 1 lock thô → nhiều lock mịn trên object khác nhau
-│     └── 3. Lock Striping  → chia data structure thành partition, mỗi partition 1 lock
-│                             (ConcurrentHashMap: 16 partition → tối đa ~16×)
-│
-└── B. Cơ chế không cần exclusive lock
-      ├── 4. Compare-and-Swap (optimistic) → bài sau
-      └── 5. Read-Write Lock
-              ├── Read lock: chia sẻ, nhiều reader cùng lúc
-              ├── Write lock: độc quyền, chờ reader xong
-              └── Tốt cho: nhiều reader, ít writer
-```
+![Tóm tắt cách giảm Lock Contention](images/22-04-reduce-lock-contention.png)
+
+<sub>Nguồn Mermaid: [images/22-04-reduce-lock-contention.mmd](images/22-04-reduce-lock-contention.mmd)</sub>
 
 > 💡 **Ý chính:** Muốn giảm contention do lock thì **giảm độ thô (granularity) của lock**. Lượng code mà lock bảo vệ **càng nhỏ càng tốt**: đưa code thừa ra ngoài (**tuyệt đối không ghi log hay làm I/O trong lock**), **tách lock** (lock splitting), **chia lock theo phân vùng** (lock striping như ConcurrentHashMap). Đồng thời, **ưu tiên các cơ chế không cần exclusive lock**: **Read-Write Lock** cho kịch bản đọc nhiều ghi ít, và **Compare-and-Swap** (sẽ học sau khi tìm hiểu pessimistic và optimistic locking).

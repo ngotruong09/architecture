@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant A as Thread A
+  participant DB as quantity
+  participant B as Thread B
+  A->>DB: đọc: quantity = 500
+  B->>DB: đọc: quantity = 500
+  B->>DB: ghi: quantity = 499 ✅
+  A->>DB: ghi: quantity = 499 ❌ GHI ĐÈ thay đổi của B!
+  Note over A,B: Đúng ra phải là 498 → MẤT 1 cập nhật (lost update)

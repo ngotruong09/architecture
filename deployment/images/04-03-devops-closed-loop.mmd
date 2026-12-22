@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph LOOP["VÒNG KHÉP KÍN"]
+    direction LR
+    dev["<b>DEV</b>"]
+    ops["<b>OPS</b>"]
+    p["<b>PHÁT TRIỂN (tự động)</b><br/>develop → test → package → ship"]
+    v["<b>VẬN HÀNH (tự động)</b><br/>deploy → log → monitor → scale → failover → rollback"]
+    dev --> p --> ops
+    ops --> v
+    ops -->|"phản hồi lỗi"| dev
+  end

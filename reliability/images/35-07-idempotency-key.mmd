@@ -1,0 +1,9 @@
+flowchart LR
+  c1["Client"] -->|"request (id = REQ-123)"| i1["Inst 1"] --> d1["DB: ghi thay đổi + lưu 'REQ-123 đã xử lý'"] --> x["💥 sập"]
+  c2["Client"] -->|"RETRY (id = REQ-123)"| i2["Inst 2"] --> chk{"kiểm tra DB: 'REQ-123' đã tồn tại?"}
+  chk -->|"CÓ"| y["KHÔNG làm lại, trả 'đã xử lý rồi' ✅"]
+  chk -->|"CHƯA"| n["xử lý bình thường"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class y good
+  class x bad

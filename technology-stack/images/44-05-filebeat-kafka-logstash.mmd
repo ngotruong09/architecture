@@ -1,0 +1,3 @@
+flowchart LR
+  fb["Filebeat"] --> k[("KAFKA (message nằm chờ)")]
+  k -->|"pull theo tốc độ Elasticsearch chịu được"| ls["Logstash"] --> es[("Elasticsearch")]

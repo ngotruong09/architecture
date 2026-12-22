@@ -13,15 +13,9 @@ Timeout áp dụng cho **các thành phần client**:
 | **User Interface** | Web/mobile app gọi service |
 | **Service client** | Một service mà **bản thân nó là service**, nhưng **gọi sang service khác** |
 
-```
-  ┌──────────┐        ┌─────────────┐        ┌────────────┐
-  │    UI    │ ─────► │  Service A  │ ─────► │ Service B1 │
-  │ (client) │        │ (vừa là     │ ─────► │ Service B2 │
-  └──────────┘        │  service,   │ ─────► │ Service B3 │
-                      │  vừa là     │        └────────────┘
-                      │  client)    │
-                      └─────────────┘
-```
+![UI gọi Service A, Service A gọi B1, B2, B3](images/34-01-ui-service-a-b.png)
+
+<sub>Nguồn Mermaid: [images/34-01-ui-service-a-b.mmd](images/34-01-ui-service-a-b.mmd)</sub>
 
 - UI gọi Service A. Service A lại gọi B1, B2, B3.
 - Vì vậy **Service A trở thành service client** của B1, B2, B3.
@@ -74,10 +68,9 @@ Giả sử luôn có **50% request cần gọi B1**:
 
 ### Hệ quả: Cascading Failure (lỗi dây chuyền)
 
-```
-  B1 chậm  ──►  A cạn thread, ngừng phản hồi  ──►  UI (và mọi client của A) cũng treo
-   (1 service)        (lỗi lan lên)                       (lỗi lan tiếp)
-```
+![Lỗi lan truyền từ B1 lên A và UI](images/34-02-cascading-failure.png)
+
+<sub>Nguồn Mermaid: [images/34-02-cascading-failure.mmd](images/34-02-cascading-failure.mmd)</sub>
 
 > Một service **chậm** ở tầng dưới kéo sập **service gọi nó**, rồi lan tiếp lên trên. Đó là **cascading failure**.
 
@@ -89,10 +82,9 @@ Giả sử luôn có **50% request cần gọi B1**:
   - Sau khoảng thời gian đó, A **bỏ chờ** và **giải phóng thread**.
   - Request liên quan tới B1 nhận lỗi hoặc phản hồi thay thế, nhưng **A vẫn sống**, và các request tới B2, B3 vẫn được phục vụ.
 
-```
-  KHÔNG timeout:   A ──gọi──► B1 (chậm) .......... chờ mãi ........... ❌ thread kẹt vĩnh viễn
-  CÓ timeout 2s:   A ──gọi──► B1 (chậm) ..2s.. ⏰ hủy ──► thread được giải phóng ✅
-```
+![Có và không có timeout](images/34-03-with-without-timeout.png)
+
+<sub>Nguồn Mermaid: [images/34-03-with-without-timeout.mmd](images/34-03-with-without-timeout.mmd)</sub>
 
 👉 **Timeout ngăn một service trở nên hoàn toàn không khả dụng.**
 

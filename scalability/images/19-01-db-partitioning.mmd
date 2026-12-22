@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph before["TRƯỚC:"]
+    db[("Order DB (1 máy)<br/>← quá tải")]
+  end
+  subgraph after["SAU: gộp lại = toàn bộ Order data"]
+    direction LR
+    n1[("Node 1<br/>(1 phần data)")]
+    n2[("Node 2<br/>(1 phần data)")]
+    n3[("Node 3<br/>(1 phần data)")]
+    n1 ~~~ n2 ~~~ n3
+  end
+  before ==> after
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class db bad
+  class n1,n2,n3 good

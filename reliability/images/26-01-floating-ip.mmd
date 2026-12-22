@@ -1,0 +1,4 @@
+flowchart TB
+  dns["DNS: app.example.com → 10.0.0.100 (Floating IP)"] --> c["Client"]
+  c -->|"gửi tới 10.0.0.100"| p["<b>PRIMARY</b><br/>IP riêng 10.0.0.11<br/>+ Floating 10.0.0.100"]
+  p <-->|"heartbeat<br/>(kết nối trực tiếp)"| s["<b>STANDBY</b><br/>IP riêng 10.0.0.12"]

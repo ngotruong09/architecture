@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph NO["KHÔNG có CDN:"]
+    direction LR
+    u1["mọi user"] --> o1["ORIGIN (gánh toàn bộ)"]
+  end
+  subgraph YES["CÓ CDN:"]
+    direction LR
+    u2["user"] --> c["CDN"]
+    c -->|"cache HIT"| r["trả luôn<br/>(ORIGIN không bị chạm tới)"]
+    c -->|"cache MISS"| o2["ORIGIN (chỉ phần nhỏ)"]
+  end
+  NO ~~~ YES
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class o1 bad
+  class r good

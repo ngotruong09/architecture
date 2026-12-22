@@ -6,20 +6,9 @@
 
 ## Bức tranh tổng thể
 
-```
-   SERVICES / WEB APPS                                         ANALYTICS LAYER
-   ┌──────────────┐                                     ┌──────────────────────────────┐
-   │ service A ──►│ log ─┐                              │  LƯU TRỮ                     │
-   │ service B ──►│ log ─┼──► DI CHUYỂN DỮ LIỆU ──────► │  • Hadoop HDFS → MapReduce   │
-   │ service C ──►│ log ─┘    Logstash / Fluentd        │  • Elasticsearch → tìm nhanh │
-   └──────────────┘                │                    └──────────────────────────────┘
-                                   │ dữ liệu đến với THROUGHPUT CAO?
-                                   ▼
-                          ┌──────────────────┐
-                          │ KAFKA (buffer)   │──► rồi mới xử lý
-                          └──────────────────┘    (stream processing: chỉ bàn
-                                                   khái niệm + thách thức)
-```
+![Lộ trình analytics: di chuyển dữ liệu, lưu trữ, Kafka](images/42-01-analytics-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/42-01-analytics-roadmap.mmd](images/42-01-analytics-roadmap.mmd)</sub>
 
 ---
 

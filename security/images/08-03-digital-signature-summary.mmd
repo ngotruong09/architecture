@@ -1,0 +1,8 @@
+flowchart TB
+  h["Hashing (bài 07)"] -->|"phát hiện SỬA ĐỔI"| i["(integrity)"]
+  p["Private key mã hóa (bài 04)"] -->|"chứng minh AI tạo ra"| a["(authenticity, non-repudiation)"]
+  s["<b>CHỮ KÝ SỐ</b> = hash(tài liệu) + mã hóa hash bằng private key<br/>⇒ vừa nhẹ (chỉ ký vài chục byte hash thay vì cả file lớn)<br/>⇒ vừa đạt cả integrity + authenticity + non-repudiation"]
+  i --> s
+  a --> s
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class s good

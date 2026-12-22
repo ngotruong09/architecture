@@ -1,0 +1,12 @@
+flowchart TB
+  t["TTL = 5 phút, nhưng dữ liệu ở nguồn chỉ thay đổi MỖI 1 GIỜ"]
+  subgraph TL["Thời gian: 0' → 5' → 10' → 15' → 20' → ... → 60'"]
+    direction LR
+    a1["Cache: hết hạn"] --> a2["gọi nguồn"] --> a3["nạp lại CÙNG dữ liệu"] --> a4["hết hạn"] --> a5["gọi nguồn"] --> a6["..."]
+  end
+  n["▲ 12 lần gọi nguồn/giờ, trong khi chỉ cần 1 lần"]
+  t ~~~ TL ~~~ n
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class n bad
+  class a2,a5 warn

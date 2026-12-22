@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant B as Browser
+  participant M as 😈 MITM (giả làm bank.com)
+  participant R as bank.com thật
+  Note over B,R: ⚠️ NẾU KHÔNG XÁC MINH DANH TÍNH SERVER:
+  B->>M: "Tôi muốn vào bank.com"
+  M->>R: (chuyển tiếp)
+  M->>B: 🔓 public key CỦA KẺ XẤU
+  Note over B: Browser sinh symmetric key,<br/>mã hóa bằng public key của KẺ XẤU
+  B->>M: symmetric key (đã mã hóa)
+  Note over M: 😈 mở được! ⇒ đọc hết dữ liệu
+  M->>R: rồi chuyển tiếp cho bank.com thật (không ai hay biết)
+  Note over B,R: ⇒ Mã hóa hoàn hảo cũng VÔ NGHĨA nếu mã hóa cho NHẦM NGƯỜI.

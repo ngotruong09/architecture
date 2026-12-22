@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph TOP[" "]
+    direction LR
+    subgraph MEM["TẦNG BỘ NHỚ"]
+      t["Tablet #quot;com.a…com.h#quot;"] --> one["CHỈ 1 tablet server<br/>(1 bản duy nhất,<br/>mọi ghi vào ĐÂY)"]
+    end
+    subgraph DUR["TẦNG LƯU TRỮ BỀN (GFS)"]
+      rep[("NHIỀU bản sao (replicated)")]
+    end
+    one --> rep
+  end
+  subgraph CMP["So sánh"]
+    direction LR
+    c1["Cassandra / Dynamo (peer-to-peer, master-master):<br/>NHIỀU chỗ ghi"] --> c2["CÓ THỂ xung đột ghi"]
+    b1["Bigtable: mỗi tablet đúng 1 tablet server"] --> b2["KHÔNG có xung đột ghi"]
+  end
+  TOP ~~~ CMP
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c2 bad
+  class b2 good

@@ -1,0 +1,17 @@
+flowchart TB
+  n["Client của DATABASES = SERVICES<br/>Client của SERVICES = WEB APPLICATION<br/>Client của WEB APP = NGƯỜI DÙNG"]
+  subgraph CH[" "]
+    direction RL
+    db["DATABASES"]
+    sv["SERVICES"]
+    wa["WEB APP<br/>(WEB APPLICATION)"]
+    u["NGƯỜI DÙNG"]
+    sv -->|"client CỤC BỘ (local)"| db
+    wa -->|"client CỤC BỘ (local)"| sv
+    u -->|"KHÔNG cục bộ:<br/>ở KHOẢNG CÁCH XA,<br/>kết nối qua INTERNET"| wa
+  end
+  n ~~~ CH
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n note
+  class u bad

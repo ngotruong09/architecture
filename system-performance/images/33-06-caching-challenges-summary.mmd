@@ -1,0 +1,14 @@
+flowchart LR
+  root["<b>Thách thức của Caching</b>"]
+  m["Đo hiệu quả: CACHE HIT RATIO = Hits / (Hits + Misses)<br/>Cao → hiệu quả ✅ | Thấp → không hiệu quả ❌"]
+  h1["HẠN CHẾ 1: Limited Cache Space<br/>(memory đắt, không cache được hàng TB)"]
+  h2["HẠN CHẾ 2: Stale data / Cache inconsistency"]
+  root --> m & h1 & h2
+  h1 --> h11["Cache dữ liệu: READ-ONLY + TRUY CẬP NHIỀU<br/>vd: FMCG ✅ cache | hàng bán chậm ❌ không cache"] & h12["Ưu tiên object NHỎ (cache được nhiều object hơn)"]
+  h2 --> k1["Cách 1: Update/Delete cache khi update nguồn<br/>✅ cửa sổ không nhất quán rất hẹp (vài ms)<br/>❌ chỉ dùng với cache MÌNH KIỂM SOÁT (không dùng được với public cache)"]
+  h2 --> k2["Cách 2: TTL (≈ max-age trong HTTP)<br/>✅ dùng được với PUBLIC cache<br/>❌ phải chọn TTL tối ưu:"]
+  k2 --> k21["Quá cao → stale lâu (vd: TTL 1h, đổi mỗi 5' → stale ~55')"] & k22["Quá thấp → hit ratio giảm (vd: TTL 5', đổi mỗi 1h → gọi nguồn vô ích)"]
+  c["→ Không có cách hoàn hảo, phải tìm TRADE-OFF theo từng kịch bản"]
+  root ~~~ c
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class c warn

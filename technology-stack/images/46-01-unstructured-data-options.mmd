@@ -1,0 +1,11 @@
+flowchart LR
+  src["LOG / DỮ LIỆU KHÔNG CẤU TRÚC"] --> fs["(1) FILE STORAGE: lưu NGUYÊN là file"]
+  fs --> hd["HADOOP (bàn sau)"]
+  src --> ds["(2) DATA STORE"]
+  ds --> rd["RDBMS  ✗ (rõ ràng không hợp với unstructured data)"]
+  ds --> ns["NoSQL  ✓ (được thiết kế cho unstructured data)"]
+  ns --> es["<b>ELASTICSEARCH</b> (chưa bàn): document-oriented,<br/>chuyên FULL-TEXT SEARCH"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class rd bad
+  class ns good

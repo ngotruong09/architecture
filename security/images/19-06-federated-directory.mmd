@@ -1,0 +1,9 @@
+flowchart TB
+  top["Directory Server tổng (view<br/>thống nhất cho cả tổ chức)"]
+  subgraph DEPT["Mỗi phòng ban tự quản lý directory server của mình"]
+    direction LR
+    s["DS phòng<br/>Sales"]
+    i["DS phòng<br/>IT"]
+    h["DS phòng<br/>HR"]
+  end
+  top --> s & i & h

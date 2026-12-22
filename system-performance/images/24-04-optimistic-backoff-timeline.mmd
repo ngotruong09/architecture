@@ -1,0 +1,21 @@
+gantt
+  title Optimistic Locking — tồn kho 2, 3 thread
+  dateFormat x
+  axisFormat %s
+  section Thread 1
+  fetch : a1, 0, 2000
+  process : a2, 2000, 4000
+  🔒 UPDATE 2→1 ✅ COMMIT : crit, a3, 4000, 6000
+  section Thread 2
+  fetch : b1, 0, 2000
+  process : b2, 2000, 4000
+  ⏳ : done, b3, 4000, 6000
+  🔒 UPDATE 1→0 ✅ COMMIT : crit, b4, 6000, 8000
+  section Thread 3
+  fetch : c1, 0, 2000
+  process : c2, 2000, 4000
+  ⏳ ⏳ : done, c3, 4000, 8000
+  🔒 UPDATE 0→-1 ❌ : crit, c4, 8000, 10000
+  ↩️ fetch : c5, 10000, 12000
+  process : c6, 12000, 14000
+  ... ← LÀM LẠI TẤT CẢ : c7, 14000, 16000

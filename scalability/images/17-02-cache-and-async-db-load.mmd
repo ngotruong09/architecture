@@ -1,0 +1,10 @@
+flowchart LR
+  ca["Caching"]
+  ap["Async processing"]
+  subgraph db["Database"]
+    direction TB
+    r["giảm READ load<br/>→ dư năng lực cho WRITE load"]
+    w["làm phẳng WRITE load theo thời gian"]
+  end
+  ca --> r
+  ap --> w

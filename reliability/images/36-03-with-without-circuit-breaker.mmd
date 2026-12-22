@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph NO["KHÔNG circuit breaker:"]
+    direction TB
+    n1["Service A quá tải"] --> n2["client vẫn gọi"] --> n3["A càng quá tải"] --> n4["thread client kẹt (chờ timeout)"] --> n5["lỗi lan rộng"]
+  end
+  subgraph YES["CÓ circuit breaker:"]
+    direction TB
+    y1["Service A quá tải"] --> y2["OPEN: client ngừng gọi"] --> y3["A được 'thở' để hồi phục"] --> y4["client fail-fast + fallback"] --> y5["HALF-OPEN thử lại"] --> y6["CLOSED khi A ổn"]
+  end
+  NO ~~~ YES
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n5 bad
+  class y6 good

@@ -1,0 +1,9 @@
+flowchart TB
+  s1["Service-1"] --> q[["QUEUE (high availability)"]]
+  q -.- down["Service-2 đang SẬP ❌"]
+  q -->|"giữ message"| up["Service-2 sống lại ✅"]
+  up --> g["queue giao message"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class down bad
+  class up good

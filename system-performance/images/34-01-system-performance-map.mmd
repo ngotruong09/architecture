@@ -1,0 +1,12 @@
+flowchart LR
+  root["<b>SYSTEM PERFORMANCE</b>"]
+  a["1. NHẬN DIỆN vấn đề hiệu năng ── tìm nơi HÀNG ĐỢI REQUEST dồn ứ"]
+  b["2. ĐO LƯỜNG ── Latency, Throughput, Resource Saturation, Tail Latency"]
+  c["3. CẢI THIỆN LATENCY (serial request, từng request một)"]
+  d["4. CẢI THIỆN THROUGHPUT (concurrent request, nhiều request cùng lúc)"]
+  e["5. RESOURCE SATURATION ── tài nguyên bão hòa → thêm phần cứng"]
+  root --> a & b & c & d & e
+  c --> c1["Resource utilization: CPU, Network, Memory, Disk"] & c2["Caching: dữ liệu đọc nhiều + ít sửa → lấy từ cache"]
+  d --> d1["Giảm serialization → giảm lock contention<br/>(lock splitting, lock striping, compare-and-swap)"] & d2["Optimistic (contention thấp) vs Pessimistic (contention cao)"] & d3["Cẩn thận DEADLOCK"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class d3 warn

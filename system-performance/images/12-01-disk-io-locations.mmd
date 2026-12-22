@@ -1,0 +1,7 @@
+flowchart LR
+  br["Browser"] --> wa["Web App"] --> sv["Service"] --> db[("Database")]
+  wa --> d1[("Disk<br/>• Logging<br/>• Static content<br/>(JS/CSS/img)<br/>🔴 penalty CAO")]
+  sv --> d2[("Disk<br/>• Logging")]
+  db --> d3[("Disk<br/>• Logging<br/>• Đọc/ghi DỮ LIỆU<br/>🔴 penalty CAO")]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class d1,d3 bad

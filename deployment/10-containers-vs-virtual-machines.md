@@ -6,23 +6,9 @@
 
 ## 1. So sánh trực quan
 
-```
-        VIRTUAL MACHINE DEPLOYMENT                        CONTAINER DEPLOYMENT
-  ┌──────────────┐ ┌──────────────┐               ┌──────────────┐ ┌──────────────┐
-  │ Web App      │ │ Web App      │               │ Web App      │ │ Web App      │
-  │ Web container│ │ Web container│               │ Web container│ │ Web container│
-  │ JVM          │ │ JVM          │               │ JVM          │ │ JVM          │
-  │ ┌──────────┐ │ │ ┌──────────┐ │               │ System libs  │ │ System libs  │
-  │ │ GUEST OS │ │ │ │ GUEST OS │ │ ← nặng         │ (vd: Linux)  │ │ (vd: Linux)  │ ← KHÔNG có OS
-  │ └──────────┘ │ │ └──────────┘ │               └──────────────┘ └──────────────┘
-  └──────────────┘ └──────────────┘               ┌───────────────────────────────┐
-  ┌───────────────────────────────┐               │      Container Runtime        │
-  │      Hypervisor               │               ├───────────────────────────────┤
-  ├───────────────────────────────┤               │      Host OS                  │
-  │      Phần cứng                │               ├───────────────────────────────┤
-  └───────────────────────────────┘               │      Phần cứng                │
-                                                  └───────────────────────────────┘
-```
+![So sánh VM và container](images/10-01-vm-vs-container-stack.png)
+
+<sub>Nguồn Mermaid: [images/10-01-vm-vs-container-stack.mmd](images/10-01-vm-vs-container-stack.mmd)</sub>
 
 > Có thể coi **container** như **máy ảo hạng nhẹ (lightweight virtual machine)**. Về ý tưởng chúng giống VM, nhưng có **những khác biệt đáng kể**, và chính những khác biệt đó khiến ta **dùng container thay cho VM**.
 
@@ -37,12 +23,9 @@
 | Chứa gì | **Cả hệ điều hành (guest OS)** | **Không có guest OS**, chỉ có **thư viện hệ thống** của OS đó |
 | Kích thước | **Rất nặng** | **Rất nhẹ** |
 
-```
-  VM:         [máy đang chạy + app] ──dump toàn bộ──► VM image (có cả OS)
+![Cách tạo VM image và container image](images/10-02-vm-vs-container-image.png)
 
-  Container:  [file CHỈ DẪN] ──docker build──► container image (chỉ thư viện hệ thống + app)
-              (bài sau sẽ xem chi tiết)
-```
+<sub>Nguồn Mermaid: [images/10-02-vm-vs-container-image.mmd](images/10-02-vm-vs-container-image.mmd)</sub>
 
 > ✅ **Điểm cộng lớn:** tạo container image **không cần máy chủ đang chạy** như VM. Chỉ cần **viết chỉ dẫn**.
 

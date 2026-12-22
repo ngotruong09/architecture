@@ -8,29 +8,9 @@
 
 Ngữ cảnh: một **client** dùng **trình duyệt** để đăng nhập vào hệ thống e-commerce.
 
-```
- Browser               Web Application              Auth Service           DB / LDAP
-    │                        │                           │                     │
- ①  │ POST /login            │                           │                     │
-    │ (HTML form:            │                           │                     │
-    │  username, password)   │                           │                     │
-    │───────────────────────►│                           │                     │
-    │                        │ ② HTTP + header           │                     │
-    │                        │ Authorization: Basic ...  │                     │
-    │                        │──────────────────────────►│ ③ lấy thông tin user │
-    │                        │                           │────────────────────►│
-    │                        │                           │◄────────────────────│
-    │                        │                           │ ④ so khớp password, │
-    │                        │                           │    xác định role    │
-    │                        │◄──────────────────────────│                     │
-    │                        │  ⑤ kết quả: OK / thất bại  │                     │
-    │                        │                           │                     │
-    │                        │ ⑥ nếu OK: tạo SESSION ID   │                     │
-    │                        │   và lưu session object   │                     │
-    │ ⑦ Set-Cookie:          │                           │                     │
-    │   SESSIONID=abc123     │                           │                     │
-    │◄───────────────────────│                           │                     │
-```
+![Luồng đăng nhập stateful: Browser → Web App → Auth Service → DB/LDAP, trả về SESSIONID](images/20-01-stateful-login-flow.png)
+
+<sub>Nguồn Mermaid: [images/20-01-stateful-login-flow.mmd](images/20-01-stateful-login-flow.mmd)</sub>
 
 **Từng bước:**
 
@@ -55,18 +35,9 @@ Ngữ cảnh: một **client** dùng **trình duyệt** để đăng nhập vào
 
 Mỗi người dùng đăng nhập sẽ tạo **một session trong bộ nhớ (memory)** của web app.
 
-```
-  Web App instance 1             Web App instance 2
- ┌───────────────────┐          ┌───────────────────┐
- │ session alice     │          │ session carol     │
- │ session bob       │          │ session dave      │
- │ session ...       │          │ session ...       │
- │ ▓▓▓▓▓▓▓▓▓▓▓▓ RAM! │          │                   │
- └───────────────────┘          └───────────────────┘
-        ▲                                ▲
-        │ alice phải luôn được route     │
-        │ về đúng instance 1             │
-```
+![Session nằm trong RAM của từng instance, alice phải luôn về instance 1](images/20-02-session-in-instance-ram.png)
+
+<sub>Nguồn Mermaid: [images/20-02-session-in-instance-ram.mmd](images/20-02-session-in-instance-ram.mmd)</sub>
 
 Khi có **quá nhiều người dùng**:
 1. **Phình bộ nhớ (memory bloating)**: web app sẽ sớm **hết RAM**, nên phải thêm instance.
@@ -78,22 +49,9 @@ Khi có **quá nhiều người dùng**:
 
 ## 3. Giải pháp khi chạy ở quy mô lớn: Session Cache dùng chung
 
-```
-                    ┌──────────────────────┐
-  Browser ─cookie──►│   Load Balancer      │   (không cần sticky session)
-  SESSIONID=abc123  └───┬──────────┬───────┘
-                        ▼          ▼
-                 ┌──────────┐ ┌──────────┐
-                 │ Web App 1│ │ Web App 2│  ... N instances (stateless)
-                 └────┬─────┘ └────┬─────┘
-                      │  get/put   │
-                      ▼            ▼
-                 ┌─────────────────────────┐
-                 │   SESSION CACHE (chung) │   ← scale riêng
-                 │   abc123 → {alice, role}│     (vd: Redis cluster)
-                 │   def456 → {bob,   role}│
-                 └─────────────────────────┘
-```
+![Load Balancer và các Web App stateless dùng chung Session Cache](images/20-03-shared-session-cache.png)
+
+<sub>Nguồn Mermaid: [images/20-03-shared-session-cache.mmd](images/20-03-shared-session-cache.mmd)</sub>
 
 - **Mọi instance** web app dùng **chung một cache** để lưu **session object**.
 - Không còn phải **route request về đúng instance**, vì instance nào cũng đọc được session.
@@ -109,21 +67,9 @@ Khi có **quá nhiều người dùng**:
 
 ## 4. Các request tiếp theo
 
-```
- Browser              Web App              Session Cache        Business Service
-    │                    │                       │               (Product, Order...)
-    │ GET /orders        │                       │                       │
-    │ Cookie: SESSIONID= │                       │                       │
-    │         abc123     │                       │                       │
-    │───────────────────►│ get(abc123)           │                       │
-    │                    │──────────────────────►│                       │
-    │                    │◄──────────────────────│                       │
-    │                    │ có session → user đã   │                       │
-    │                    │ được xác thực ✅        │                       │
-    │                    │ chuyển tiếp request ──────────────────────────►│
-    │                    │◄───────────────────────────────────────────────│
-    │◄───────────────────│                       │                       │
-```
+![Request có cookie SESSIONID được kiểm tra qua Session Cache rồi chuyển tiếp tới Business Service](images/20-04-session-request-flow.png)
+
+<sub>Nguồn Mermaid: [images/20-04-session-request-flow.mmd](images/20-04-session-request-flow.mmd)</sub>
 
 1. Client gửi request kèm **session ID trong cookie**.
 2. Web app dùng session ID để **lấy session** từ **session cache**.
@@ -143,18 +89,9 @@ Khi có **quá nhiều người dùng**:
 
 ### ❌ Hạn chế 2: Xác thực bị **tập trung hoàn toàn**
 
-```
-                  ┌──────────────────────────┐
-  Client ────────►│ Web App (giữ session)    │────► Product Service
-                  │  = CỬA DUY NHẤT để        │────► Order Service
-                  │    xác thực              │────► ...
-                  └──────────────────────────┘
-                              ▲
-  Client ──── X ──────────────┼────────────────────► Order Service (gọi trực tiếp)
-            không được!       │
-                       Service không tự xác thực được
-                       vì không có session
-```
+![Web App giữ session là cửa xác thực duy nhất, client không gọi thẳng service được](images/20-05-web-app-single-auth-door.png)
+
+<sub>Nguồn Mermaid: [images/20-05-web-app-single-auth-door.mmd](images/20-05-web-app-single-auth-door.mmd)</sub>
 
 - **Mọi request** tới **bất kỳ service nào** đều phải **đi qua web app**, nơi giữ session.
 - Nếu muốn **gọi thẳng một service** (vì lý do nào đó) thì **không được**, vì cách **duy nhất** để xác thực request là đi qua web app.
@@ -163,12 +100,9 @@ Khi có **quá nhiều người dùng**:
 
 ### ✅ Ưu điểm: **thu hồi (revoke) session rất dễ**
 
-```
-  Session ID abc123 bị lộ!
-           │
-           ▼
-   Session Cache: DELETE abc123   →  ngay lập tức, request với abc123 bị từ chối ✅
-```
+![Thu hồi session bị lộ bằng cách xóa khỏi Session Cache](images/20-06-revoke-session.png)
+
+<sub>Nguồn Mermaid: [images/20-06-revoke-session.mmd](images/20-06-revoke-session.mmd)</sub>
 
 - Nếu **session ID bị lộ** (compromised) và cần **thu hồi quyền** của client đó, chỉ cần **xóa session** khỏi cache.
 - Rất tốt khi cần **revoke session vì bất kỳ lý do gì**: đăng xuất, đổi password, khóa tài khoản, nghi bị tấn công…

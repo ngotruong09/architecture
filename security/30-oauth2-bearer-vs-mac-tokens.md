@@ -28,13 +28,9 @@ Sau khi client được authorize (ví dụ qua [Password Flow](28-oauth2-passwo
 
 ### 1.2. Bản chất: vé **không ghi tên**
 
-```
-   ┌───────────────────────────┐
-   │   🎬  VÉ XEM PHIM          │     • Không ghi tên ai
-   │   Rạp 3 — Ghế G12          │     • AI cầm vé cũng vào được
-   │   20:00                    │     • Mất vé = người nhặt được vào thay bạn
-   └───────────────────────────┘
-```
+![Ví dụ vé xem phim cho Bearer token](images/30-01-movie-ticket-bearer.png)
+
+<sub>Nguồn Mermaid: [images/30-01-movie-ticket-bearer.mmd](images/30-01-movie-ticket-bearer.mmd)</sub>
 
 - Access token kiểu Bearer **giống một tấm vé không ghi tên** người hoặc thực thể sẽ dùng nó.
 - Giống **vé xem phim**: **ai cũng mua được**, và **ai cầm vé** cũng **vào được rạp**.
@@ -62,13 +58,9 @@ Authorization: Bearer mF_9.B5f-4.1JqM
 
 ### 2.1. Holder-of-the-key: vé **ghi tên** người dùng
 
-```
-   ┌──────────────────────────────────┐
-   │  ✈️  BOARDING PASS                │     • GHI TÊN hành khách
-   │  Passenger: NGUYEN VAN A          │     • Lên máy bay phải XUẤT TRÌNH
-   │  Flight VN123  HAN → SGN          │       giấy tờ tùy thân (hộ chiếu…)
-   └──────────────────────────────────┘     • Người khác nhặt được vé cũng không dùng được
-```
+![Ví dụ boarding pass cho MAC token](images/30-02-boarding-pass-mac.png)
+
+<sub>Nguồn Mermaid: [images/30-02-boarding-pass-mac.mmd](images/30-02-boarding-pass-mac.mmd)</sub>
 
 - MAC token còn được gọi là **holder-of-the-key token**: token **được cấp cho một đối tượng cụ thể**.
 - Giống **vé máy bay**: vé **ghi tên hành khách**. Khi dùng vé, hành khách phải **chứng minh danh tính** (hộ chiếu hoặc giấy tờ khác), để cho thấy **vé thực sự được cấp cho chính người đang dùng nó**.
@@ -82,26 +74,9 @@ Authorization: Bearer mF_9.B5f-4.1JqM
 
 ### 2.3. Cách hoạt động
 
-```
- ① Client ──TLS (BẮT BUỘC)──► Authorization Server: xin token
-   Client ◄──TLS──────────── {
-                                "access_token":  "<token MÃ HÓA, chứa MAC key bên trong>",
-                                "token_type":    "mac",
-                                "expires_in":    3600,
-                                "refresh_token": "8xLOxBtZp8",
-                                "mac_key":       "adijq39jdlaska9asud",   ← KHÓA ĐỐI XỨNG
-                                "mac_algorithm": "hmac-sha-256"           ← thuật toán
-                              }
+![Luồng MAC token: cấp mac_key, ký request, Resource Server kiểm tra MAC](images/30-03-mac-token-flow.png)
 
- ② Client ──(có thể KHÔNG cần TLS)──► Resource Server
-      gửi: access_token (đã mã hóa) + request + MAC(request, mac_key)
-
- ③ Resource Server:
-      • GIẢI MÃ access_token bằng "token encryption key" (thỏa thuận với Auth Server)
-        → lấy ra mac_key
-      • tự tính MAC(request, mac_key), so với MAC client gửi
-      • khớp → dữ liệu toàn vẹn ✅ + đúng client được cấp token ✅
-```
+<sub>Nguồn Mermaid: [images/30-03-mac-token-flow.mmd](images/30-03-mac-token-flow.mmd)</sub>
 
 **Bước ①: lấy token (bắt buộc TLS)**
 - Authorization Server trả về: access token, **token type = MAC**, thời gian hết hạn, refresh token, và **MAC key**. **MAC key chính là một khóa đối xứng** ([bài 03](03-symmetric-key-encryption.md)) dành cho client.
@@ -122,16 +97,9 @@ Authorization: Bearer mF_9.B5f-4.1JqM
   - nhưng **thực tế hơn** là **cặp public/private key** giữa hai server ([bài 04](04-public-key-encryption.md)).
 - Resource Server **giải mã token**, lấy ra **khóa đối xứng**.
 
-```
-            mac_key (trong response, qua TLS)
-  Auth Server ─────────────────────────────────► Client
-       │                                           │
-       │ mac_key nhúng trong access_token          │ gửi access_token (mã hóa)
-       │ (mã hóa bằng token encryption key)        ▼
-       └───────────────────────────────────► Resource Server
-                                              giải mã → lấy mac_key
-  → Client và Resource Server cùng có mac_key để trao đổi với nhau
-```
+![Phân phối mac_key tới Client và Resource Server](images/30-04-mac-key-distribution.png)
+
+<sub>Nguồn Mermaid: [images/30-04-mac-key-distribution.mmd](images/30-04-mac-key-distribution.mmd)</sub>
 
 ### 2.4. Vì sao MAC token "không cần TLS" còn Bearer thì bắt buộc?
 

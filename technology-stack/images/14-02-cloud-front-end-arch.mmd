@@ -1,0 +1,15 @@
+flowchart TB
+  dns["DNS"]
+  cdn["CDN"]
+  st[("CLOUD STORAGE<br/>(S3 / GCS)<br/>static content")]
+  lb["L7 LOAD BALANCER<br/>(AWS ALB /<br/>Google external<br/>HTTP LB)"]
+  wa["WEB APPLICATION<br/>(Elastic Beanstalk / App Engine)"]
+  ilb["INTERNAL LB (ALB / NLB /<br/>Google internal HTTP LB / NLB)"]
+  is["INTERNAL SERVICES"]
+  dns --> cdn
+  dns -->|"(dynamic data không cần cache:<br/>user kết nối THẲNG LB)"| lb
+  cdn -->|"static"| st
+  cdn -->|"dynamic"| lb
+  lb -.->|"(CDN có thể đi THẲNG tới storage,<br/>hoặc qua load balancer)"| st
+  lb -->|"route theo URL"| wa
+  wa --> ilb --> is

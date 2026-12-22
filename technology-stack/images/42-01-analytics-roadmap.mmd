@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph SV["SERVICES / WEB APPS"]
+    a["service A"]
+    b["service B"]
+    c["service C"]
+  end
+  mv["<b>DI CHUYỂN DỮ LIỆU</b><br/>Logstash / Fluentd"]
+  subgraph AL["ANALYTICS LAYER"]
+    lt[("<b>LƯU TRỮ</b><br/>• Hadoop HDFS → MapReduce<br/>• Elasticsearch → tìm nhanh")]
+  end
+  a -->|"log"| mv
+  b -->|"log"| mv
+  c -->|"log"| mv
+  mv --> lt
+  mv -->|"dữ liệu đến với THROUGHPUT CAO?"| k["<b>KAFKA (buffer)</b>"]
+  k --> nx["rồi mới xử lý<br/>(stream processing: chỉ bàn<br/>khái niệm + thách thức)"]

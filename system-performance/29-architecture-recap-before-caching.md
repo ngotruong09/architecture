@@ -6,25 +6,9 @@ Trước khi đi tiếp với **caching**, bài này **nhìn lại kiến trúc 
 
 ## Bức tranh tổng thể
 
-```
-┌──────────┐     ┌──────────────────────┐     ┌──────────────────────┐     ┌──────────────────────┐
-│ Browser  │────▶│   Web Application    │────▶│      Services        │────▶│      Database        │
-└──────────┘     │                      │     │                      │     │                      │
-                 │ • Persistent conn.   │     │ • Thread pool        │     │ • Query optimization │
-                 │ • Response compress. │     │ • DB connection pool │     │ • Normalization /    │
-                 │ • Efficient encoding │     │ • Efficient locking  │     │   Denormalization    │
-                 │ • Thread pool        │     │   (optimistic /      │     │ • Indexing           │
-                 │ • Connection pool    │     │    pessimistic)      │     │                      │
-                 │                      │     │ • Async logging      │     │ ┌──────────────────┐ │
-                 │ ┌──────────────────┐ │     │ • Sequential &       │     │ │ Buffer cache     │ │
-                 │ │ Static content   │ │     │   batch I/O          │     │ │ (DB tự quản lý)  │ │
-                 │ │ cache            │ │     │ ┌──────────────────┐ │     │ └──────────────────┘ │
-                 │ │ Session cache    │ │     │ │ Data cache       │ │     └──────────────────────┘
-                 │ │ SSL session cache│ │     │ └──────────────────┘ │
-                 │ └──────────────────┘ │     └──────────────────────┘
-                 └──────────────────────┘
-                   ▲ các phần cache sẽ được bàn trong phần Caching
-```
+![Recap kiến trúc và vị trí cache](images/29-01-architecture-recap.png)
+
+<sub>Nguồn Mermaid: [images/29-01-architecture-recap.mmd](images/29-01-architecture-recap.mmd)</sub>
 
 ---
 
@@ -88,14 +72,9 @@ Những thứ **có thể cache** ở từng tầng:
 
 ### SSL Session Caching (nhắc lại)
 
-```
-Không cache:  Client ══[gửi tham số SSL]══▶ Server   (lần 1)
-              Client ══[gửi tham số SSL]══▶ Server   (lần 2) ← lặp lại
-              Client ══[gửi tham số SSL]══▶ Server   (lần 3) ← lặp lại
+![SSL session cache](images/29-02-ssl-session-cache.png)
 
-Có cache:     Client ══[gửi tham số SSL]══▶ Server [nhớ tham số] (lần 1)
-              Client ─────────────────────▶ Server ✅ dùng lại    (lần 2, 3...)
-```
+<sub>Nguồn Mermaid: [images/29-02-ssl-session-cache.mmd](images/29-02-ssl-session-cache.mmd)</sub>
 
 - **Server nhớ** các tham số SSL đã thương lượng với client, nên **không phải truyền đi truyền lại**. *(Xem thêm [09](09-network-latency-approaches.md).)*
 
@@ -111,21 +90,8 @@ Các bài sau sẽ bàn:
 
 ## Tóm tắt
 
-```
-Recap kiến trúc
-│
-├── Web App:    persistent connection, compression, efficient encoding
-├── Pools:      BẮT BUỘC dùng thread pool + DB connection pool, kích thước tối ưu
-├── Concurrency: optimistic / pessimistic locking đúng chỗ
-├── Query:      query optimization (nguồn latency LỚN NHẤT)
-├── Logging/IO: async logging, sequential + batch I/O (bulk, append)
-└── DB schema:  denormalize (JOIN, đọc nhanh) / normalize (ghi nhanh, GỌN → dễ cache)
-                + indexing
+![Tóm tắt recap kiến trúc và caching](images/29-03-architecture-recap-summary.png)
 
-Caching (xem trước)
-├── Database:  Buffer cache (DB tự quản lý, không bàn)
-├── Services:  Data cache (dữ liệu lấy từ DB)
-└── Web App:   Static content cache, Session cache, SSL session cache
-```
+<sub>Nguồn Mermaid: [images/29-03-architecture-recap-summary.mmd](images/29-03-architecture-recap-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Đến đây kiến trúc đã có: **kết nối và truyền dữ liệu hiệu quả** (persistent connection, nén, encoding), **pool tối ưu** (thread pool, connection pool), **locking đúng chỗ**, **query tối ưu** (có thể là nguồn latency lớn nhất), **logging bất đồng bộ** và **I/O tuần tự theo lô**, cùng **schema phù hợp** (normalize để ghi nhanh và **dễ cache**, denormalize để tránh JOIN, có index). Bước tiếp theo là **thêm các lớp cache** vào kiến trúc: **data cache ở services**, **static content, session và SSL session cache ở web app**, bên cạnh **buffer cache mà DB tự quản lý**.

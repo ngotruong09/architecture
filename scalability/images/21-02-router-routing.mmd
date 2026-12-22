@@ -1,0 +1,10 @@
+flowchart LR
+  os["Order Service"] --> r["ROUTER<br/>(cluster-aware)"]
+  r -->|"(biết partition scheme)"| n3
+  subgraph cluster[" "]
+    direction LR
+    n1[("Node 1")] ~~~ n2[("Node 2")] ~~~ n3[("Node 3")] ~~~ dots["..."]
+  end
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n3 good
+  style dots fill:none,stroke:none

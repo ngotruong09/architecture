@@ -1,0 +1,7 @@
+flowchart LR
+  tx["Giao dịch đáng ngờ"] --> b["phát hiện sau 5–10 PHÚT (batch)?"] --> bx["✗ quá muộn, tiền đã mất"]
+  tx --> s["phát hiện sau vài MILI GIÂY (stream)?"] --> sx["✓ chặn kịp"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class bx bad
+  class sx good

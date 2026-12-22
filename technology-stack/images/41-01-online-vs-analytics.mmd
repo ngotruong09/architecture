@@ -1,0 +1,7 @@
+flowchart TB
+  subgraph OL["ĐƯỜNG GIAO DỊCH (online): user đặt một order"]
+    direction LR
+    c["Client"] <--> w["Web<br/>layer"] <--> s["Services<br/>layer"] <--> db[("Databases<br/>ghi order<br/>rồi trả response")]
+  end
+  an["<b>ANALYTICS LAYER</b><br/>phân tích dữ liệu<br/>#quot;offline#quot;"]
+  OL -->|"dữ liệu TÍCH LŨY<br/>(không có user kết nối trực tiếp)"| an

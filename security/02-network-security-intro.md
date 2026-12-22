@@ -9,17 +9,9 @@
 - Network Security có lẽ là **phần nền tảng nhất** của bảo mật cho **bất kỳ hệ thống phần mềm nào**.
 - Mọi tương tác giữa **client và hệ thống**, và giữa **service với service**, đều đi qua **mạng**. Nếu mạng không an toàn thì các lớp bảo mật phía trên (định danh, phân quyền...) đều có thể bị vô hiệu hóa.
 
-```
-  ┌───────────────────────────────────────────────┐
-  │  ④ Phòng chống lỗ hổng (SQLi, XSS, CSRF)      │
-  ├───────────────────────────────────────────────┤
-  │  ③ Authorization (RBAC, OAuth 2.0, JWT)       │
-  ├───────────────────────────────────────────────┤
-  │  ② Identity Management (credentials)          │
-  ├───────────────────────────────────────────────┤
-  │  ① NETWORK SECURITY  ◄── nền móng (bắt đầu)   │
-  └───────────────────────────────────────────────┘
-```
+![Các tầng bảo mật](images/02-01-security-layers.png)
+
+<sub>Nguồn Mermaid: [images/02-01-security-layers.mmd](images/02-01-security-layers.mmd)</sub>
 
 > Ví dụ: nếu password đăng nhập (②) đi qua mạng **không mã hóa**, kẻ **Man-in-the-Middle** có thể đọc trộm. Khi đó cơ chế xác thực tốt đến đâu cũng vô nghĩa.
 

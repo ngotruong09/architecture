@@ -1,0 +1,7 @@
+flowchart TB
+  w["CPU 2 (T2) sửa biến trong synchronized block"]
+  w --> a["Thay đổi được ĐẨY XUỐNG main memory<br/>(không chỉ nằm trong cache CPU 2)"]
+  w --> b["Cache của biến đó ở CPU 1 bị đánh dấu DIRTY (bẩn)"]
+  b --> r["CPU 1 (T1) muốn đọc biến → cache đã dirty → BẮT BUỘC đọc lại từ MAIN MEMORY"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class b,r warn

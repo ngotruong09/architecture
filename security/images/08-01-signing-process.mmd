@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph SIGNER["NGƯỜI KÝ (Signer) – giữ 🔐 PRIVATE KEY"]
+    doc["📄 TÀI LIỆU GỐC<br/>(plain, KHÔNG mã hóa)"]
+    hash["#️⃣ HASH CODE"]
+    sig["✍️ CHỮ KÝ SỐ (= hash đã mã hóa)"]
+    doc -->|"① hash (ví dụ SHA-256)"| hash
+    hash -->|"② mã hóa bằng 🔐 PRIVATE KEY của người ký"| sig
+  end
+  signed["📦 TÀI LIỆU ĐÃ KÝ<br/>• Nội dung gốc (plain)<br/>• Chữ ký số (hash mã hóa)<br/>• (Certificate – tạm bỏ qua, chứa public key)"]
+  doc --> signed
+  sig -->|"③ ghép lại"| signed
+  signed -->|"④ gửi"| recv(["NGƯỜI NHẬN"])

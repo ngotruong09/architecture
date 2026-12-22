@@ -28,12 +28,9 @@ Reliability engineering thường nói về **3 thuật ngữ**: **reliability**
 
 - Nếu chuyến bay **bình thường**, **kể cả khi có lỗi**, thì ta nói **hệ thống đáng tin cậy (reliable)**.
 
-```
-   ✈ Cất cánh ───────────── trong chuyến bay ───────────── Hạ cánh ✈
-   │◄──────────── khoảng thời gian (time interval) xét reliability ───────────►│
-              ⚠ 1 động cơ hỏng ⇒ động cơ còn lại vẫn đưa máy bay tới đích
-              ⇒ RELIABLE
-```
+![Reliability qua ví dụ chuyến bay](images/04-01-flight-reliability.png)
+
+<sub>Nguồn Mermaid: [images/04-01-flight-reliability.mmd](images/04-01-flight-reliability.mmd)</sub>
 
 ---
 

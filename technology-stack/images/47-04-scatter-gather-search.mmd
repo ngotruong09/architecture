@@ -1,0 +1,9 @@
+flowchart TB
+  c["Client"] -->|"search #quot;exception#quot;"| co["Node bất kỳ = COORDINATOR"]
+  co --> n1["Node 1: tìm trong<br/>inverted index (độc lập)"]
+  co -->|"forward SONG SONG"| n2["Node 2: tìm trong<br/>inverted index (độc lập)"]
+  co --> n3["Node 3: tìm trong<br/>inverted index (độc lập)"]
+  n1 --> agg["COORDINATOR TỔNG HỢP"]
+  n2 -->|"kết quả"| agg
+  n3 --> agg
+  agg --> c2["Client"]

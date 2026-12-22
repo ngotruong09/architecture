@@ -33,11 +33,9 @@ Tại **Order service**:
 
 👉 **Xử lý đơn hàng phức tạp và tốn thời gian.**
 
-```
- User ──► Order Service ──► Inventory Service (check + reserve)
-                       ──► Database (create order)
- User ◄── (đợi xử lý xong toàn bộ mới nhận response)
-```
+![Xử lý order đồng bộ](images/15-01-sync-order-flow.png)
+
+<sub>Nguồn Mermaid: [images/15-01-sync-order-flow.mmd](images/15-01-sync-order-flow.mmd)</sub>
 
 ### Cách mới: xử lý bất đồng bộ (asynchronous) với Message Queue
 
@@ -59,21 +57,9 @@ Mục tiêu là cho người dùng **trải nghiệm nhanh hơn và tin cậy h�
    - **Order đã được tạo**, hoặc
    - **Order không tạo được** (kèm lý do).
 
-```
-  ┌──────┐  1.order  ┌───────────────┐ 2.persist ┌──────────────┐
-  │ User │ ────────► │ Order Service │ ────────► │ Order Queue  │
-  │      │ ◄──────── │  (validate)   │           └──────┬───────┘
-  └──────┘ 3.ACK      └───────────────┘                  │ 4.pull
-     ▲   "đã nhận"                                       ▼
-     │                                     ┌──────────────────────────┐
-     │                                     │ Order Processing Server  │
-     │                                     └──┬──────────┬────────────┘
-     │                          5.check/deduct│          │6.create order
-     │                                        ▼          ▼
-     │                               Inventory Service   Database
-     │  7.notify (created / failed)
-     └──────────────── Notification Service ◄───────────┘
-```
+![Xử lý order bất đồng bộ qua queue](images/15-02-async-order-flow.png)
+
+<sub>Nguồn Mermaid: [images/15-02-async-order-flow.mmd](images/15-02-async-order-flow.mmd)</sub>
 
 ### Vì sao ghi vào message queue rất nhanh?
 

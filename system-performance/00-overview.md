@@ -55,26 +55,8 @@ Phần cuối của module:
 
 ## Sơ đồ tóm tắt
 
-```
-System Performance
-├── 1. Hiểu Performance
-│   ├── Performance là gì
-│   ├── Vấn đề performance trông ra sao
-│   ├── Cách đo lường
-│   └── Các nguyên tắc chi phối
-├── 2. Giảm Latency
-│   ├── Tận dụng tối đa CPU
-│   ├── Giảm độ trễ Memory
-│   ├── Giảm độ trễ Network
-│   └── Dùng Disk hiệu quả, giảm độ trễ Disk
-├── 3. Concurrency (tăng Throughput)
-│   ├── Vai trò của Locking & Coherence
-│   └── Pessimistic Locking vs Optimistic Locking
-└── 4. Caching
-    ├── Cache dữ liệu tĩnh
-    ├── Cache dữ liệu động
-    ├── Thách thức khi cache
-    └── Lợi ích với hiệu năng
-```
+![Cấu trúc khóa học System Performance](images/00-01-course-structure.png)
+
+<sub>Nguồn Mermaid: [images/00-01-course-structure.mmd](images/00-01-course-structure.mmd)</sub>
 
 > 💡 **Ý chính:** Module đi từ **hiểu và đo hiệu năng**, sang **giảm độ trễ** (CPU, bộ nhớ, mạng, đĩa), rồi **tăng throughput** (chủ yếu qua locking), và cuối cùng là **caching**.

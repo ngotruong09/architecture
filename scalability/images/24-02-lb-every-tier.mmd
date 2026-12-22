@@ -1,0 +1,11 @@
+flowchart TB
+  inet["Internet"] -->|"PUBLIC IP"| lb0["LB ngoài cùng<br/>(tải lớn nhất)"]
+  lb0 --> web["Web App × N"]
+  web --> lbg["LB Gateway"] --> gw["Gateway × N"]
+  gw --> lc["LB Catalog"] & lo["LB Order"] & lu["LB User"] & li["LB Inventory"]
+  lc --> c["Catalog × N"]
+  lo --> o1["Order × N"]
+  lu --> u["User × N"]
+  li --> i["Inventory × N"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class lb0 warn

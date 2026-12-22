@@ -27,16 +27,9 @@ Sau khi học cả hai, ta sẽ biết **khi nào nên dùng loại nào**.
 
 ## Các bước của Pessimistic Locking
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│ 1. FETCH + LOCK     Lấy dữ liệu và KHÓA NGAY                 │  🔒 bắt đầu giữ lock
-│ 2. PROCESS          Xử lý dữ liệu                            │  🔒
-│ 3. UPDATE           Cập nhật DB với dữ liệu mới              │  🔒
-│ 4. COMMIT           Commit transaction → NHẢ LOCK            │  🔓
-└──────────────────────────────────────────────────────────────┘
-        ◀──────────── Lock được giữ SUỐT transaction ────────────▶
-                          (thời gian RẤT DÀI)
-```
+![Các bước Pessimistic Locking](images/23-01-pessimistic-steps.png)
+
+<sub>Nguồn Mermaid: [images/23-01-pessimistic-steps.mmd](images/23-01-pessimistic-steps.mmd)</sub>
 
 1. **Fetch và lock ngay** dữ liệu dùng chung, để **không ai khác sửa được**.
 2. **Xử lý** dữ liệu.
@@ -88,13 +81,9 @@ COMMIT;                         -- 🔓 Thread tiếp theo được vào
 
 ## Điều gì xảy ra với các thread khác?
 
-```
-Thời gian ───────────────────────────────────────────────────────────▶
+![Các thread bị block khi Pessimistic Locking](images/23-02-pessimistic-blocking-timeline.png)
 
-Thread 1:  [🔒 SELECT FOR UPDATE ── process ── UPDATE ── COMMIT 🔓]
-Thread 2:  ⏳ BLOCKED ...........................................[🔒 ... COMMIT 🔓]
-Thread 3:  ⏳ BLOCKED ............................................................[🔒 ...
-```
+<sub>Nguồn Mermaid: [images/23-02-pessimistic-blocking-timeline.mmd](images/23-02-pessimistic-blocking-timeline.mmd)</sub>
 
 1. **Thread 1** xong và commit, nên **nhả lock**.
 2. **Thread 2** **lấy được lock** và bắt đầu chạy. **Thread 3 vẫn phải chờ**.
@@ -120,23 +109,8 @@ Thread 3:  ⏳ BLOCKED .........................................................
 
 ## Tóm tắt
 
-```
-Pessimistic Locking
-│
-├── Mục đích: tránh concurrent update → tránh data corruption
-│
-├── Các bước
-│     1. Fetch + LOCK ngay (SELECT ... FOR UPDATE)   🔒
-│     2. Process (kiểm tra giao hàng, giá, giảm giá...)
-│     3. Update (vd: inventory 500 → 499)
-│     4. Commit → nhả lock                            🔓
-│
-├── Đặc điểm
-│     ├── Lock TRƯỚC khi vào transaction
-│     ├── Giữ lock RẤT LÂU (đến hết transaction)
-│     └── Chỉ 1 thread chạy; các thread khác BLOCKED, chờ lần lượt
-│
-└── Dùng khi: contention RẤT CAO (lý do → xem bài Optimistic Locking)
-```
+![Tóm tắt Pessimistic Locking](images/23-03-pessimistic-summary.png)
+
+<sub>Nguồn Mermaid: [images/23-03-pessimistic-summary.mmd](images/23-03-pessimistic-summary.mmd)</sub>
 
 > 💡 **Ý chính:** **Pessimistic Locking** "bi quan" theo nghĩa **luôn giả định sẽ có người khác sửa cùng dữ liệu**, nên **khóa ngay từ lúc đọc** (`SELECT ... FOR UPDATE`) và **giữ khóa suốt transaction** cho đến khi commit. Cách này **an toàn**, nhưng các thread khác **phải chờ lần lượt**, và **thời gian giữ lock rất dài**. Nó phù hợp khi **contention rất cao**. Lý do sẽ rõ khi so sánh với Optimistic Locking ở bài sau.

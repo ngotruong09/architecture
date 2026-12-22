@@ -1,0 +1,20 @@
+flowchart LR
+  b["Browser"]
+  subgraph NG["NGINX"]
+    direction TB
+    c1["① CACHE<br/>static file?"]
+    mem["MEMORY"]
+    disk["DISK"]
+    c1 -->|"cache HIT"| mem
+    c1 -->|"cache MISS"| disk
+    rp["② REVERSE PROXY + LOAD BALANCING"]
+  end
+  subgraph WA["WEB APPLICATION"]
+    direction TB
+    a1["Apache<br/>(PHP)"]
+    a2["Apache"]
+    a3["Apache"]
+    a1 ~~~ a2 ~~~ a3
+  end
+  b -->|HTTP| NG
+  NG -->|"② reverse proxy + LB"| WA

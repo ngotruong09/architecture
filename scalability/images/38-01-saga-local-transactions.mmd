@@ -1,0 +1,8 @@
+flowchart LR
+  s1["Order Service: create temp order"] --> d1[("Order DB<br/>✔ commit")]
+  s1 --> s2["Inventory Service: reserve inventory"] --> d2[("Inventory DB<br/>✔ commit")]
+  s1 --> s3["Shipment Service: create shipment"] --> d3[("Shipment DB<br/>✔ commit")]
+  s1 --> s4["Order Service: confirm order"] --> d4[("Order DB<br/>✔ commit")]
+  d4 --> r["response SUCCESS"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d1,d2,d3,d4,r good

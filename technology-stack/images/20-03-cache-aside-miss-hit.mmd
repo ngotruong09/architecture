@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant C as Client
+  participant M as Memcached
+  participant D as DATABASE
+  Note over C,D: LẦN 1 (cache trống):
+  C->>M: GET key3
+  M-->>C: ❌ MISS (không có gì)
+  C->>D: query
+  D-->>C: lấy value của key3
+  C->>M: SET key3 (vào MỘT node trong cluster)
+  Note over C,D: LẦN 2:
+  C->>M: GET key3
+  M-->>C: ✅ HIT → có value, KHÔNG cần tới database

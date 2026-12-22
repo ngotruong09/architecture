@@ -6,17 +6,9 @@
 
 ## 1. Vị trí trong module
 
-```
-  ① NETWORK SECURITY  ✅ (đã xong: mã hóa, hashing, chữ ký số, certificate, TLS, firewall)
-        │
-        ▼
-  ② IDENTITY MANAGEMENT  ◄── bắt đầu từ bài này
-        │   "Hệ thống XÁC THỰC (authenticate) user như thế nào?"
-        ▼
-  ③ AUTHORIZATION (RBAC, OAuth 2.0, JWT)
-        ▼
-  ④ COMMON VULNERABILITIES (SQL Injection, XSS, CSRF)
-```
+![Lộ trình module Security](images/15-01-security-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/15-01-security-roadmap.mmd](images/15-01-security-roadmap.mmd)</sub>
 
 ---
 

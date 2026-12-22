@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph CONT["CHẠY TIẾP với default sai:"]
+    direction LR
+    c1["Khởi động"] --> c2["chạy 'bình thường'<br/>(lỗi bị che giấu)"] --> c3["... vài ngày ..."] --> c4["khách hàng phát hiện dữ liệu sai"] --> c5["💥 quá muộn"]
+  end
+  subgraph FF["FAIL FAST:"]
+    direction LR
+    f1["Khởi động"] --> f2["phát hiện thiếu DB_PASSWORD"] --> f3["❌ TẮT NGAY + 🔔 cảnh báo"] --> f4["sửa cấu hình"] --> f5["khởi động lại ✅"]
+  end
+  CONT ~~~ FF
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c5 bad
+  class f5 good

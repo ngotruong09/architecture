@@ -17,19 +17,9 @@
 
 ## 2. Tóm tắt các khả năng mà Kubernetes cung cấp
 
-```
-                        ┌──────────────────── KUBERNETES ────────────────────┐
-                        │                                                     │
-  ① Naming & Discovery ─┤  DNS nội bộ: gọi service bằng tên                   │
-  ② Lifecycle           ─┤  start / restart instance                           │
-  ③ Health check        ─┤  kiểm tra sức khỏe instance                         │
-  ④ Self-healing        ─┤  phát hiện + thay container unhealthy               │
-  ⑤ Load balancing      ─┤  phân phối tải tới các instance                     │
-  ⑥ Rollout / Rollback  ─┤  tự động upgrade; lỗi thì quay lại bản cũ           │
-  ⑦ Resource limits     ─┤  giới hạn CPU / memory của mỗi container            │
-  ⑧ Storage             ─┤  gắn (mount) ổ đĩa từ xa cho container              │
-                        └─────────────────────────────────────────────────────┘
-```
+![Các khả năng của Kubernetes](images/21-01-kubernetes-capabilities.png)
+
+<sub>Nguồn Mermaid: [images/21-01-kubernetes-capabilities.mmd](images/21-01-kubernetes-capabilities.mmd)</sub>
 
 | # | Khả năng | Kubernetes làm gì |
 |---|---|---|
@@ -48,20 +38,9 @@
 
 Ví dụ: chạy một **database** trên cloud.
 
-```
-   ┌──────────── Máy (node) ────────────┐
-   │  ┌──────────────────────┐          │
-   │  │ Container: Database  │          │
-   │  │   /var/lib/data ─────┼──── mount ───────┐
-   │  └──────────────────────┘          │       │
-   └────────────────────────────────────┘       ▼
-                                   ┌────────────────────────────────┐
-                                   │  HỆ THỐNG STORAGE MẠNH (remote) │
-                                   │  • tự replicate                 │
-                                   │  • tự backup                    │
-                                   │  • nhiều tính năng storage khác │
-                                   └────────────────────────────────┘
-```
+![Mount storage từ xa cho container](images/21-02-remote-storage-mount.png)
+
+<sub>Nguồn Mermaid: [images/21-02-remote-storage-mount.mmd](images/21-02-remote-storage-mount.mmd)</sub>
 
 - Ổ đĩa **không gắn trực tiếp vào máy**, mà nằm trên **một hệ thống storage bền vững hơn**.
 - Hệ thống đó **tự replicate**, **tự backup**, và có đủ tính năng của một storage mạnh.

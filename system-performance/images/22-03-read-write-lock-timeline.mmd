@@ -1,0 +1,16 @@
+gantt
+  title Read-Write Lock — Thời gian ──▶
+  dateFormat x
+  axisFormat %s
+  section Reader 1
+  đọc : r1, 0, 14000
+  section Reader 2
+  đọc ← nhiều reader ĐỒNG THỜI ✅ : r2, 3000, 18000
+  section Reader 3
+  đọc : r3, 6000, 16000
+  section Writer 1
+  chờ ... chờ (chờ TẤT CẢ reader xong) : done, w0, 0, 18000
+  ██ ghi ██ : crit, w1, 18000, 26000
+  section Reader 4
+  chờ (bị writer chặn) : done, r40, 18000, 26000
+  đọc : r4, 26000, 34000

@@ -1,0 +1,13 @@
+flowchart TB
+  a["Nhiều thành phần × nhiều replica"]
+  b["Deploy liên tục"]
+  plus(("+"))
+  c["Application deployment RẤT PHỨC TẠP"]
+  d["Cần CHIẾN LƯỢC (tự động hóa) để xử lý các thách thức này"]
+  a --- plus
+  b --- plus
+  plus --> c --> d
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class c warn
+  class d good

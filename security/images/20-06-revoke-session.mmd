@@ -1,0 +1,7 @@
+flowchart TB
+  a["Session ID abc123 bị lộ!"] --> b["Session Cache: DELETE abc123"]
+  b --> c["ngay lập tức, request với abc123 bị từ chối ✅"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a bad
+  class c good

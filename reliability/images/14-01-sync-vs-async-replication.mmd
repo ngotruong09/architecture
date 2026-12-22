@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant C as Client
+  participant P as Primary
+  participant S as Secondary
+  rect rgb(232,245,233)
+  Note over C,S: SYNC
+  C->>P: write
+  P->>S: sync
+  S->>P: OK
+  P->>C: commit
+  Note over C,S: Primary sập ⇒ promote Secondary NGAY (cùng state) ⇒ không mất dữ liệu
+  end
+  rect rgb(255,244,229)
+  Note over C,S: ASYNC
+  C->>P: write
+  P->>C: commit
+  P--)S: (lag) Secondary (luôn đi sau)
+  Note over C,S: Primary sập (máy còn) ⇒ catch up từ log ⇒ promote (chậm hơn)
+  Note over C,S: Primary sập (mất máy) ⇒ promote ngay ⇒ MẤT vài transaction cuối
+  end

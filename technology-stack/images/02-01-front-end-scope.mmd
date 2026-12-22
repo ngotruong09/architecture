@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph FE["FRONT END"]
+    direction LR
+    subgraph NO["✗ KHÔNG đề cập"]
+      direction TB
+      n1["✗ User interface (giao diện)"]
+      n2["✗ Phần scripting (client-side)"]
+      n1 ~~~ n2
+    end
+    subgraph YES["✓ TRỌNG TÂM"]
+      direction TB
+      y1["✓ SERVER SIDE<br/>của web application"]
+    end
+    NO ~~~ YES
+  end
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n1,n2 bad
+  class y1 good

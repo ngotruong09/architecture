@@ -1,0 +1,3 @@
+flowchart TB
+  ctl["<b>Máy điều khiển</b><br/>(Chef server / Puppet master / Ansible control node)"]
+  ctl --> s1["Server 1<br/>(agent)"] & s2["Server 2<br/>(agent)"] & s3["Server 3<br/>(agent)"] & sd["..."] & sn["Server N<br/>(agent)"]

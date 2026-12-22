@@ -1,0 +1,6 @@
+flowchart LR
+  d["<b>DEVELOPMENT</b><br/>phát triển"] --> t["<b>TESTING</b><br/>kiểm thử"] --> s["<b>STAGING</b><br/>chuẩn bị<br/>bàn giao"] --> p["<b>PRODUCTION</b><br/>chạy thật"]
+  n1["mỗi môi trường cần MỘT BỘ HẠ TẦNG riêng (quy mô có thể khác nhau)"]
+  t ~~~ n1
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class n1 note

@@ -1,0 +1,11 @@
+flowchart TB
+  n0["<b>Bình thường:</b>   GET https://abc.com/products?category=electronics"]
+  n1["<b>Tấn công:</b>      GET https://abc.com/products?category=electronics'; DROP TABLE products; --"]
+  n0 ~~~ n1
+  n1 --> parts
+  subgraph parts["Phân tích phần bị chèn"]
+    direction LR
+    p1["<b>electronics</b><br/><i>giá trị</i>"] --- p2["<b>'</b><br/><i>dấu nháy đóng chuỗi</i>"] --- p3["<b>; DROP TABLE products</b><br/><i>câu lệnh SQL mới</i>"] --- p4["<b>;</b><br/><i>dấu ; kết thúc lệnh</i>"] --- p5["<b>--</b><br/><i>comment SQL</i>"]
+  end
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class n1,p2,p3,p4,p5 bad

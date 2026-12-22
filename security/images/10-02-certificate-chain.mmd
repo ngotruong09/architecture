@@ -1,0 +1,7 @@
+flowchart TB
+  c1["<b>① END-ENTITY CERTIFICATE (của ta)</b><br/>• Tên tổ chức của ta<br/>• 🔓 Public key của ta<br/>• ✍️ Chữ ký của TIER 2 CA<br/>• ↗ tham chiếu tới cert ②"]
+  c2["<b>② INTERMEDIATE CERTIFICATE</b><br/>• Tên Tier 2 CA<br/>• 🔓 Public key của Tier 2 CA  ← chưa tin được (lúc đầu)<br/>• ✍️ Chữ ký của ROOT CA  ← xác minh được<br/>• ↗ tham chiếu tới cert ③"]
+  c3["<b>③ ROOT CA CERTIFICATE</b><br/>• Tên Root CA<br/>• 🔓 Public key của Root CA<br/>• ✍️ Chữ ký của chính ROOT CA  ← SELF-SIGNED (tự ký)"]
+  c1 --> c2 --> c3
+  classDef base fill:#fff4e5,stroke:#ef6c00,color:#222
+  class c3 base

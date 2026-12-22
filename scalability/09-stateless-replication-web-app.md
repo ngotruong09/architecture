@@ -31,17 +31,9 @@
 - **Trước đây**: lưu session data trong **bộ nhớ của từng application instance**.
 - **Bây giờ**: lưu **cùng session data đó** trong một **shared cache (cache dùng chung)** như **Memcached** hoặc **Redis**.
 
-```
-                 ┌─ Web App #1 ─┐
-   Client ─► LB ─┼─ Web App #2 ─┼──► Service ──► Database
-                 └─ Web App #3 ─┘
-                        │
-                        ▼
-              ┌───────────────────┐
-              │   Shared Cache    │   ← Memcached / Redis
-              │  (session data)   │
-              └───────────────────┘
-```
+![Web App stateless dùng Shared Cache cho session](images/09-01-stateless-shared-cache.png)
+
+<sub>Nguồn Mermaid: [images/09-01-stateless-shared-cache.mmd](images/09-01-stateless-shared-cache.mmd)</sub>
 
 ### Luồng hoạt động
 

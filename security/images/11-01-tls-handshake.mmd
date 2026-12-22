@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant C as CLIENT
+  participant S as SERVER
+  C->>S: ① CLIENT HELLO<br/>"Tôi muốn kết nối an toàn. Tôi hỗ trợ các thuật toán<br/>mã hóa: A, B, C..."
+  S->>C: ② SERVER HELLO<br/>• 📜 CERTIFICATE (chứa 🔓 public key của server)<br/>• Thuật toán được chọn (trong số client đề xuất)<br/>• (Tùy chọn) "Client hãy trình certificate của bạn"
+  Note over C: ③ XÁC MINH certificate (chain of trust)<br/>⇒ trích xuất 🔓 public key server<br/>④ SINH 🔑 SYMMETRIC KEY<br/>⇒ mã hóa bằng 🔓 public key server
+  C->>S: [🔑 symmetric key đã mã hóa]
+  Note over S: ⑤ Giải mã bằng<br/>🔐 private key<br/>⇒ có 🔑
+  Note over C,S: ⑥ HANDSHAKE HOÀN TẤT: cả hai cùng có 🔑
+  C->>S: giao tiếp qua KÊNH MÃ HÓA (symmetric)
+  S->>C: giao tiếp qua KÊNH MÃ HÓA (symmetric)

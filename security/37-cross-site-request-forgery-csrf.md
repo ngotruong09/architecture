@@ -10,10 +10,9 @@
 
 ### Bước 1: User đăng nhập vào ngân hàng
 
-```
-  User ──username + password──► bank.com
-  User ◄──Set-Cookie: login_token=abc123; HttpOnly──── bank.com
-```
+![Đăng nhập bank.com nhận cookie login_token](images/37-01-bank-login-cookie.png)
+
+<sub>Nguồn Mermaid: [images/37-01-bank-login-cookie.mmd](images/37-01-bank-login-cookie.mmd)</sub>
 
 - User đăng nhập **`bank.com`** bằng **username và password**.
 - Ngân hàng trả về **cookie chứa login token**, để lần sau user **không phải nhập lại credentials** mà được xác thực bằng **token** ([bài 20](20-stateful-authentication.md)–[21](21-stateless-authentication.md)).
@@ -30,22 +29,9 @@ User truy cập **`attacker.com`** mà **không biết** đó là trang độc h
 
 ### Bước 3: Trình duyệt gửi request tới bank.com, kèm cookie
 
-```
-                ┌───────────────── TRÌNH DUYỆT CỦA USER ──────────────────┐
-                │                                                         │
-                │   Tab: attacker.com                                     │
-                │   <img src="https://bank.com/api/transfer?to=...">      │
-                │            │                                            │
-                │            │  trình duyệt tự gửi request tới bank.com   │
-                │            │  + TỰ ĐỘNG ĐÍNH KÈM mọi cookie của bank.com │
-                │            ▼                                            │
-                │   GET https://bank.com/api/transfer?to=ATTACKER&amount=10000
-                │   Cookie: login_token=abc123   ◄── cookie thật của user │
-                └────────────┬────────────────────────────────────────────┘
-                             ▼
-                        bank.com: "có login token hợp lệ → đúng là user"
-                             → THỰC HIỆN CHUYỂN TIỀN 💸
-```
+![Tấn công CSRF qua thẻ img trên attacker.com](images/37-02-csrf-attack-flow.png)
+
+<sub>Nguồn Mermaid: [images/37-02-csrf-attack-flow.mmd](images/37-02-csrf-attack-flow.mmd)</sub>
 
 1. User **bấm vào ảnh** và bị đưa tới **website ngân hàng**, chạy **API chuyển tiền** do kẻ tấn công soạn sẵn.
 2. Để API chạy được, user **phải đăng nhập**: bằng **username/password**, **hoặc bằng token**.
@@ -95,19 +81,9 @@ fetch("https://bank.com/api/transfer", {
 
 ### 2.3. Request từ attacker.com: **không có header**, bị từ chối
 
-```
-  TRANG THẬT bank.com                              TRANG GIẢ attacker.com
-  ───────────────────                              ──────────────────────
-  JS đọc được cookie XSRF-TOKEN ✅                  JS KHÔNG đọc được cookie của bank.com ❌
-  (cùng domain bank.com)                           (khác domain: Same-Origin Policy)
-            │                                                │
-            ▼                                                ▼
-  Cookie: login_token=…; XSRF-TOKEN=k9f2x7q1       Cookie: login_token=…; XSRF-TOKEN=k9f2x7q1
-  X-XSRF-TOKEN: k9f2x7q1   ◄── có header           (KHÔNG có header X-XSRF-TOKEN)
-            │                                                │
-            ▼                                                ▼
-  Server: header khớp cookie → ✅ CHO PHÉP           Server: thiếu header → ❌ TỪ CHỐI
-```
+![XSRF-TOKEN: trang thật gửi được header, trang giả thì không](images/37-03-xsrf-token-real-vs-fake.png)
+
+<sub>Nguồn Mermaid: [images/37-03-xsrf-token-real-vs-fake.mmd](images/37-03-xsrf-token-real-vs-fake.mmd)</sub>
 
 - Trang của `attacker.com` **vẫn hướng được** user tới `bank.com`.
 - Nhưng nó **không thể đọc** CSRF token trong **cookie của domain `bank.com`**, vì domain của trang là **`attacker.com`**. Cookie của `bank.com` **không truy cập được** từ đó.

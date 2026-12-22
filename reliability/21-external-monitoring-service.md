@@ -42,14 +42,9 @@ Nhận response xong, monitoring service **sinh ra một trong hai thứ**:
   - **CPU > 90%**: cần **thêm instance** để chia tải, nên **sinh event**, và **Auto Scaling service** **scale up** (thêm instance).
   - **CPU rất thấp**: **sinh event**, và Auto Scaling service **giảm số instance**.
 
-```
-                                   ┌──► ALERT  "Instance #2 down" ──► RECOVERY SERVICE ──► khôi phục #2
-   ┌────────────────────┐ ping/   │
-   │ EXTERNAL MONITORING│──HTTP──►│ Service instances
-   │ SERVICE            │  /TCP   │
-   └────────────────────┘         └──► EVENT  "CPU > 90%"     ──► AUTO SCALING SVC ──► thêm instance
-                                       EVENT  "CPU rất thấp"  ──► AUTO SCALING SVC ──► bớt instance
-```
+![External monitoring sinh alert và event](images/21-01-monitoring-alert-event.png)
+
+<sub>Nguồn Mermaid: [images/21-01-monitoring-alert-event.mmd](images/21-01-monitoring-alert-event.mmd)</sub>
 
 👉 Health check service dùng được cho **cả recovery lẫn scaling**.
 
@@ -83,13 +78,9 @@ Trên public cloud, cấu hình **rất dễ**. Ví dụ giám sát **HTTP servi
 
 ### Giải pháp sai: thêm một health check service để giám sát health check service
 
-```
-   Health Check #2 ──giám sát──► Health Check #1 ──giám sát──► Service instances
-        ✘ sập (không ai biết)
-            ⇒ #1 sập cũng không ai biết
-                ⇒ service instance sập cũng không ai biết
-                    ⇒ chỉ biết khi KHÁCH HÀNG phàn nàn ⇒ QUÁ MUỘN
-```
+![Health check giám sát health check: lỗi dây chuyền không ai biết](images/21-02-monitor-the-monitor.png)
+
+<sub>Nguồn Mermaid: [images/21-02-monitor-the-monitor.mmd](images/21-02-monitor-the-monitor.mmd)</sub>
 
 - **Chạy được một thời gian**, chừng nào **health check service mới còn sống**.
 - Nhưng **một ngày nó sập** thì **không ai báo**, vì **không ai giám sát nó**, trừ khi **làm thủ công**.
@@ -102,14 +93,9 @@ Trên public cloud, cấu hình **rất dễ**. Ví dụ giám sát **HTTP servi
 - **Không** dựng thêm health check service để giám sát health check service gốc.
 - **Mà** dựng **một cluster các health check service instance** **tự giám sát lẫn nhau (self-monitor)** **trong cluster**.
 
-```
-   ┌──────── HEALTH CHECK CLUSTER ────────┐
-   │  HC #1 ◄──heartbeat──► HC #2          │
-   │    ▲                     ▲            │──── giám sát ──► Service instances
-   │    └──── heartbeat ──► HC #3          │
-   └───────────────────────────────────────┘
-   Một HC instance sập ⇒ các HC còn lại phát hiện và xử lý
-```
+![Health check cluster với heartbeat](images/21-03-health-check-cluster.png)
+
+<sub>Nguồn Mermaid: [images/21-03-health-check-cluster.mmd](images/21-03-health-check-cluster.mmd)</sub>
 
 - Cách tiếp cận này sẽ được bàn ở bài sau: **internal cluster monitoring**.
 

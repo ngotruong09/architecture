@@ -30,29 +30,9 @@ Người ký muốn gửi tài liệu cho người khác **kèm theo hai cam k�
 
 ## 2. Quy trình KÝ (Signing)
 
-```
-  NGƯỜI KÝ (Signer) – giữ 🔐 PRIVATE KEY
-  ┌──────────────────────┐
-  │  📄 TÀI LIỆU GỐC     │──────────────────────────────────────────────┐
-  │  (plain, KHÔNG mã    │                                              │
-  │   hóa)               │                                              │
-  └──────────┬───────────┘                                              │
-             │ ① hash (ví dụ SHA-256)                                   │
-             ▼                                                          │
-      #️⃣ HASH CODE                                                      │
-             │ ② mã hóa bằng 🔐 PRIVATE KEY của người ký                 │
-             ▼                                                          ▼
-      ✍️ CHỮ KÝ SỐ (= hash đã mã hóa)  ──────③ ghép lại──────►  ┌────────────────────────────┐
-                                                               │ 📦 TÀI LIỆU ĐÃ KÝ           │
-                                                               │  • Nội dung gốc (plain)    │
-                                                               │  • Chữ ký số (hash mã hóa) │
-                                                               │  • (Certificate – tạm bỏ   │
-                                                               │     qua, chứa public key)  │
-                                                               └────────────────────────────┘
-                                                                         │ ④ gửi
-                                                                         ▼
-                                                                   NGƯỜI NHẬN
-```
+![Quy trình ký số](images/08-01-signing-process.png)
+
+<sub>Nguồn Mermaid: [images/08-01-signing-process.mmd](images/08-01-signing-process.mmd)</sub>
 
 | Bước | Hành động |
 |------|-----------|
@@ -83,24 +63,9 @@ Người ký muốn gửi tài liệu cho người khác **kèm theo hai cam k�
 
 ## 3. Quy trình XÁC MINH (Verification)
 
-```
-  NGƯỜI NHẬN (Receiver) – có 🔓 PUBLIC KEY của người ký
-                         📦 TÀI LIỆU ĐÃ KÝ
-                                │ ① tách ra
-               ┌────────────────┴─────────────────┐
-               ▼                                  ▼
-       📄 NỘI DUNG                         ✍️ CHỮ KÝ (hash đã mã hóa)
-               │ ② TỰ TÍNH hash                  │ ③ giải mã bằng 🔓 PUBLIC KEY của người ký
-               │   (dùng hàm hash ghi trong       │    ├─ giải mã ĐƯỢC  ⇒ ✅ đúng người đó đã ký
-               │    header của chữ ký)            │    └─ KHÔNG được    ⇒ ❌ không phải người đó ký
-               ▼                                  ▼
-          #️⃣ HASH A                           #️⃣ HASH B
-               └───────────────┬──────────────────┘
-                               ▼
-                      ④ SO SÁNH:  HASH A == HASH B ?
-                       ├─ KHỚP      ⇒ ✅ nội dung KHÔNG bị sửa sau khi ký
-                       └─ KHÔNG KHỚP ⇒ ❌ tài liệu ĐÃ BỊ SỬA sau khi ký
-```
+![Quy trình xác minh chữ ký số](images/08-02-verification-process.png)
+
+<sub>Nguồn Mermaid: [images/08-02-verification-process.mmd](images/08-02-verification-process.mmd)</sub>
 
 ### Bước ①: Tách tài liệu đã ký thành hai phần
 - **Nội dung** tài liệu.
@@ -146,14 +111,9 @@ Người ký muốn gửi tài liệu cho người khác **kèm theo hai cam k�
 
 ## 5. Đặt cạnh các khái niệm trước
 
-```
-  Hashing (bài 07)              ──►  phát hiện SỬA ĐỔI           (integrity)
-  Private key mã hóa (bài 04)   ──►  chứng minh AI tạo ra        (authenticity, non-repudiation)
-  ─────────────────────────────────────────────────────────────────────────────
-  CHỮ KÝ SỐ = hash(tài liệu) + mã hóa hash bằng private key
-            ⇒ vừa nhẹ (chỉ ký vài chục byte hash thay vì cả file lớn)
-            ⇒ vừa đạt cả integrity + authenticity + non-repudiation
-```
+![Tóm tắt chữ ký số](images/08-03-digital-signature-summary.png)
+
+<sub>Nguồn Mermaid: [images/08-03-digital-signature-summary.mmd](images/08-03-digital-signature-summary.mmd)</sub>
 
 **Vì sao ký hash mà không ký cả tài liệu?** Thuật toán bất đối xứng **chậm** và **giới hạn kích thước** dữ liệu (xem [bài 04](04-public-key-encryption.md)). Hash thì **nhỏ và cố định** (ví dụ 32 byte với SHA-256), dù tài liệu có lớn đến đâu.
 

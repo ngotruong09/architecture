@@ -6,16 +6,9 @@
 
 ## 1. Ba kiểu lưu trữ dữ liệu trong hệ thống
 
-```
-   ┌────────────────────────┬──────────────────────────────┬───────────────────────────┐
-   │ STATIC DATA            │ DATASTORE / DATABASE ⭐       │ ANALYTICS (backend)       │
-   │ (cloud storage, bài 15)│ (bài này)                    │                           │
-   ├────────────────────────┼──────────────────────────────┼───────────────────────────┤
-   │ chỉ LƯU FILE           │ ĐỌC + GHI (sửa) dữ liệu      │ chỉ XỬ LÝ dữ liệu         │
-   │ cho static content     │ ĐỒNG THỜI, bởi MỌI user      │ ở dạng CUỐI CÙNG,         │
-   │                        │ trên CÙNG dữ liệu            │ HIẾM KHI sửa              │
-   └────────────────────────┴──────────────────────────────┴───────────────────────────┘
-```
+![Static data, datastore và analytics](images/27-01-static-datastore-analytics.png)
+
+<sub>Nguồn Mermaid: [images/27-01-static-datastore-analytics.mmd](images/27-01-static-datastore-analytics.mmd)</sub>
 
 | Lớp lưu trữ | Làm gì với dữ liệu |
 |---|---|
@@ -29,13 +22,9 @@
 
 ## 2. Thách thức ①: ĐỌC và GHI cùng lúc, trên CÙNG dữ liệu
 
-```
-   User 1 ──đọc / ghi──┐
-   User 2 ──đọc / ghi──┤
-   User 3 ──đọc / ghi──┼──► CÙNG MỘT DỮ LIỆU   ◄── đọc và ghi diễn ra ĐỒNG THỜI
-     ...               │
-   User N ──đọc / ghi──┘
-```
+![Nhiều user đọc/ghi đồng thời cùng dữ liệu](images/27-02-concurrent-read-write.png)
+
+<sub>Nguồn Mermaid: [images/27-02-concurrent-read-write.mmd](images/27-02-concurrent-read-write.mmd)</sub>
 
 - **Mọi user** kết nối vào hệ thống đều **đọc cùng dữ liệu** và **sửa cùng dữ liệu**.
 - **Cả hai thao tác** này **diễn ra đồng thời**.
@@ -57,16 +46,9 @@
 
 ## 4. Tải ÍT nhưng vẫn là gánh nặng LỚN
 
-```
-        tải (request load)
-          ▲
-   WEB    │████████████████████████
- SERVICES │██████████████
-DATABASES │██████          ◄── tải ÍT NHẤT ...
-          └──────────────────────────►
-                           ... nhưng MỖI thao tác đều chậm (truy cập ĐĨA)
-                           ⇒ chừng đó tải ĐÃ ĐỦ LỚN
-```
+![Tải theo tầng: web, services, databases](images/27-03-load-by-layer.png)
+
+<sub>Nguồn Mermaid: [images/27-03-load-by-layer.mmd](images/27-03-load-by-layer.mmd)</sub>
 
 | Lớp | Lượng tải | Vì sao vẫn là thách thức |
 |---|---|---|

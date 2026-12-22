@@ -1,0 +1,10 @@
+flowchart LR
+  c1["Client 1"] -->|"'đặt ghế A5'"| rs["Reservation Service"]
+  c2["Client 2"] -->|"'đặt ghế A5'"| rs
+  rs --> r1["Client 1: ✅ thành công"]
+  rs --> r2["Client 2: ❌ thất bại (ghế đã bị lấy)"]
+  c2r["Client 2 RETRY"] -->|"'đặt ghế còn trống'"| rs2["Reservation Service"] --> r3["✅ thành công (ghế khác)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r1,r3 good
+  class r2 bad

@@ -6,16 +6,9 @@
 
 ## 1. Lộ trình đã đi qua
 
-```
-  ① MẬT MÃ HỌC          ② TRUYỀN DỮ LIỆU AN TOÀN    ③ AUTHENTICATION &         ④ LỖ HỔNG PHỔ BIẾN
-  (encryption works)    (SSL/TLS, HTTPS)            AUTHORIZATION
-  ────────────────      ──────────────────────      ──────────────────────      ──────────────────
-  Đối xứng              Vai trò của mã hóa          Truyền credentials          SQL Injection
-  Khóa công khai   ──►  và chứng chỉ số       ──►   Lưu credentials (server) ──► XSS
-  Hashing               TLS handshake               Lưu token (client)          CSRF
-  Chữ ký số             HTTPS                       Xác minh credentials/token
-  Chứng chỉ số          (+ Firewall, DMZ)           RBAC, OAuth2 (microservices)
-```
+![Lộ trình 4 phần của module security](images/38-01-security-module-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/38-01-security-module-roadmap.mmd](images/38-01-security-module-roadmap.mmd)</sub>
 
 ---
 

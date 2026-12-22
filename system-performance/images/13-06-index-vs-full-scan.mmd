@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph NOI["❌ Không có index: Full Table Scan, duyệt TOÀN BỘ bảng trên disk để tìm 1 dòng"]
+    direction LR
+    r1["[█][█][█][█][█][█][█][█][█][█]"] --> r11["... → rất nhiều I/O"]
+  end
+  subgraph IDX["✅ Có index: Index → biết CHÍNH XÁC vị trí trên disk → đi thẳng tới bản ghi"]
+    direction LR
+    ix["Index"] --> rec["[█]"] --> few["→ rất ít I/O"]
+  end
+  NOI ~~~ IDX
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r11 bad
+  class few good

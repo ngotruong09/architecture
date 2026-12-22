@@ -39,30 +39,9 @@ CMD ["/usr/share/jetty9/bin/jetty.sh", "run"]
 
 ## 2. Điều gì xảy ra khi chạy `docker build`?
 
-```
-  Docker Registry (vd: Docker Hub)
-        │ ① tải image "ubuntu:latest"
-        ▼
-  ┌───────────────────────────┐
-  │ BASE IMAGE: ubuntu        │  FROM ubuntu
-  └─────────────┬─────────────┘
-                ▼ ② RUN ... install openjdk  → image mới
-  ┌───────────────────────────┐
-  │ LAYER 1: + JDK            │
-  └─────────────┬─────────────┘
-                ▼ ③ RUN ... install jetty   → image mới
-  ┌───────────────────────────┐
-  │ LAYER 2: + Jetty          │
-  └─────────────┬─────────────┘
-                ▼ ④ COPY myapp.war          → image mới
-  ┌───────────────────────────┐
-  │ LAYER 3: + myapp.war      │
-  └─────────────┬─────────────┘
-                ▼ ⑤ EXPOSE, CMD …           → image ID mới, KHÔNG tăng kích thước
-  ┌───────────────────────────┐
-  │ FINAL IMAGE               │  = Docker container image
-  └───────────────────────────┘
-```
+![Các layer khi build Dockerfile](images/11-01-dockerfile-layers.png)
+
+<sub>Nguồn Mermaid: [images/11-01-dockerfile-layers.mmd](images/11-01-dockerfile-layers.mmd)</sub>
 
 | Bước | Diễn giải |
 |---|---|
@@ -79,15 +58,9 @@ CMD ["/usr/share/jetty9/bin/jetty.sh", "run"]
 
 **Tình huống:** muốn **thay đổi** một lệnh, ví dụ cài **phiên bản web container khác**, hoặc thứ khác thay cho Jetty.
 
-```
-  Dockerfile sửa dòng 3 (Jetty)           docker build lần 2
-  ─────────────────────────────           ──────────────────
-  FROM ubuntu                    ──►  ✅ CACHED (đã có trên máy, không tải lại)
-  RUN install openjdk            ──►  ✅ CACHED → dùng lại LAYER 1
-  RUN install jetty  ✏️ ĐÃ SỬA    ──►  🔨 build lại từ đây (bắt đầu từ LAYER 1)
-  COPY myapp.war                 ──►  🔨 build lại (vì nằm SAU lệnh bị sửa)
-  CMD ...                        ──►  🔨 build lại
-```
+![Cache layer khi build lại](images/11-02-layer-cache.png)
+
+<sub>Nguồn Mermaid: [images/11-02-layer-cache.mmd](images/11-02-layer-cache.mmd)</sub>
 
 - Sửa xong, chạy **build lại**. Docker sẽ **bỏ qua** các bước **trước** chỗ sửa.
 - Docker **biết** thay đổi bắt đầu từ **lệnh nào**, nên chỉ cần **bắt đầu từ layer ngay trước đó**, tức **layer 1**.
@@ -112,14 +85,9 @@ CMD ["/usr/share/jetty9/bin/jetty.sh", "run"]
 
 ## 5. Chạy container
 
-```
-  [Docker image] ──copy──► bất kỳ host nào có Docker runtime
-                                 │
-                                 ▼  docker run myapp:1.0
-                           ┌─────────────┐
-                           │ CONTAINER   │  "máy ảo rất nhẹ"
-                           └─────────────┘
-```
+![Chạy image thành container](images/11-03-image-to-container.png)
+
+<sub>Nguồn Mermaid: [images/11-03-image-to-container.mmd](images/11-03-image-to-container.mmd)</sub>
 
 - Image xong thì có thể **copy tới bất kỳ đâu** đã **cài Docker runtime**.
 - Trên host đó, chạy lệnh **`docker run`** (hoặc `docker start`) để **khởi động container**.

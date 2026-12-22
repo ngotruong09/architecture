@@ -23,22 +23,9 @@
 
 ## 2. Phân công: Event Loop và Hệ điều hành
 
-```
- ┌──────────────────────── HỆ ĐIỀU HÀNH (OS) ─────────────────────────┐
- │  • Lắng nghe client request đến (incoming)                         │
- │  • Thực thi outgoing call (network) mà Node.js gọi BẤT ĐỒNG BỘ     │
- │  • Truy cập đĩa (vd ghi log) BẤT ĐỒNG BỘ                           │
- │                    ┌─────────────────────┐                         │
- │                    │     OS I/O QUEUE    │                         │
- │                    └──────────┬──────────┘                         │
- └───────────────────────────────┼────────────────────────────────────┘
-                                 │ poll
-                 ┌───────────────▼────────────────┐       ┌──────────────────┐
-                 │       EVENT LOOP THREAD        │ ────► │  CALLBACK QUEUE  │
-                 │  (JavaScript engine, 1 thread) │ ◄──── │  (vd setTimeout) │
-                 │  chạy code ĐỒNG BỘ             │ poll  └──────────────────┘
-                 └────────────────────────────────┘
-```
+![Các thành phần kiến trúc Node.js](images/13-01-nodejs-components.png)
+
+<sub>Nguồn Mermaid: [images/13-01-nodejs-components.mmd](images/13-01-nodejs-components.mmd)</sub>
 
 | Ai | Phụ trách |
 |---|---|
@@ -62,21 +49,9 @@
 
 ### Vòng xử lý của Event Loop
 
-```
-   ┌─► ① POLL OS I/O QUEUE ──► có client request mới?
-   │        └─ có ──► ② CHẠY request ĐỒNG BỘ
-   │                     ├─ gặp lời gọi async trong JS (vd setTimeout)
-   │                     │     ──► đẩy vào CALLBACK QUEUE
-   │                     └─ cần external call / disk
-   │                           ──► giao OS (ASYNC), KHÔNG CHỜ
-   │
-   │   ③ POLL CALLBACK QUEUE ──► có callback cần chạy? ──► chạy nó
-   │
-   │   ④ POLL OS I/O QUEUE ──► có response của outgoing call?
-   │        └─ có ──► xử lý response ĐỒNG BỘ ──► GHI response ra OS I/O
-   │                                               ──► về đúng network channel
-   └────────────────────────── lặp lại liên tục ───────────────────────────┘
-```
+![Các bước của Event Loop](images/13-02-event-loop-steps.png)
+
+<sub>Nguồn Mermaid: [images/13-02-event-loop-steps.mmd](images/13-02-event-loop-steps.mmd)</sub>
 
 1. Có client request đến → Event Loop **lấy request** và **thực thi nó đồng bộ**.
 2. Trong lúc thực thi, nếu **code JavaScript** mà Event Loop đang chạy cho request này có **lời gọi bất đồng bộ**, thì lời gọi đó được **đưa vào callback queue**.
@@ -91,11 +66,9 @@
 
 ### Gọi ĐỒNG BỘ → chặn Event Loop
 
-```
-   Event Loop ──► external call ĐỒNG BỘ ──► ⛔ CHỜ...
-                  (Event Loop không làm gì khác được, có thể bị buộc RỜI CPU)
-                  → MỌI request khác đều phải đợi
-```
+![Lời gọi đồng bộ làm Event Loop bị block](images/13-03-blocking-call.png)
+
+<sub>Nguồn Mermaid: [images/13-03-blocking-call.mmd](images/13-03-blocking-call.mmd)</sub>
 
 - Giả sử logic của một client request **cần gọi external call**.
 - Nếu external call đó được **gọi đồng bộ**, Event Loop **không làm gì khác** mà **thực thi nó đồng bộ**. Việc này **có thể chặn (block) Event Loop** và **có thể buộc nó phải rời CPU**.
@@ -135,21 +108,9 @@
 
 ## 6. Điểm cốt lõi: MỌI I/O đều BẤT ĐỒNG BỘ
 
-```
-   Event Loop gặp việc cần làm bất đồng bộ
-        │
-        ▼
-   ĐƯA VÀO QUEUE  ──►  chuyển NGAY sang việc tiếp theo (lấy từ queue khác bằng poll)
-        │
-   Các loại việc được queue:
-   • outgoing network call
-   • disk access
-   • callback
-        │
-   Có response về (sau disk access / network call)
-        ▼
-   chạy code cần chạy sau response ──► request xong ──► GHI về network channel ──► client
-```
+![Event Loop đưa việc bất đồng bộ vào queue](images/13-04-async-queueing.png)
+
+<sub>Nguồn Mermaid: [images/13-04-async-queueing.mmd](images/13-04-async-queueing.mmd)</sub>
 
 - **Bất kỳ I/O nào** ở đây **đều diễn ra bất đồng bộ**.
 - **Ngay khi** Event Loop thấy **có việc cần làm bất đồng bộ**, việc đó được **đưa vào một queue nào đó**. Rồi Event Loop **làm tiếp việc kế tiếp**, lấy từ **queue khác** bằng **polling**.
@@ -170,14 +131,9 @@
 
 ## 7. Vì sao mô hình này nhanh và tiết kiệm?
 
-```
- Thread CHẠY LIÊN TỤC, không nhả CPU
-        │
-        ├──► GẦN NHƯ KHÔNG context switching ──► tăng tốc xử lý RẤT NHIỀU
-        │
-        └──► CHỈ 1 thread context ──► memory overhead RẤT NHỎ
-                                       ──► giữ được RẤT RẤT NHIỀU connection
-```
+![Lợi ích của thread chạy liên tục](images/13-05-single-thread-benefits.png)
+
+<sub>Nguồn Mermaid: [images/13-05-single-thread-benefits.mmd](images/13-05-single-thread-benefits.mmd)</sub>
 
 - Xử lý mọi request **bất đồng bộ** cho phép **single thread chạy liên tục**, **không nhả CPU**:
   - **giảm tối đa context switching**,
@@ -194,11 +150,9 @@
 
 - **Tất nhiên** vẫn cần memory cho **các stack đang duy trì**, nhưng nhìn chung ta đã **loại bỏ nhu cầu có rất nhiều thread context**.
 
-```
-   1 triệu connection + spawn 1 thread / connection ──► HÀNG TRIỆU thread context
-                                                       ──► KHÔNG VỪA memory ❌
-   1 triệu connection + Node.js Event Loop           ──► 1 thread context ✅
-```
+![1 triệu connection: thread-per-connection và Event Loop](images/13-06-million-connections.png)
+
+<sub>Nguồn Mermaid: [images/13-06-million-connections.mmd](images/13-06-million-connections.mmd)</sub>
 
 > Xem thêm: [CPU latency (context switching)](../system-performance/14-cpu-latency.md), so sánh với [Apache thread-per-connection](05-apache-web-server-architecture.md).
 

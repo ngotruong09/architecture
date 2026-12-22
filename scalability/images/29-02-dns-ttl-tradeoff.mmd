@@ -1,0 +1,8 @@
+flowchart LR
+  lo["TTL thấp"] --> lr["thông tin mới, nhưng DNS bị QUÁ TẢI"]
+  hi["TTL cao"] --> hr["DNS nhẹ tải, nhưng thông tin CŨ (gửi nhầm tới instance chết)"]
+  lr & hr --> c["⇒ không có mức TTL nào vừa đủ để DNS thay được load balancer"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class lr,hr warn
+  class c bad

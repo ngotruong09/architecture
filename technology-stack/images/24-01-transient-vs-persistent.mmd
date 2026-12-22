@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph T["TRANSIENT:"]
+    direction LR
+    tp["Producer"] --> tr["RabbitMQ<br/>(KHÔNG lưu đĩa)"] --> tc["giao NGAY cho consumer"]
+    tr -.->|"RabbitMQ sập trước khi giao?"| tl["message MẤT VĨNH VIỄN ❌"]
+  end
+  subgraph P["PERSISTENT:"]
+    direction LR
+    pp["Producer"] --> pr["RabbitMQ"] --> pd[("lưu xuống DISK")] --> pc["giao cho consumer"]
+    pr -.->|"RabbitMQ sập?"| prs["khởi động lại, ĐỌC từ disk"] --> pg["giao tiếp ✅"]
+  end
+  T ~~~ P
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class tl bad
+  class pg good

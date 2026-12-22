@@ -1,0 +1,25 @@
+flowchart LR
+  q["Muốn đọc dữ liệu của hotel.com, hotel1.com, hotel2.com"]
+  subgraph BT["BIGTABLE (sắp xếp theo row key)"]
+    direction TB
+    subgraph TAB["1 tablet / 1 server"]
+      direction LR
+      r1["com.hotel"] --- r2["com.hotel1"] --- r3["com.hotel2"] --- r4["..."]
+    end
+    bn["NẰM LIỀN NHAU → I/O TỐI THIỂU"]
+    TAB --> bn
+  end
+  subgraph DY["DYNAMODB (hash partition)"]
+    direction TB
+    n1["Node 1: com.hotel2 …"]
+    n2["Node 2: com.hotel …"]
+    n3["Node 3: com.hotel1 …"]
+    dn["RẢI RÁC KHẮP NƠI → lấy từ NHIỀU node → I/O TĂNG"]
+    n1 & n2 & n3 --> dn
+  end
+  q --> BT
+  q --> DY
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class bn good
+  class dn bad

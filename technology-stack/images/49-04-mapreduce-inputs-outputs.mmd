@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph IN["INPUT (Map)"]
+    direction TB
+    i1[("HDFS")]
+    i2[("HBase")]
+    i3[("Cassandra")]
+    i1 ~~~ i2 ~~~ i3
+  end
+  subgraph CL["HADOOP MAPREDUCE CLUSTER"]
+    direction TB
+    m["Map"] --> mid["output TRUNG GIAN (luôn<br/>trên đĩa cluster Hadoop)"] --> r["Reduce"]
+  end
+  subgraph OUT["OUTPUT (Reduce)"]
+    direction TB
+    o1[("HDFS")]
+    o2[("HBase")]
+    o3[("Cassandra")]
+    o4["bất kỳ (kể cả DB<br/>một node, nếu output nhỏ)"]
+    o1 ~~~ o2 ~~~ o3 ~~~ o4
+  end
+  IN -->|"(nguồn chia dữ liệu trên nhiều<br/>node, song song)"| CL
+  CL --> OUT

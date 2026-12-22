@@ -20,20 +20,9 @@
 
 ## 2. Certificate chứa những gì?
 
-```
-  ┌──────────────────────────────────────────────────────────────────┐
-  │                    📜 DIGITAL CERTIFICATE                        │
-  ├──────────────────────────────────────────────────────────────────┤
-  │ ① THÔNG TIN ĐỊNH DANH CHỦ SỞ HỮU                                  │
-  │    Tên: Mario Rossi   Tổ chức: ...   Địa chỉ: ...   Quốc gia: ... │
-  │ ② THỜI HẠN HIỆU LỰC                                               │
-  │    Có hiệu lực từ: 01/01/2026   Đến: 31/12/2026                   │
-  │ ③ 🔓 PUBLIC KEY của chủ sở hữu                                    │
-  ├──────────────────────────────────────────────────────────────────┤
-  │ ④ ✍️ CHỮ KÝ SỐ CỦA CA (Certifying Authority)                       │
-  │    = hash(① + ② + ③) được mã hóa bằng 🔐 PRIVATE KEY CỦA CA         │
-  └──────────────────────────────────────────────────────────────────┘
-```
+![Cấu trúc digital certificate](images/09-01-certificate-structure.png)
+
+<sub>Nguồn Mermaid: [images/09-01-certificate-structure.mmd](images/09-01-certificate-structure.mmd)</sub>
 
 | # | Thành phần | Ai cung cấp |
 |---|-----------|-------------|
@@ -48,24 +37,9 @@
 
 Một tổ chức thuộc sở hữu của **Mario Rossi** muốn có certificate để **giao public key cho client**.
 
-```
-   MARIO ROSSI                                              CA (Certifying Authority)
-   ① Tự sinh cặp key:                                       🔐 CA private key
-      🔐 private key (GIỮ LẠI)                              🔓 CA public key (phát rộng rãi)
-      🔓 public key
-        │
-        │ ② Gửi: thông tin định danh (tên, tổ chức,
-        │        địa chỉ, quốc gia) + 🔓 public key
-        └──────────────────────────────────────────────────►│
-                                                             │ ③ CA XÁC MINH thông tin
-                                                             │ ④ Tạo tài liệu certificate:
-                                                             │    định danh + thời hạn + public key
-                                                             │ ⑤ hash(tài liệu) ⇒ mã hóa bằng
-                                                             │    🔐 CA private key ⇒ chữ ký CA
-        ┌────────────────── 📜 CERTIFICATE ─────────────────┘
-        ▼
-   ⑥ Mario cài certificate lên web server / application server
-```
+![Quy trình cấp certificate](images/09-02-certificate-issuance.png)
+
+<sub>Nguồn Mermaid: [images/09-02-certificate-issuance.mmd](images/09-02-certificate-issuance.mmd)</sub>
 
 1. Mario Rossi **tự sinh cặp key** ở phía mình. **Private key giữ lại**, **public key** dùng để xin cấp.
 2. Mario cung cấp cho **CA** hai thông tin:
@@ -88,21 +62,9 @@ Một tổ chức thuộc sở hữu của **Mario Rossi** muốn có certificat
 
 ## 4. Quy trình XÁC MINH certificate phía client
 
-```
-   CLIENT (browser)                                                      WEBSITE của Mario
-        │ ── kết nối an toàn (HTTPS) ──────────────────────────────────────►│
-        │ ◄── 📜 CERTIFICATE (tải về máy client) ──────────────────────────│
-        │
-   ① Xem certificate do CA nào ký
-   ② Lấy 🔓 PUBLIC KEY của CA đó ── từ kho Root CA cài sẵn trong HỆ ĐIỀU HÀNH
-   ③ Giải mã chữ ký CA ⇒ HASH B
-   ④ Tự tính hash(định danh + thời hạn + public key) ⇒ HASH A
-   ⑤ HASH A == HASH B ?
-        ├─ ✅ Khớp     ⇒ thông tin trong certificate ĐÚNG như CA đã xác nhận
-        │               ⇒ TIN CA ⇒ TIN certificate ⇒ TIN public key thuộc về Mario
-        │               ⇒ kiểm tra thêm: website đang kết nối có KHỚP thông tin trong cert?
-        └─ ❌ Không khớp ⇒ certificate bị giả mạo/sửa đổi ⇒ ⚠️ CẢNH BÁO
-```
+![Client xác minh certificate](images/09-03-certificate-verification.png)
+
+<sub>Nguồn Mermaid: [images/09-03-certificate-verification.mmd](images/09-03-certificate-verification.mmd)</sub>
 
 ### Bước 1: Tải certificate
 - Client kết nối tới website và muốn tạo **kết nối an toàn**.
@@ -129,12 +91,9 @@ Một tổ chức thuộc sở hữu của **Mario Rossi** muốn có certificat
 
 ### Chuỗi niềm tin (Trust)
 
-```
-  Client TIN CA  ──►  CA đã XÁC MINH thông tin của Mario (tên, tổ chức, địa chỉ...) rồi mới ký
-                 ──►  chữ ký CA HỢP LỆ trên certificate
-                 ──►  Client TIN certificate
-                 ──►  Client TIN public key trong certificate thuộc về Mario ✅
-```
+![Chuỗi lập luận tin cậy](images/09-04-trust-chain-logic.png)
+
+<sub>Nguồn Mermaid: [images/09-04-trust-chain-logic.mmd](images/09-04-trust-chain-logic.mmd)</sub>
 
 - **CA đã làm công việc xác minh** các chi tiết (tên, tổ chức, địa chỉ, quốc gia...). Chỉ khi đó CA mới đưa chúng vào certificate và ký.
 - Client **tin CA**, nên cũng **tin certificate** do CA ký, sau khi đã **xác minh chữ ký khớp nội dung**.
@@ -153,13 +112,9 @@ Browser hiển thị **cảnh báo** "trang web không an toàn" khi:
 | Certificate **đã hết hạn** | Quá ngày "valid to" |
 | **Không có certificate** | Trang chỉ dùng HTTP |
 
-```
-  ┌─────────────────────────────────────────────────────┐
-  │ ⚠️  Your connection is not private                  │
-  │     Kết nối của bạn không phải là kết nối riêng tư   │
-  │     NET::ERR_CERT_DATE_INVALID                      │
-  └─────────────────────────────────────────────────────┘
-```
+![Cảnh báo certificate trên trình duyệt](images/09-05-browser-cert-warning.png)
+
+<sub>Nguồn Mermaid: [images/09-05-browser-cert-warning.mmd](images/09-05-browser-cert-warning.mmd)</sub>
 
 ---
 

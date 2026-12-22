@@ -1,0 +1,6 @@
+flowchart LR
+  subgraph BR["BROWSER (phía client)"]
+    direction LR
+    js["JavaScript"] --> call["gọi server"] --> data["lấy dữ liệu"]
+    js --> bg["âm thầm (behind the scenes) render<br/>trang, gọi server RẤT NHIỀU LẦN<br/>= rất nhiều ASYNC I/O, xử lý HIỆU QUẢ"]
+  end

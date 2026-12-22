@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph HM["HashMap thường (không concurrent): 🔒 MỘT GLOBAL LOCK cho toàn bộ"]
+    direction LR
+    h["b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7 | ... | bN"]
+  end
+  hn["→ Mọi thao tác ghi đều tranh nhau 1 lock"]
+  HM --> hn
+  subgraph CHM["ConcurrentHashMap (Lock Striping):"]
+    direction LR
+    p0["Partition 0<br/>🔒 lock 0<br/>b | b | b ..."] ~~~ p1["Partition 1<br/>🔒 lock 1<br/>b | b | b ..."] ~~~ pd["..."] ~~~ p15["Partition 15<br/>🔒 lock 15<br/>b | b | b ..."]
+  end
+  cn["→ 16 lock nhỏ, thao tác ở partition khác nhau KHÔNG chặn nhau"]
+  hn ~~~ CHM
+  CHM --> cn
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class h,hn bad
+  class p0,p1,p15,cn good

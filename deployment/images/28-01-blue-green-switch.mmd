@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph P1["① TRƯỚC KHI CHUYỂN"]
+    direction TB
+    u1(["Users"]) --> r1["Router / LB"]
+    b1["<b>BLUE (v1)</b><br/>[v1] [v1] [v1] [v1] ✅"]
+    g1["<b>GREEN (v2)</b><br/>[v2] [v2] [v2] [v2]<br/>← đã deploy, chưa nhận traffic"]
+    r1 --> b1
+    r1 ~~~ g1
+  end
+  subgraph P2["② CHUYỂN TRAFFIC (redirect)"]
+    direction TB
+    u2(["Users"]) --> r2["Router / LB"]
+    b2["<b>BLUE (v1)</b><br/>[v1] [v1] [v1] [v1] 💤<br/>KHÔNG tắt, chờ sẵn"]
+    g2["<b>GREEN (v2)</b><br/>[v2] [v2] [v2] [v2] ✅<br/>đang phục vụ"]
+    r2 --> g2
+    r2 ~~~ b2
+    n2["→ hai môi trường cùng chạy = CẦN THÊM PHẦN CỨNG"]
+    b2 ~~~ n2
+  end
+  subgraph P3["③ KẾT QUẢ"]
+    direction TB
+    a3["<b>③a MỌI THỨ ỔN ✅</b><br/>→ tắt BLUE (v1)"]
+    b3["<b>③b V2 CÓ VẤN ĐỀ ❌</b><br/>→ chuyển traffic NGƯỢC về BLUE (v1)<br/>→ GREEN (v2) tắt đi, hoặc giữ lại để test / điều tra"]
+  end
+  P1 --> P2 --> P3
+  classDef blue fill:#e3f2fd,stroke:#1565c0,color:#222
+  classDef green fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class b1,b2 blue
+  class g1,g2,a3 green
+  class n2 warn
+  class b3 bad

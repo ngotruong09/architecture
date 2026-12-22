@@ -1,0 +1,8 @@
+flowchart LR
+  b["Browser"]
+  d["DNS"]
+  rp["Reverse Proxy"]
+  ins["Instances"]
+  b -->|"(DNS name)"| d
+  d -.->|"(trả về IP của reverse proxy)"| b
+  b ==> rp ==> ins

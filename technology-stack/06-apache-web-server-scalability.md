@@ -6,14 +6,9 @@
 
 ## 1. Hai cách dùng Apache Web Server
 
-```
- CÁCH ①: APACHE LÀ WEB SERVER                CÁCH ②: APACHE LÀ REVERSE PROXY LB
+![Hai cách triển khai Apache](images/06-01-two-deploy-modes.png)
 
-                     ┌──► Apache                                    ┌──► Web server
- Clients ──► LB ─────┼──► Apache             Clients ──► APACHE ─────┼──► Web server
-  (reverse proxy LB, └──► Apache                     (reverse proxy  └──► Web server
-   công cụ khác, bàn sau)                             load balancer)
-```
+<sub>Nguồn Mermaid: [images/06-01-two-deploy-modes.mmd](images/06-01-two-deploy-modes.mmd)</sub>
 
 | # | Cách dùng | Mô tả |
 |---|---|---|
@@ -36,15 +31,9 @@
 
 ### Giải pháp: thêm node Apache
 
-```
-          tải tăng ──► thiếu CPU / memory
-                             │
-                             ▼
-   ┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐
-   │ Apache │ + │ Apache │ + │ Apache │ + │ Apache │ + ...  ◄── THÊM NODE
-   └────────┘   └────────┘   └────────┘   └────────┘
-     mỗi node thêm vào = thêm CPU + thêm MEMORY
-```
+![Scale ngang bằng cách thêm node Apache](images/06-02-horizontal-scaling.png)
+
+<sub>Nguồn Mermaid: [images/06-02-horizontal-scaling.mmd](images/06-02-horizontal-scaling.mmd)</sub>
 
 - Khi **thiếu tài nguyên**, ta có thể **thêm node Apache Web Server**.
 - **Thêm node** → có **thêm CPU, thêm memory**.
@@ -58,14 +47,9 @@
 
 ### Apache làm gì khi là reverse proxy?
 
-```
-  Client ──► Apache ──► chọn 1 backend web server ──► gửi request
-               │
-               │   THREAD BỊ BLOCK trong suốt thời gian chờ ⏳
-               │
-  Client ◄── Apache ◄────────────── response từ backend
-            (trả lại ĐÚNG response nhận được)
-```
+![Apache reverse proxy: thread bị block khi chờ backend](images/06-03-reverse-proxy-blocking.png)
+
+<sub>Nguồn Mermaid: [images/06-03-reverse-proxy-blocking.mmd](images/06-03-reverse-proxy-blocking.mmd)</sub>
 
 1. Khi làm reverse proxy, Apache **không phải xử lý nhiều**. Phần xử lý cho mỗi request **rất hạn chế**.
 2. Request đến → Apache **gửi request tới một backend web server**, **chọn bất kỳ** server nào trong số đó.
@@ -82,21 +66,9 @@
 
 Chuỗi nguyên nhân:
 
-```
- Làm reverse proxy ──► RẤT NHIỀU client connection đổ về Apache
-                            │
-                            ▼
-              Mỗi client cần 1 THREAD ──► phải TĂNG THREAD POOL
-                            │
-                            ▼
-              Mỗi thread tốn 1 ít memory ──► TỐN THÊM MEMORY
-                            │
-                            ▼
-      Cách DUY NHẤT để scale = SCALE DỌC (vertical): tăng memory trên 1 server
-                            │
-                            ▼
-          Đắt đỏ, có khi KHÔNG KHẢ THI, có khi KHÔNG hiệu quả chi phí
-```
+![Chuỗi nguyên nhân dẫn tới scale dọc khi làm reverse proxy](images/06-04-vertical-scaling-chain.png)
+
+<sub>Nguồn Mermaid: [images/06-04-vertical-scaling-chain.mmd](images/06-04-vertical-scaling-chain.mmd)</sub>
 
 - Làm reverse proxy thì sẽ có **rất nhiều client connection** đổ về Apache.
 - Apache phải **tăng thread pool**, vì phải **tạo một thread cho mỗi client**.

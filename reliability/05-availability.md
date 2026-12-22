@@ -10,12 +10,9 @@
 - Reliability **không quan tâm** hệ thống **không sẵn sàng bao lâu**, tức là **24 − 8 = 16 giờ** còn lại.
 - 👉 **Availability nói chính xác về khoảng thời gian không sẵn sàng (unavailable time) này.**
 
-```
-   0h ──────────────────────────────────────────────────────── 24h
-   │◄── 8h vận hành ──►│◄──────────── 16h không hoạt động ──────────►│
-     RELIABILITY quan tâm         AVAILABILITY quan tâm cả khoảng này
-     (hoạt động ĐÚNG trong 8h)    (hệ thống có SẴN SÀNG không?)
-```
+![Khoảng thời gian Reliability so với Availability](images/05-01-reliability-vs-availability-window.png)
+
+<sub>Nguồn Mermaid: [images/05-01-reliability-vs-availability-window.mmd](images/05-01-reliability-vs-availability-window.mmd)</sub>
 
 ---
 

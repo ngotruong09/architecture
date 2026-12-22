@@ -1,0 +1,5 @@
+flowchart LR
+  el["Event Loop"] --> ec["external call ĐỒNG BỘ<br/>(Event Loop không làm gì khác được,<br/>có thể bị buộc RỜI CPU)"] --> w["⛔ CHỜ..."]
+  w --> r["→ MỌI request khác đều phải đợi"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class w,r bad

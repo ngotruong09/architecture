@@ -10,22 +10,9 @@
 
 ### Chia nhỏ việc deploy thành các lớp
 
-```
-   ┌──────────────────────────────────────────────┐
-   │ ⑤ WEB APPLICATION   (copy file JAR/WAR vào   │  ← ứng dụng của ta
-   │                      thư mục của container)  │
-   ├──────────────────────────────────────────────┤
-   │ ④ WEB CONTAINER     (vd: Tomcat, Jetty)       │
-   ├──────────────────────────────────────────────┤
-   │ ③ JAVA VIRTUAL MACHINE (JVM / JDK / JRE)      │  ← giả định app viết bằng Java
-   ├──────────────────────────────────────────────┤
-   │ ② OPERATING SYSTEM  (Linux, Windows…)         │
-   ├──────────────────────────────────────────────┤
-   │ ① HOST MACHINE      (máy chủ vật lý)          │
-   └──────────────────────────────────────────────┘
-     + ⚙️ CẤU HÌNH MÔI TRƯỜNG cho TỪNG công cụ đã cài
-       (biến môi trường, JAVA_HOME, cổng, heap size, datasource, log…)
-```
+![Các lớp cần deploy cho một thành phần](images/06-01-single-component-stack.png)
+
+<sub>Nguồn Mermaid: [images/06-01-single-component-stack.mmd](images/06-01-single-component-stack.mmd)</sub>
 
 | Bước | Việc phải làm |
 |---|---|
@@ -48,13 +35,9 @@
 | **Tốn thời gian (time consuming)** | Phải **tải hoặc copy bộ cài**, rồi **cài lên máy**. Việc này mất thời gian |
 | **Lặp đi lặp lại (repetitive)** | Đây **không phải thành phần duy nhất**, cũng **không phải instance duy nhất** cần deploy web app hay RESTful service. Còn **rất nhiều thành phần khác** và **rất nhiều instance** của chúng phải làm y hệt |
 
-```
-   Web App  ×3 instance  ─┐
-   Order Svc ×3          ├─►  mỗi cái: host → OS → JVM → container → app → cấu hình
-   Catalog Svc ×3        │                     (lặp lại hàng chục, hàng trăm lần)
-   Inventory Svc ×3      │                          → sai sót × thời gian × lặp lại
-   ...                  ─┘
-```
+![Lặp lại deploy cho nhiều instance](images/06-02-repeated-deployment.png)
+
+<sub>Nguồn Mermaid: [images/06-02-repeated-deployment.mmd](images/06-02-repeated-deployment.mmd)</sub>
 
 → Deploy **dù chỉ một thành phần** cũng là một **quy trình phức tạp, nhiều bước**.
 

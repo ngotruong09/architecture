@@ -21,16 +21,9 @@
 5. Order service **xác nhận (confirm) order** tạm đã tạo lúc đầu. Order **hoàn tất**.
 6. Order service **trả response** về client.
 
-```
-   Order Service: create temp order ──► [Order DB] ✔ commit
-        │
-        ├──► Inventory Service: reserve inventory ──► [Inventory DB] ✔ commit
-        │
-        ├──► Shipment Service: create shipment    ──► [Shipment DB]  ✔ commit
-        │
-        └──► Order Service: confirm order         ──► [Order DB]     ✔ commit
-                                                       ──► response SUCCESS
-```
+![SAGA: chuỗi local transaction](images/38-01-saga-local-transactions.png)
+
+<sub>Nguồn Mermaid: [images/38-01-saga-local-transactions.mmd](images/38-01-saga-local-transactions.mmd)</sub>
 
 ### Điểm khác biệt quan trọng so với 2PC
 
@@ -72,13 +65,9 @@
 
 ### Thực thi theo ví dụ
 
-```
-  FORWARD:   Create Order ✔ ──► Reserve Inventory ✔ ──► Create Shipment ✘ (FAIL)
-                                                              │
-  BACKWARD:  Undo Order ◄────── Undo Inventory ◄────── Undo Shipment
-              (bước 3)            (bước 2)              (bước 1: không cần làm gì
-                                                         vì shipment chưa được tạo)
-```
+![Compensating transactions khi có bước thất bại](images/38-02-compensating-transactions.png)
+
+<sub>Nguồn Mermaid: [images/38-02-compensating-transactions.mmd](images/38-02-compensating-transactions.mmd)</sub>
 
 1. **Create shipment thất bại**, nên chuyển ngay sang **undo shipment**. Ở đây **không cần làm gì**, vì shipment **chưa được tạo**.
 2. Lùi về bước undo trước đó: **undo inventory**.

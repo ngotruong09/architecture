@@ -1,0 +1,4 @@
+flowchart LR
+  db[("Databases (OLTP)")] -->|"dữ liệu CÓ CẤU TRÚC"| st[("ANALYTICS STORAGE")]
+  web["Web apps, services"] -->|"log file (KHÔNG cấu trúc)<br/>(ghi liên tục)"| st
+  st --> p["phân tích"]

@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  rect rgb(253, 236, 234)
+  Note over C,S: Không cache
+  C->>S: [gửi tham số SSL] (lần 1)
+  C->>S: [gửi tham số SSL] (lần 2) ← lặp lại
+  C->>S: [gửi tham số SSL] (lần 3) ← lặp lại
+  end
+  rect rgb(232, 245, 233)
+  Note over C,S: Có cache
+  C->>S: [gửi tham số SSL] (lần 1)
+  Note right of S: [nhớ tham số]
+  C->>S: (lần 2, 3...)
+  Note right of S: ✅ dùng lại
+  end

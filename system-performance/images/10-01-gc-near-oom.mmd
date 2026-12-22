@@ -1,0 +1,8 @@
+flowchart TB
+  a["Process sắp hết bộ nhớ (gần out of memory)"] --> b["GC chạy RẤT RÁO RIẾT (aggressively) để cố dọn bộ nhớ"]
+  b --> c["CPU bị GC chiếm → hiệu năng xử lý request GIẢM MẠNH"]
+  c --> d["Nếu kéo dài → người dùng chịu hiệu năng RẤT TỆ suốt khoảng thời gian đó"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class a,b warn
+  class c,d bad

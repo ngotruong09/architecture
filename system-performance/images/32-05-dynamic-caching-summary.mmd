@@ -1,0 +1,8 @@
+flowchart LR
+  root["<b>Dynamic Data Caching</b>"]
+  a["Cần cache ở: Services (dữ liệu từ DB) + Web App (vd: user profile)<br/>'Dynamic' = có thể đổi bất cứ lúc nào, nhưng giữ nguyên đủ lâu để cache"]
+  e["1. <b>EXCLUSIVE CACHE</b> (mỗi node cache trong memory của nó)"]
+  s["2. <b>SHARED CACHE</b> (thành phần bên ngoài: Redis, Memcached)"]
+  root --> a & e & s
+  e --> e1["⚡ Rất nhanh (không network hop)"] & e2["1a. Không routing → TRÙNG dữ liệu → hợp dữ liệu NHỎ (bảng tiền tệ)"] & e3["1b. Có routing (cookie → về đúng node) → không trùng<br/>→ hợp dữ liệu LỚN (session cache, user profile)<br/>⚠️ nhược điểm về scalability (bàn sau)"]
+  s --> s1["🐢 +1 network hop (vài ms)"] & s2["✅ Không cần routing, không trùng dữ liệu"] & s3["✅ Dễ scale out (cache tự lo, cluster dễ)"] & s4["✅ Hợp dữ liệu RẤT LỚN"]

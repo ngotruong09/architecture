@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph TK["TOKEN"]
+    direction LR
+    p["user id : u-1001<br/>name    : alice<br/>role    : CUSTOMER<br/>expiry  : 15 phút<br/><br/><i>ai cũng đọc được</i><br/><i>sửa 1 ký tự → chữ ký sai ❌</i>"]
+    plus(("+"))
+    s["Chữ ký số<br/>(ký bằng<br/>PRIVATE key<br/>của Auth<br/>service)"]
+    p ~~~ plus ~~~ s
+  end
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class s good
+  style p text-align:left

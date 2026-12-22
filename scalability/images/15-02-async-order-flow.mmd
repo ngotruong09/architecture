@@ -1,0 +1,16 @@
+flowchart LR
+  u["User"]
+  os["Order Service<br/>(validate)"]
+  q[["Order Queue"]]
+  ps["Order Processing Server"]
+  inv["Inventory Service"]
+  db[("Database")]
+  ns["Notification Service"]
+  u -->|"1.order"| os
+  os -->|"2.persist"| q
+  os -->|"3.ACK 'đã nhận'"| u
+  q -->|"4.pull"| ps
+  ps -->|"5.check/deduct"| inv
+  ps -->|"6.create order"| db
+  ps --> ns
+  ns -->|"7.notify (created / failed)"| u

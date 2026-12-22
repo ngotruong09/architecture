@@ -44,22 +44,9 @@ end
 
 ## 2. Vagrant làm **hai việc**: Provisioning và Configuration
 
-```
-   Host machine CÓ HYPERVISOR
-            │
-            │ ① PROVISIONING: Vagrant TẠO máy ảo (image, tên, mạng, IP, RAM)
-            ▼
-   ┌──────────────────┐
-   │   VM (trống)     │
-   └────────┬─────────┘
-            │ ② CONFIGURATION: chạy script cài đặt phần mềm
-            │    • Shell script (Bash)   • Chef   • Ansible   (tùy sở thích)
-            ▼
-   ┌──────────────────┐
-   │ VM: JDK + Jetty  │
-   │     + Web App ✅  │
-   └──────────────────┘
-```
+![Provisioning và configuration với Vagrant](images/13-01-vagrant-provision-configure.png)
+
+<sub>Nguồn Mermaid: [images/13-01-vagrant-provision-configure.mmd](images/13-01-vagrant-provision-configure.mmd)</sub>
 
 | Việc | Nội dung |
 |---|---|
@@ -74,12 +61,9 @@ end
 
 Cách làm này **giả định một điều lớn**:
 
-```
-  ĐIỀU KIỆN TIÊN QUYẾT (làm thủ công, cần chuyên môn)           SAU ĐÓ mới tự động hóa được
-  ───────────────────────────────────────────────────          ─────────────────────────────
-  👷 Có KỸ SƯ ĐƯỢC ĐÀO TẠO dựng MẠNG cho các host machine   ──►  Vagrant, Chef, Ansible
-  🖥️ Có sẵn HOST MACHINE để đưa vào mạng đó                       → provisioning + configuration
-```
+![Điều kiện tiên quyết on-premises](images/13-02-on-prem-prerequisites.png)
+
+<sub>Nguồn Mermaid: [images/13-02-on-prem-prerequisites.mmd](images/13-02-on-prem-prerequisites.mmd)</sub>
 
 - Phải có **kỹ sư được đào tạo** để **dựng mạng** cho tất cả host machine.
 - Phải có **sẵn host machine** để **đưa vào mạng** đó.

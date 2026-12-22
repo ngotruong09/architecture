@@ -8,15 +8,9 @@
 | **2** | **Detect Faults** (phát hiện lỗi) | Xây dựng hệ thống **tự động (automated) phát hiện lỗi** đang xảy ra |
 | **3** | **Recover** (khôi phục) | Phát hiện lỗi xong thì **khôi phục** bằng cách **dùng redundancy đã chuẩn bị** |
 
-```
-   ┌──────────────────────┐      ┌──────────────────────┐      ┌──────────────────────┐
-   │ 1. PROVISION         │      │ 2. DETECT            │      │ 3. RECOVER           │
-   │    REDUNDANCY        │ ───► │    FAULTS            │ ───► │    using the         │
-   │ (chuẩn bị dự phòng)  │      │ (tự động phát hiện)  │      │    redundancy        │
-   └──────────────────────┘      └──────────────────────┘      └──────────────────────┘
-            ▲                                                             │
-            └───────────────── recovery DÙNG redundancy đã có ─────────────┘
-```
+![Ba bước thiết kế fault tolerant](images/09-01-provision-detect-recover.png)
+
+<sub>Nguồn Mermaid: [images/09-01-provision-detect-recover.mmd](images/09-01-provision-detect-recover.mmd)</sub>
 
 ---
 

@@ -38,12 +38,9 @@ Sau khi chắc chắn **từng request đã chạy tối ưu**, việc còn lạ
 - Nếu **nhiều thread cùng tìm một dữ liệu**, dữ liệu đó **có sẵn trên nhiều disk**, nên **truy cập song song được**.
 - 👉 Dùng RAID **tăng hiệu năng phía database**.
 
-```
-Không RAID:                         RAID:
-Thread 1 ──┐                        Thread 1 ──▶ [Disk 1: data X]
-Thread 2 ──┼──▶ [Disk: data X]      Thread 2 ──▶ [Disk 2: data X]   ← truy cập SONG SONG
-Thread 3 ──┘    (xếp hàng chờ)      Thread 3 ──▶ [Disk 3: data X]
-```
+![Không RAID so với RAID](images/21-01-raid-parallel-access.png)
+
+<sub>Nguồn Mermaid: [images/21-01-raid-parallel-access.mmd](images/21-01-raid-parallel-access.mmd)</sub>
 
 ---
 
@@ -58,11 +55,9 @@ Thread 3 ──┘    (xếp hàng chờ)      Thread 3 ──▶ [Disk 3: data 
   - *(Nhưng điều này **đúng với mọi thành phần** trong hệ thống.)*
 - Listen queue **dồn ứ** khi web application **không phục vụ kịp** với **tốc độ request đến**.
 
-```
-Request đến:  ████████████████  (nhanh)
-Xử lý:        ████████          (chậm hơn)
-              → Listen queue tăng dần ↑
-```
+![Listen queue tăng khi xử lý chậm hơn request đến](images/21-02-listen-queue-growth.png)
+
+<sub>Nguồn Mermaid: [images/21-02-listen-queue-growth.mmd](images/21-02-listen-queue-growth.mmd)</sub>
 
 ### Thường thì không cần làm gì với listen queue
 
@@ -101,19 +96,9 @@ Xử lý:        ████████          (chậm hơn)
 
 ### Kích thước bao nhiêu là đúng?
 
-```
-Throughput
-   │            ╭───────╮
-   │          ╭─╯ OPTIMAL ╰─╮
-   │        ╭─╯              ╰─╮
-   │      ╭─╯                   ╰──╮
-   │    ╭─╯                        ╰───
-   │  ╭─╯
-   └──────────────────────────────────────▶ Thread pool size
-      quá nhỏ                      quá lớn
-   (contention, listen       (thread ngồi chờ CPU,
-    queue tăng)               context switching)
-```
+![Throughput theo thread pool size](images/21-03-thread-pool-size-curve.png)
+
+<sub>Nguồn Mermaid: [images/21-03-thread-pool-size-curve.mmd](images/21-03-thread-pool-size-curve.mmd) · <i>số liệu/vị trí trên biểu đồ chỉ để minh họa hình dạng, không phải số đo thực tế</i></sub>
 
 | Thread pool | Vấn đề | Hậu quả |
 |------------|-------|--------|
@@ -164,11 +149,9 @@ Với **W = 0** (chỉ tính toán) thì **N = số CPU**, khớp với nhận x
 - Nhưng **thông thường**, kể cả khi backend có **nhiều services**, web app sẽ **gọi đến một gateway service** duy nhất, **xử lý mọi request** từ web application.
 - 👉 **HTTP connection pool size = thread pool size** (1:1).
 
-```
-Web App:  [Thread 1] ──HTTP conn 1──▶
-          [Thread 2] ──HTTP conn 2──▶  Gateway Service ──▶ các Services
-          [Thread N] ──HTTP conn N──▶
-```
+![HTTP connection pool từ Web App tới Gateway](images/21-04-http-connection-pool.png)
+
+<sub>Nguồn Mermaid: [images/21-04-http-connection-pool.mmd](images/21-04-http-connection-pool.mmd)</sub>
 
 ### Ở Services: Database connection pool
 
@@ -238,33 +221,8 @@ Connection pool size **khá đơn giản**: **đặt bằng thread pool size, ho
 
 ## Tóm tắt
 
-```
-Giảm Contention (trên MỘT máy)
-│
-├── 1. CPU / Disk / Network / Memory
-│     ├── Trước: đảm bảo single request hiệu quả
-│     ├── Sau: vertical scaling (Network, Memory: chỉ có cách này)
-│     └── Disk: RAID → dữ liệu trên nhiều disk → đọc song song
-│
-├── 2. Listen Queue
-│     ├── Thường không cần làm gì (chỉ chỉnh OS ở quy mô cực lớn)
-│     └── Queue dài = TRIỆU CHỨNG → xem lại thread pool / connection pool
-│
-├── 3. Thread Pool Size (worker thread của container: Jetty, WebLogic...)
-│     ├── Quá nhỏ → contention, listen queue ↑
-│     ├── Quá lớn → thread ngồi chờ CPU (10 CPU vs 2000 threads)
-│     ├── Wait time cao → pool lớn hơn
-│     ├── CPU time cao → ≈ số CPU (CPU 100%, wait 0 → = số CPU)
-│     └── Tìm điểm tối ưu bằng LOAD TEST
-│
-├── 4. Connection Pool Size ≈ Thread Pool Size (1:1)
-│     ├── Web App → HTTP pool (gọi 1 gateway service)
-│     └── Services → DB pool (1 transaction = 1 connection)
-│
-├── 5. Vertical Scaling → CHỈ SAU KHI xử lý xong mọi thứ trên
-│     (nhiều máy → bàn ở phần Scalability)
-│
-└── 6. Locking & Semaphores → bài sau
-```
+![Tóm tắt cách giảm Contention](images/21-05-reduce-contention-summary.png)
+
+<sub>Nguồn Mermaid: [images/21-05-reduce-contention-summary.mmd](images/21-05-reduce-contention-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Giảm contention trên một máy theo thứ tự: **tối ưu từng request trước**; coi **listen queue dài là triệu chứng** của xử lý chậm chứ không phải bệnh; chọn **thread pool size tối ưu** (không quá nhỏ, không quá lớn, tùy tỷ lệ **wait time / CPU time**, và xác định bằng **load test**); đặt **connection pool ≈ thread pool (1:1)**; và **chỉ khi mọi thứ đã tối ưu** mới **vertical scale** (thêm CPU, disk, memory, network, hoặc dùng RAID cho disk). **Locking** là phần quan trọng nhất và sẽ được bàn riêng ở các bài sau.

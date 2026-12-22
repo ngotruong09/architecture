@@ -12,25 +12,14 @@
 
 > 🔑 Làm request **hiệu quả hơn** bằng cách **cache một số dữ liệu**, rồi **phục vụ request từ cache**, **thay vì thực sự thực thi chúng**.
 
-```
-Không cache:   Request ──▶ [ Thực thi đầy đủ: xử lý, gọi service, truy vấn DB... ] ──▶ Response
-                                         (tốn thời gian)
+![Không cache so với có cache](images/28-01-cache-vs-no-cache.png)
 
-Có cache:      Request ──▶ [ Cache ] ──▶ Response   ⚡ (bỏ qua việc thực thi)
-```
+<sub>Nguồn Mermaid: [images/28-01-cache-vs-no-cache.mmd](images/28-01-cache-vs-no-cache.mmd)</sub>
 
 ## Lộ trình toàn module
 
-```
-System Performance
-│
-├── Giảm Latency
-│     ├── 1. Serial request latency     ✅ (Network, Memory, Disk, CPU)
-│     └── 2. Concurrent request latency ✅ (Queuing, Locking, Deadlock, Coherence)
-│
-└── 3. CACHING                          ▶️ BẮT ĐẦU TỪ ĐÂY
-       (theo bài tổng quan: cache dữ liệu tĩnh, cache dữ liệu động,
-        thách thức khi cache, lợi ích cho hiệu năng)
-```
+![Tiến độ khóa học: bắt đầu Caching](images/28-02-course-progress-caching.png)
+
+<sub>Nguồn Mermaid: [images/28-02-course-progress-caching.mmd](images/28-02-course-progress-caching.mmd)</sub>
 
 > 💡 **Ý chính:** Sau khi học cách **giảm latency cho từng request** và **cho nhiều request đồng thời**, khóa học chuyển sang **Caching**: thay vì **thực thi request mỗi lần**, ta **lưu sẵn kết quả/dữ liệu** và **trả về trực tiếp từ cache**, khiến request **hiệu quả hơn rất nhiều**.

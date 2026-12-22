@@ -26,22 +26,9 @@
 
 ## 3. Kiến trúc Redis Pub/Sub
 
-```
-                               REDIS CLUSTER
-            ┌──────────────────────────┬──────────────────────────┐
-            │         NODE 1           │         NODE 2           │
-            │       channel 1          │       channel 1          │
-            │                          │                          │
-            │                          │ ◄══ ① PUBLISH ══ Publisher
-            │ ◄═══ ③ relay message ════│     "channel 1 message"
-            │                          │                          │
-            └───┬──────────────┬───────┴───┬──────────────┬───────┘
-         ② push │       ② push │    ② push │       ② push │
-                ▼              ▼           ▼              ▼
-          Subscriber 1   Subscriber 2  Subscriber 3  Subscriber 4
-          (long-lived TCP connection)       ✗ Subscriber 5 KHÔNG kết nối
-                                               lúc publish → MẤT message
-```
+![Redis Pub/Sub trong cluster](images/25-01-redis-pubsub-cluster.png)
+
+<sub>Nguồn Mermaid: [images/25-01-redis-pubsub-cluster.mmd](images/25-01-redis-pubsub-cluster.mmd)</sub>
 
 ### Kết nối TCP sống lâu (long-lived)
 
@@ -84,16 +71,9 @@
 
 ### Use case: LEADERBOARD trong game
 
-```
-   10.000 người chơi ──► server tính điểm liên tục
-                              │ leaderboard (TOP 10) đổi MỖI GIÂY
-                              ▼
-                       PUBLISH "leaderboard mới" ──► Redis Pub/Sub ──► PUSH tới mọi người chơi
-                                                                        (đang kết nối)
+![Leaderboard dùng Redis Pub/Sub](images/25-02-leaderboard-pubsub.png)
 
-   Lỡ 1 bản cập nhật? ──► KHÔNG SAO: bản tiếp theo đến ngay và MỚI HƠN
-   Giao lại bản CŨ?   ──► VÔ NGHĨA: cái cần là TRẠNG THÁI MỚI NHẤT
-```
+<sub>Nguồn Mermaid: [images/25-02-leaderboard-pubsub.mmd](images/25-02-leaderboard-pubsub.mmd)</sub>
 
 - Kiểu này **rất phổ biến** với **leaderboard**.
 - Ví dụ một game **liên tục hiển thị top 10 người dẫn đầu**. Giả sử **10.000 người đang chơi**, có **những người dẫn đầu** với **điểm cao nhất**, và ta **hiển thị họ trên màn hình của mỗi người chơi**.
@@ -123,17 +103,9 @@
 
 ## 6. So sánh với RabbitMQ (transient mode)
 
-```
-   RABBITMQ TRANSIENT                              REDIS PUB/SUB
-   ──────────────────                              ─────────────
-   • Không ghi đĩa                                 • Không ghi đĩa
-   • NHƯNG vẫn có overhead:                        • Fire and forget
-     - delivery phải được ACK                      • Subscriber vắng = mất message
-       (vẫn là giao TIN CẬY)                       • Không ack, không xóa
-     - subscriber vắng → message GIỮ LẠI,
-       vào lại sẽ được GIAO BẢN CŨ  ✗ (vô ích cho leaderboard)
-     - giao xong phải XÓA message
-```
+![RabbitMQ transient vs Redis Pub/Sub](images/25-03-rabbitmq-transient-vs-redis-pubsub.png)
+
+<sub>Nguồn Mermaid: [images/25-03-rabbitmq-transient-vs-redis-pubsub.mmd](images/25-03-rabbitmq-transient-vs-redis-pubsub.mmd)</sub>
 
 - Chạy RabbitMQ ở **transient mode** thì **không có persistence**: message **vào memory** của RabbitMQ rồi **được giao** cho subscriber.
 - **Nhưng vẫn có một số overhead**:

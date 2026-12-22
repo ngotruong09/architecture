@@ -1,0 +1,5 @@
+flowchart LR
+  cl["Clients<br/>(chỉ cần biết<br/>IP của Apache)"]
+  ap["APACHE WEB SERVER<br/>(reverse proxy<br/>+ load balancing)<br/>= ĐIỂM LIÊN HỆ DUY NHẤT"]
+  cl --> ap
+  ap --> w1["Web app instance 1"] & w2["Web app instance 2"] & w3["Web app instance 3"] & wd["..."] & w15["Web app instance 10–15"]

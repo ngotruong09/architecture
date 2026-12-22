@@ -40,11 +40,9 @@
   - **Browser sẽ không làm việc đó**.
   - Nhưng **thick client có logic riêng** thì làm được.
 
-```
-   Client A ──► DNS ──► 203.0.113.10 ──► Server 1
-   Client B ──► DNS ──► 203.0.113.11 ──► Server 2   (round robin)
-   Client C ──► DNS ──► 203.0.113.12 ──► Server 3
-```
+![DNS round robin](images/29-01-dns-round-robin.png)
+
+<sub>Nguồn Mermaid: [images/29-01-dns-round-robin.mmd](images/29-01-dns-round-robin.mmd)</sub>
 
 ---
 
@@ -86,11 +84,9 @@ Dù DNS có **những tính năng hay** như vậy, **nó vẫn không được 
   - Tùy **mức tải chịu được**, **mỗi DNS yêu cầu TTL khác nhau**, và **TTL có thể khá cao**.
   - 👉 Với TTL cao như vậy, **dùng DNS làm load balancer là không thực tế**.
 
-```
-   TTL thấp ──► thông tin mới, nhưng DNS bị QUÁ TẢI
-   TTL cao  ──► DNS nhẹ tải, nhưng thông tin CŨ (gửi nhầm tới instance chết)
-              ⇒ không có mức TTL nào vừa đủ để DNS thay được load balancer
-```
+![Đánh đổi TTL của DNS](images/29-02-dns-ttl-tradeoff.png)
+
+<sub>Nguồn Mermaid: [images/29-02-dns-ttl-tradeoff.mmd](images/29-02-dns-ttl-tradeoff.mmd)</sub>
 
 > 🔗 Điều này **khớp với bài [03 Reverse Proxy](03-reverse-proxy.md)**: "không dùng DNS thay cho reverse proxy, vì DNS cache có thể bị cũ (stale) rất lâu, trong khi instance thay đổi liên tục".
 

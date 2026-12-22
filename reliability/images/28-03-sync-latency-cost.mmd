@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph N["Không replication: (nhanh)"]
+    direction LR
+    n1["Client"] --> n2["Primary ghi"] --> n3["ACK"]
+  end
+  subgraph Y["Sync replication: (chậm hơn 1 round-trip)"]
+    direction LR
+    y1["Client"] --> y2["Primary ghi"] --> y3["Secondary ghi"] --> y4["ACK"] --> y5["ACK"]
+  end
+  N ~~~ Y
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class N good
+  class Y warn

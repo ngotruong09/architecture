@@ -1,0 +1,12 @@
+flowchart LR
+  lb["LOAD BALANCER<br/>(health check theo<br/>tiêu chí ta đặt)"]
+  a1["Backend A, instance 1 ✅ alive"] --> r1["nhận request"]
+  a2["Backend A, instance 2 ❌ dead"] --> r2["KHÔNG route tới"]
+  b1["Backend B, instance 1 ✅ alive"] --> r3["nhận request"]
+  b2["Backend B, instance 2 ✅ alive"] --> r4["nhận request"]
+  lb --> a1 & b1 & b2
+  lb -.-x a2
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a1,b1,b2 good
+  class a2,r2 bad

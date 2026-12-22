@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph F[" "]
+    direction LR
+    a["Java object<br/>(cấu trúc lồng nhau phức tạp)"]
+    b["{ 'id': 1001, 'name': '...',<br/>'variants': [ {...}, {...} ], ... }"]
+    c[("DynamoDB")]
+    a -->|"JSON library"| b
+    b -->|"ID của object ──► KEY<br/>TOÀN BỘ object ──► VALUE<br/>(dạng JSON / XML)"| c
+  end
+  subgraph N[" "]
+    direction LR
+    x["✗ KHÔNG cần chuyển object ──► dạng bảng/cột CHUẨN HÓA của RDBMS"]
+    y["✓ Schema tiến hóa TỰ DO: đổi Java object KHÔNG cần đổi database"]
+    x ~~~ y
+  end
+  F ~~~ N
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class x bad
+  class y good

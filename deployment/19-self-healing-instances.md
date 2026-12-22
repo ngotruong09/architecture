@@ -14,18 +14,9 @@ Khi ứng dụng đang chạy **production**, **một vài instance** của mộ
 
 ## 2. Framework cần làm hai việc
 
-```
-   ┌────────┐ ┌────────┐ ┌────────┐
-   │ Svc #1 │ │ Svc #2 │ │ Svc #3 │      ① PHÁT HIỆN
-   │  ✅    │ │  ❌    │ │  ✅    │  ──► "Svc #2 unhealthy / không phản hồi"
-   └────────┘ └────────┘ └────────┘
-                   │
-                   ▼                   ② THAY THẾ
-              loại Svc #2       ──►  tạo Svc #2' (instance khỏe)
-                                        ┌────────┐
-                                        │ Svc #2'│ ✅
-                                        └────────┘
-```
+![Phát hiện và thay thế instance lỗi](images/19-01-self-healing.png)
+
+<sub>Nguồn Mermaid: [images/19-01-self-healing.mmd](images/19-01-self-healing.mmd)</sub>
 
 | # | Việc | Ý nghĩa |
 |---|---|---|

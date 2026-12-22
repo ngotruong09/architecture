@@ -21,15 +21,9 @@
 
 ## 2. Diễn biến: thêm trước, bớt sau
 
-```
- Ban đầu      [v1] [v1] [v1] [v1]                    4 node  (steady state)
- +1 v2        [v1] [v1] [v1] [v1] [v2]               5
- −1 v1        [v1] [v1] [v1]      [v2]               4
- +1 v2        [v1] [v1] [v1]      [v2] [v2]          5  ← "3 node v1, 2 node v2" (trên slide)
- −1 v1        [v1] [v1]           [v2] [v2]          4
-   …
- Kết thúc                         [v2] [v2] [v2] [v2]   4  (steady state)
-```
+![Các bước rolling update](images/25-01-rolling-update-steps.png)
+
+<sub>Nguồn Mermaid: [images/25-01-rolling-update-steps.mmd](images/25-01-rolling-update-steps.mmd)</sub>
 
 - **Thêm một node v2**, rồi **gỡ một node v1**. Lặp lại cho tới hết.
 - Trong lúc thay, có **nhiều node hơn mức cần thiết**, để **năng lực xử lý request không giảm**.
@@ -46,16 +40,9 @@
 
 ## 3. Cơ chế: thay node trong **pool của load balancer**
 
-```
-                 ┌──────────────── Load Balancer ────────────────┐
-                 │                    POOL                        │
-                 │  [v1][v1][v1][v1][v1][v1][v1][v1][v1][v1]      │  10 node v1
-                 └───────────────────────────────────────────────┘
-   Bước:   ① THÊM 1 node v2 vào pool    ② GỠ 1 node v1 khỏi pool
-                 │  [v1][v1][v1][v1][v1][v1][v1][v1][v1] [v2]     │
-                 │                     …                          │
-   Kết thúc:     │  [v2][v2][v2][v2][v2][v2][v2][v2][v2][v2]      │  toàn bộ v2
-```
+![Rolling update trong pool của load balancer](images/25-02-lb-pool-rolling.png)
+
+<sub>Nguồn Mermaid: [images/25-02-lb-pool-rolling.mmd](images/25-02-lb-pool-rolling.mmd)</sub>
 
 1. LB đang gắn với một **số node nhất định**, ví dụ **10 node bản cũ**.
 2. **Thêm một node bản mới** vào **pool** của LB.

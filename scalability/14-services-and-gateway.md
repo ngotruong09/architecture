@@ -6,13 +6,9 @@
 
 Vì cần các service độc lập, ta **tách monolith thành các service riêng**: **User service**, **Catalog service**, **Order service**, **Inventory service**, **Notification service**…
 
-```
-                     ┌─► User Service      ─┐
-                     ├─► Catalog Service   ─┤
-   Web App ──────────┼─► Order Service     ─┼──► Database (chung)
-                     ├─► Inventory Service ─┤
-                     └─► Notification Svc  ─┘
-```
+![Tách thành các service dùng chung database](images/14-01-services-shared-db.png)
+
+<sub>Nguồn Mermaid: [images/14-01-services-shared-db.mmd](images/14-01-services-shared-db.mmd)</sub>
 
 ### Nhưng chưa độc lập hoàn toàn
 
@@ -30,10 +26,9 @@ Vẫn còn **một số phụ thuộc**:
 - Ví dụ: **Catalog service có tải rất cao** (vì bất kỳ lý do gì), còn các service khác tải **không đổi hoặc thấp**.
 - 👉 Chỉ cần **tăng số instance của Catalog service**.
 
-```
-   User ×2   Catalog ×6   Order ×2   Inventory ×2   Notification ×1
-               ↑ chỉ scale phần đang chịu tải
-```
+![Scale độc lập từng service](images/14-02-independent-scaling.png)
+
+<sub>Nguồn Mermaid: [images/14-02-independent-scaling.mmd](images/14-02-independent-scaling.mmd)</sub>
 
 ### b. Chọn công nghệ độc lập
 
@@ -85,15 +80,9 @@ Vẫn còn **một số phụ thuộc**:
 
 Thêm **một service nữa** ở giữa, gọi là **aggregator service** hoặc **gateway service**.
 
-```
-   Web App ───┐                         ┌─► User Service      ─┐
-              │   REST (interoperable)  ├─► Catalog Service   ─┤
-              ├────────────────────────►│                     ├──► Database
-   Mobile  ───┘        GATEWAY /        ├─► Order Service     ─┤
-                       AGGREGATOR ──────┼─► Inventory Service ─┤
-                                        └─► Notification Svc  ─┘
-                                  gRPC / Thrift / SOAP / REST (nội bộ)
-```
+![Gateway / Aggregator trước các service](images/14-03-api-gateway.png)
+
+<sub>Nguồn Mermaid: [images/14-03-api-gateway.mmd](images/14-03-api-gateway.mmd)</sub>
 
 Có **hai lý do** để dùng gateway service:
 

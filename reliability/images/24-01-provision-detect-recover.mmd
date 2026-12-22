@@ -1,0 +1,5 @@
+flowchart LR
+  p["✅ 1. PROVISION REDUNDANCY"] --> d["✅ 2. DETECT FAULTS"] --> r["⏭️ 3. RECOVER"]
+  p -.->|"redundancy được DÙNG để recover"| r
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p,d good

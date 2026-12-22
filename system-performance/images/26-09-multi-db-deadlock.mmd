@@ -1,0 +1,10 @@
+flowchart LR
+  t["Transaction cần DB-A và DB-B:"]
+  t --> th1["Thread 1"] --> a1["🔗 DB-A ✅ (giữ)"] --> b1["🔗 DB-B ⏳ (pool hết)"]
+  t --> th2["Thread 2"] --> a2["🔗 DB-B ✅ (giữ)"] --> b2["🔗 DB-A ⏳ (pool hết)"]
+  t --> th3["..."]
+  b1 & b2 --> r["→ Mỗi thread giữ 1 connection, chờ connection kia → DEADLOCK"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class r bad
+  class b1,b2 warn

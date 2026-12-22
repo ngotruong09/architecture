@@ -1,0 +1,9 @@
+flowchart LR
+  a["Message VÀO queue"] --> w1["WRITE"]
+  b["Message bị TIÊU THỤ (xóa)"] --> w2["WRITE"]
+  c["READ?"] --> w3["KHÔNG CÓ"]
+  w1 & w2 & w3 --> m["MỌI thay đổi trạng thái xảy ra ở MASTER TRƯỚC<br/>rồi master mới báo cho SLAVE"]
+  m --> r1["⇒ SLAVE KHÔNG gánh được tải nào"]
+  m --> r2["⇒ TOÀN BỘ tải dồn vào MASTER"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class r1,r2 bad

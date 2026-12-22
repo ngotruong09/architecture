@@ -1,0 +1,10 @@
+flowchart TB
+  a["Tablet server A CHẾT"] --> b["Khởi động tablet server B"]
+  b --> s1["(1) đọc TABLET GỐC từ GFS"]
+  s1 --> s2["(2) đọc các THAY ĐỔI trong WRITE-AHEAD LOG (cũng trên GFS)"]
+  s2 --> s3["(3) ÁP DỤNG thay đổi vào tablet trong bộ nhớ"]
+  s3 --> ok["Dữ liệu khôi phục đầy đủ, không mất ghi"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class a bad
+  class ok good

@@ -1,0 +1,9 @@
+flowchart LR
+  root["<b>Giảm CPU Latency</b>"]
+  z["0. Thuật toán + Query hiệu quả (ngoài phạm vi module)"]
+  cs["Giảm Context Switching"]
+  root --> z & cs
+  cs --> a["1. Batch I/O → gộp nhiều call DB / file I/O thành 1<br/>(lợi cả network latency + CPU latency)<br/>Async I/O → logging trên thread riêng, main thread không rời CPU"]
+  cs --> b["2. Single-threaded model (Node.js, Nginx, VoltDB, JS engine)<br/>→ 1 main thread luôn trên CPU, giao I/O cho async threads<br/>→ dùng khi tải cao + nhiều I/O"]
+  cs --> c["3. Thread pool size hợp lý<br/>→ 2 CPU + 200 threads = đói CPU, context switch liên tục<br/>→ không có công thức, tự tìm kích thước tối ưu"]
+  cs --> d["4. Virtual environments<br/>→ quota CPU/memory riêng, tránh process 'hog' CPU<br/>→ hệ thống nhạy cảm hiệu năng: lý tưởng 1 process chính / máy"]

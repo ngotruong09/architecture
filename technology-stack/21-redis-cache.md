@@ -6,12 +6,9 @@
 
 ## 1. Redis hay Memcached?
 
-```
-   MEMCACHED ──────────► REDIS CACHE (ra đời SAU)
-                         • lấp MỌI khoảng trống của Memcached
-                         • thêm RẤT NHIỀU tính năng
-                         = làm được mọi thứ Memcached làm, VÀ NHIỀU HƠN
-```
+![Redis cache ra đời sau Memcached](images/21-01-memcached-to-redis.png)
+
+<sub>Nguồn Mermaid: [images/21-01-memcached-to-redis.mmd](images/21-01-memcached-to-redis.mmd)</sub>
 
 - **Redis ra đời sau Memcached**, nên nó **lấp đầy mọi khoảng trống** của Memcached, **cộng thêm rất nhiều tính năng**.
 - Vì vậy Redis **làm được gần như mọi thứ Memcached làm**, và **làm được nhiều hơn hẳn**.
@@ -33,16 +30,9 @@
 
 ### Vì sao cần lưu cấu trúc dữ liệu? Ví dụ: append vào list 10.000 phần tử
 
-```
-   MEMCACHED (value là blob, không biết đó là list):
-   ① GET  toàn bộ list (10.000 phần tử) ──► về memory của client     ⏳ nhiều dữ liệu
-   ② client thêm 1 phần tử
-   ③ SET  toàn bộ list (10.001 phần tử) ──► ghi lại vào Memcached     ⏳ nhiều dữ liệu
-      → LATENCY CAO
+![Thêm phần tử vào list: Memcached vs Redis](images/21-02-list-append-memcached-vs-redis.png)
 
-   REDIS (biết đó là list):
-   ① RPUSH key "phần tử mới"  ──► Redis tự append 1 phần tử            ⚡ rất ít dữ liệu
-```
+<sub>Nguồn Mermaid: [images/21-02-list-append-memcached-vs-redis.mmd](images/21-02-list-append-memcached-vs-redis.mmd)</sub>
 
 - Giả sử có **một list** lưu trong cache, **10.000 phần tử**, và muốn **thêm một phần tử**.
 - **Với Memcached**:
@@ -59,15 +49,9 @@
 
 ## 3. Tính năng ②: Dùng làm DATA STORE (lưu xuống đĩa)
 
-```
-   Client ──ghi──► REDIS (memory) ──► cũng ghi xuống DISK
-                                         │
-                       ┌─────────────────┼─────────────────────┐
-                       ▼                 ▼                     ▼
-                   BACKUP         restart NODE:          restart CẢ CLUSTER:
-                                  nạp lại từ disk/       nạp lại từ disk/backup
-                                  backup                 → KHÔNG phải warm-up lại
-```
+![Redis ghi xuống disk: backup và restart](images/21-03-redis-persistence.png)
+
+<sub>Nguồn Mermaid: [images/21-03-redis-persistence.mmd](images/21-03-redis-persistence.mmd)</sub>
 
 - Redis **không chỉ dùng làm cache**, mà **còn dùng được làm data store**.
 - Có được vì Redis **lưu được dữ liệu xuống đĩa**: những gì **ghi vào cache** cũng **được ghi xuống đĩa**.
@@ -86,18 +70,9 @@
 
 ### Partitioning: giống Memcached
 
-```
-          ┌─────────────────────┐            ┌─────────────────────┐
-          │      MASTER 1       │            │      MASTER 2       │
-          │   key1, key3        │            │   key2, key4        │
-          └──────────┬──────────┘            └──────────┬──────────┘
-                     │ replicate (async)                │ replicate (async)
-          ┌──────────▼──────────┐            ┌──────────▼──────────┐
-          │      SLAVE 1a       │            │      SLAVE 2a       │
-          │   key1, key3        │            │   key2, key4        │
-          └─────────────────────┘            └─────────────────────┘
-               (+ có thể thêm nhiều slave cho mỗi master)
-```
+![Redis master-slave replication](images/21-04-redis-master-slave.png)
+
+<sub>Nguồn Mermaid: [images/21-04-redis-master-slave.mmd](images/21-04-redis-master-slave.mmd)</sub>
 
 - Như Memcached, có thể **chia cluster thành nhiều node**. Các node **master** ở đây **giống các node Memcached**, nơi **dữ liệu được phân vùng**.
 - Ví dụ có **4 key**: key 1, key 2, key 3, key 4, được phân vùng:
@@ -127,14 +102,9 @@
 
 ### Lợi ích của replication
 
-```
-   MASTER 1 sập ❌
-        │
-        ▼
-   BẦU một SLAVE làm MASTER mới (mất rất ít thời gian) ──► HIGH AVAILABILITY
+![Failover và phân tải đọc trong Redis](images/21-05-redis-failover-read-scale.png)
 
-   Tải ĐỌC: không chỉ tới MASTER, mà tới cả các SLAVE ──► PHÂN TẢI ĐỌC
-```
+<sub>Nguồn Mermaid: [images/21-05-redis-failover-read-scale.mmd](images/21-05-redis-failover-read-scale.mmd)</sub>
 
 | Lợi ích | Cơ chế |
 |---|---|

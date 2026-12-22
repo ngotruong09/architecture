@@ -6,30 +6,15 @@
 
 ## 1. Bản đồ module
 
-```
-                                     SECURITY
-                                        │
-     ┌──────────────────┬───────────────┼────────────────────┬──────────────────────┐
-     ▼                  ▼               ▼                    ▼                      │
- ① NETWORK         ② IDENTITY      ③ AUTHORIZATION     ④ COMMON                    │
-    SECURITY          MANAGEMENT      (Phân quyền)        VULNERABILITIES          │
- (Bảo mật mạng)    (Định danh)                          (Lỗ hổng phổ biến)         │
- • Public key      • Quản lý danh  • Role-based access  • SQL Injection            │
-   cryptography      tính user &     (RBAC)             • XSS (Cross-Site          │
- • Digital           service       • OAuth 2.0            Scripting)               │
-   certificates    • Truyền        • JWT token          • CSRF (Cross-Site         │
-   & signatures      credentials   • Xác minh token       Request Forgery)         │
- • HTTPS           • Xác minh                                                      │
- • Firewall        • Lưu trữ                                                       │
-                     an toàn                                                       │
-```
+![Bốn mảng chính của Security](images/00-01-security-four-pillars.png)
+
+<sub>Nguồn Mermaid: [images/00-01-security-four-pillars.mmd](images/00-01-security-four-pillars.mmd)</sub>
 
 Thứ tự các chủ đề đi theo **hành trình của một request**:
 
-```
-  Kết nối qua mạng  ──►  Xác định "bạn là ai?"  ──►  "Bạn được làm gì?"  ──►  Chống khai thác lỗ hổng
-  (Network Security)     (Identity / AuthN)          (Authorization / AuthZ)    (Vulnerabilities)
-```
+![Lộ trình học Security](images/00-02-security-learning-flow.png)
+
+<sub>Nguồn Mermaid: [images/00-02-security-learning-flow.mmd](images/00-02-security-learning-flow.mmd)</sub>
 
 ---
 

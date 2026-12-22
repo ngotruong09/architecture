@@ -16,14 +16,8 @@
 
 ## Lộ trình
 
-```
-Giảm Latency
-│
-├── 1. Serial request latency      ◀── BẮT ĐẦU TỪ ĐÂY
-│      └── Nguyên tắc: Efficiency
-│
-└── 2. Concurrent request latency  (học sau)
-       └── Nguyên tắc: Concurrency
-```
+![Lộ trình giảm latency](images/07-01-reduce-latency-roadmap.png)
+
+<sub>Nguồn Mermaid: [images/07-01-reduce-latency-roadmap.mmd](images/07-01-reduce-latency-roadmap.mmd)</sub>
 
 > 💡 **Ý chính:** Phần tiếp theo của khóa học tập trung vào **Serial request latency**, tức là **cách làm từng request riêng lẻ chạy nhanh hơn** bằng nguyên tắc **Efficiency**. Phần **Concurrent request latency** với nguyên tắc **Concurrency** sẽ học sau.

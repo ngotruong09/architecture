@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant B as Browser
+  participant W as Web Application
+  participant A as Auth Service
+  participant D as DB / LDAP
+  B->>W: ① POST /login<br/>(HTML form:<br/>username, password)
+  W->>A: ② HTTP + header<br/>Authorization: Basic ...
+  A->>D: ③ lấy thông tin user
+  D-->>A: 
+  Note over A: ④ so khớp password,<br/>xác định role
+  A-->>W: ⑤ kết quả: OK / thất bại
+  Note over W: ⑥ nếu OK: tạo SESSION ID<br/>và lưu session object
+  W-->>B: ⑦ Set-Cookie:<br/>SESSIONID=abc123

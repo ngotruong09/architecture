@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph R["RDBMS:"]
+    direction LR
+    u["UPDATE price = 120"] --> w["GHI ĐÈ giá trị cũ trên đĩa"]
+    r1["[ id=1 | price=100 ]"] --> r2["[ id=1 | price=120 ]"] --> rl["(bản cũ MẤT)"]
+    w ~~~ r1
+  end
+  subgraph N["NoSQL (một số): tạo ROW MỚI kèm TIMESTAMP"]
+    direction LR
+    n1["[ id=1 | price=100 | t1 ]<br/>[ id=1 | price=120 | t2 ]  ◄── row HIỆN TẠI"] --> nl["(bản cũ VẪN CÒN → VERSIONING)"]
+  end
+  R ~~~ N
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class rl bad
+  class nl good

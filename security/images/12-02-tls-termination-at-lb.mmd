@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph INET["INTERNET"]
+    c["Client"]
+  end
+  subgraph INTRA["INTRANET (sau firewall)"]
+    lb["📜🔐 EXTERNAL LB<br/>▲ TLS TERMINATION<br/>(kết thúc TLS tại đây)"]
+    w1["Web App #35;1"]
+    w2["Web App #35;2"]
+    wn["Web App #35;N"]
+    lb -->|"HTTP"| w1
+    lb -->|"HTTP"| w2
+    lb -->|"HTTP<br/>(không mã hóa, nhanh hơn)"| wn
+  end
+  c ==>|"HTTPS<br/>(TLS, mã hóa)"| lb

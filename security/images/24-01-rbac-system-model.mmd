@@ -1,0 +1,51 @@
+flowchart LR
+  subgraph US["USERS"]
+    alice["Alice"]
+    bob["Bob"]
+    carol["Carol"]
+    david["David"]
+    eve["Eve"]
+  end
+  subgraph GS["USER GROUPS"]
+    cg["Customer Group"]
+    sg["Support Group"]
+    ig["Inventory Mgr<br/>Group"]
+  end
+  subgraph RS["ROLES"]
+    cr["Customer Role"]
+    sr["Support Role"]
+    imr["Inventory Manager<br/>Role"]
+  end
+  subgraph PS["PERMISSIONS"]
+    rc["Read Catalog"]
+    co["CRUD Order"]
+    ri["Read Inventory"]
+    cc["CRUD Catalog"]
+    ci["CRUD Inventory"]
+  end
+  subgraph SV["RESOURCES (services)"]
+    cat1["Catalog Service (R)"]
+    ord["Order Service (CRUD)"]
+    inv1["Inventory Service (R)"]
+    cat2["Catalog Service (CRUD)"]
+    inv2["Inventory Service (CRUD)"]
+  end
+  alice --> cg
+  bob --> cg
+  carol --> sg
+  david --> sg
+  eve --> ig
+  cg --> cr
+  sg -->|"(dùng lại Customer Role)"| cr
+  sg --> sr
+  ig --> imr
+  cr --> rc
+  cr --> co
+  sr --> ri
+  imr --> cc
+  imr --> ci
+  rc --> cat1
+  co --> ord
+  ri --> inv1
+  cc --> cat2
+  ci --> inv2

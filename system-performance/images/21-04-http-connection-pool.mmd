@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph WA["Web App:"]
+    direction TB
+    t1["Thread 1"] ~~~ t2["Thread 2"] ~~~ tn["Thread N"]
+  end
+  t1 -->|"HTTP conn 1"| gw["Gateway Service"]
+  t2 -->|"HTTP conn 2"| gw
+  tn -->|"HTTP conn N"| gw
+  gw --> sv["các Services"]

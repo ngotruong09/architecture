@@ -1,0 +1,16 @@
+flowchart LR
+  b["Browser"]
+  subgraph NG1["NGINX"]
+    n1["reverse proxy<br/>+ host CSS, JS,<br/>static images<br/>(phục vụ từ MEMORY)"]
+  end
+  subgraph JS1["JETTY + SPRING"]
+    j1["WEB APP LAYER<br/>(dynamic content)<br/>response: HTML"]
+  end
+  subgraph NG2["NGINX"]
+    n2["reverse proxy<br/>+ cache response<br/>cacheable"]
+  end
+  subgraph JS2["JETTY + SPRING"]
+    j2["RESTful SERVICES<br/>response: JSON / XML"]
+  end
+  b --> n1 --> j1
+  j1 -->|"gọi service API"| n2 --> j2

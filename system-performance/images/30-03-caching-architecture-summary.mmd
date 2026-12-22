@@ -1,0 +1,8 @@
+flowchart LR
+  root["<b>Kiến trúc Caching</b>"]
+  d["DYNAMIC DATA (có thể đổi theo DB)"]
+  s["STATIC DATA (img, CSS, JS, HTML, ít đổi)"]
+  w["Nên cache khi: ÍT THAY ĐỔI + TRUY CẬP NHIỀU<br/>Không cache khi: thay đổi rất thường xuyên"]
+  root --> d & s & w
+  d --> d1["① Object cache (Services) → dữ liệu từ DB, dùng chung mọi user"] & d2["② Session cache (Web App) → dữ liệu gắn với user session"]
+  s --> s1["③ Reverse proxy / Load balancer → disk lớn (20–30 GB), request không tới Web App"] & s2["④ Browser cache → lấy cục bộ, không gọi lên hệ thống"] & s3["(+ CDN, public cache, bàn sau)"]

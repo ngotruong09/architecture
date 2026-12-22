@@ -20,14 +20,9 @@ Khi **mua phần cứng** để chạy ứng dụng, ta **không biết chính x
 
 ## 2. Chiến lược: mua **một máy lớn**, chạy **nhiều ứng dụng** trên đó
 
-```
-   Mỗi app 1 máy riêng (lãng phí)              Gộp nhiều app trên 1 máy lớn (hiệu quả)
-   ┌──────┐ ┌──────┐ ┌──────┐                   ┌────────────────────────────────┐
-   │App 1 │ │App 2 │ │App 3 │                   │  App 1 + App 2 + App 3         │
-   │▓▓░░░░│ │▓▓▓▓▓░│ │▓░░░░░│                   │  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░        │
-   └──────┘ └──────┘ └──────┘                   └────────────────────────────────┘
-   nhiều phần ░ bỏ trống                        nhu cầu TỔNG HỢP sát với năng lực máy
-```
+![Gộp nhiều app trên một máy](images/09-01-consolidation.png)
+
+<sub>Nguồn Mermaid: [images/09-01-consolidation.mmd](images/09-01-consolidation.mmd)</sub>
 
 - **Gộp** nhu cầu của nhiều ứng dụng trên **một máy**.
 - Ứng dụng này **tăng** thì ứng dụng kia có thể **giảm**, nên **nhu cầu tổng hợp** **khớp hơn nhiều** với **năng lực phần cứng thật** của máy vật lý.
@@ -39,15 +34,9 @@ Khi **mua phần cứng** để chạy ứng dụng, ta **không biết chính x
 
 Phần cứng giờ được **chia sẻ giữa nhiều ứng dụng**. **Về năng lực** thì chia sẻ hiệu quả, nhưng:
 
-```
-                    MỘT HỆ ĐIỀU HÀNH, 12 CPU dùng chung
-   ┌──────────────────────────────────────────────────────────────────┐
-   │  App 1 (nội bộ)           App 2 (khách hàng)    App 3 (khách hàng)│
-   │  ⏰ batch mỗi 2–3 giờ                                              │
-   │  ████████████████████     ░                     ░                 │
-   │  CHIẾM GẦN HẾT CPU 🐷      thiếu CPU → CHẬM 🐌    thiếu CPU → CHẬM 🐌│
-   └──────────────────────────────────────────────────────────────────┘
-```
+![Một app chiếm hết CPU dùng chung](images/09-02-noisy-neighbor.png)
+
+<sub>Nguồn Mermaid: [images/09-02-noisy-neighbor.mmd](images/09-02-noisy-neighbor.mmd)</sub>
 
 - **App 1** **thường xuyên** chạy **batch process**, ví dụ **mỗi 2–3 giờ**.
 - Khi batch chạy, nó có thể **chiếm toàn bộ CPU** của hệ điều hành.
@@ -58,19 +47,9 @@ Phần cứng giờ được **chia sẻ giữa nhiều ứng dụng**. **Về n
 
 ## 4. Giải pháp: **Virtual Machines**, mỗi VM một **hạn mức tài nguyên cố định**
 
-```
-                       MÁY VẬT LÝ: 12 CPU
-   ┌────────────────────┬────────────────────┬────────────────────┐
-   │ VM 1: 4 CPU        │ VM 2: 4 CPU        │ VM 3: 4 CPU        │
-   │ Guest OS 1         │ Guest OS 2         │ Guest OS 3         │
-   │ App 1 (batch)      │ App 2 (khách hàng) │ App 3 (khách hàng) │
-   │ ████ (dùng hết 4)  │ ██░░  vẫn đủ CPU ✅ │ █░░░  vẫn đủ CPU ✅ │
-   ├────────────────────┴────────────────────┴────────────────────┤
-   │                 Hypervisor (Type 1 hoặc Type 2)              │
-   ├──────────────────────────────────────────────────────────────┤
-   │                       Phần cứng                              │
-   └──────────────────────────────────────────────────────────────┘
-```
+![VM cô lập CPU cho từng app](images/09-03-vm-cpu-isolation.png)
+
+<sub>Nguồn Mermaid: [images/09-03-vm-cpu-isolation.mmd](images/09-03-vm-cpu-isolation.mmd)</sub>
 
 - **Ảo hóa** môi trường: đưa vào **hypervisor Type 1 hoặc Type 2** ([bài 08](08-virtual-machines-hypervisors.md)), chạy mỗi ứng dụng như **một ứng dụng trong máy ảo**.
 - Trên máy giờ có **3 hệ điều hành** khác nhau, **mỗi cái được cấp hạn mức tài nguyên cố định (fixed quota)**.

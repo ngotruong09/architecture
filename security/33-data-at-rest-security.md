@@ -6,11 +6,9 @@
 
 Bài giảng đưa ra **3 lớp bảo vệ**, có thể **kết hợp** với nhau:
 
-```
-   ① Hashed Passwords                 → bảo vệ PASSWORD người dùng
-   ② Transparent Data Encryption (TDE)→ bảo vệ FILE dữ liệu & BACKUP
-   ③ Client (Application) Encryption  → bảo vệ CỘT nhạy cảm, kể cả trước ADMIN
-```
+![Ba lớp bảo vệ dữ liệu lưu trữ](images/33-01-data-at-rest-three-layers.png)
+
+<sub>Nguồn Mermaid: [images/33-01-data-at-rest-three-layers.mmd](images/33-01-data-at-rest-three-layers.mmd)</sub>
 
 ---
 
@@ -18,18 +16,9 @@ Bài giảng đưa ra **3 lớp bảo vệ**, có thể **kết hợp** với nh
 
 **Không bao giờ lưu password dạng rõ (plain text).** Ở nơi lưu thông tin xác thực của user ([bài 19](19-server-side-credential-storage.md)), ta lưu **giá trị hash** của password ([bài 07](07-hashing.md)).
 
-```
-  TẠO TÀI KHOẢN                                   ĐĂNG NHẬP
-  ─────────────                                   ─────────
-  password "Secret@123"                           nhập "Secret@123"
-        │ hash                                          │ hash
-        ▼                                               ▼
-  ┌──────────────────────────────┐                  so sánh với giá trị đã lưu
-  │ users                         │                  khớp → cho đăng nhập ✅
-  │ user_id │ password_hash       │◄─────────────────┘
-  │ alice   │ $argon2id$v=19$...  │
-  └──────────────────────────────┘
-```
+![Hash password khi tạo tài khoản và khi đăng nhập](images/33-02-hashed-password-signup-login.png)
+
+<sub>Nguồn Mermaid: [images/33-02-hashed-password-signup-login.mmd](images/33-02-hashed-password-signup-login.mmd)</sub>
 
 - **Khi tạo bản ghi:** hash password, rồi lưu **giá trị hash** vào trường password.
 - **Khi đăng nhập:** **hash password người dùng nhập**, **so sánh** với hash đã lưu. Khớp nghĩa là cả hai lần dùng **cùng một password**, nên cho đăng nhập.
@@ -65,21 +54,9 @@ Bài giảng đưa ra **3 lớp bảo vệ**, có thể **kết hợp** với nh
 
 ### 2.2. Cơ chế: mã hóa khi ghi xuống đĩa, giải mã khi đọc lên RAM
 
-```
-                    ┌────────────────── DATABASE SERVER ──────────────────┐
-   SQL: SELECT ...  │                                                     │
-   ────────────────►│   MEMORY (RAM)                                      │
-   ◄── dữ liệu rõ ──│   ┌────────────────────┐                            │
-                    │   │ dữ liệu ĐÃ GIẢI MÃ │                            │
-                    │   └───▲────────────┬───┘                            │
-                    │       │ giải mã    │ mã hóa                         │
-                    │       │ bằng DEK   │ bằng DEK (khi flush xuống đĩa) │
-                    │   ┌───┴────────────▼───┐                            │
-                    │   │ DATA FILES (đĩa)   │  ← luôn MÃ HÓA             │
-                    │   │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │                            │
-                    │   └────────────────────┘                            │
-                    └─────────────────────────────────────────────────────┘
-```
+![TDE: dữ liệu giải mã trong RAM, mã hóa trên đĩa](images/33-03-tde-memory-vs-disk.png)
+
+<sub>Nguồn Mermaid: [images/33-03-tde-memory-vs-disk.mmd](images/33-03-tde-memory-vs-disk.mmd)</sub>
 
 - Database dùng một **Data Encryption Key (DEK)**, đặt **cùng chỗ với data files** nhưng ở **file riêng**.
 - **Đọc** một bảng từ file: dùng DEK **giải mã** rồi đưa nội dung **lên memory**. **Trong memory, dữ liệu ở dạng rõ.**
@@ -89,18 +66,9 @@ Bài giảng đưa ra **3 lớp bảo vệ**, có thể **kết hợp** với nh
 
 Nếu ai đó lấy được **data files cùng với DEK**, họ **giải mã được toàn bộ**. Giải pháp:
 
-```
-   ┌────────────── Database server ─────────────┐        ┌──── Nơi an toàn KHÁC ────┐
-   │  Data files ▓▓▓▓▓▓▓  (mã hóa bằng DEK)      │        │  Key storage system /     │
-   │  DEK file   🔒[DEK đã MÃ HÓA bằng Master Key]│◄──────│  HSM                      │
-   └────────────────────────────────────────────┘ lấy   │  🔑 MASTER KEY             │
-                                                  master │  (Key Encryption Key)     │
-     Khi khởi động / cần dùng:                    key    └───────────────────────────┘
-     ① đọc DEK (đã mã hóa) từ file
-     ② dùng MASTER KEY giải mã DEK
-     ③ giữ DEK đã giải mã TRONG MEMORY
-     ④ dùng DEK (trong memory) để mã hóa / giải mã data files
-```
+![TDE: DEK được mã hóa bằng master key trong HSM](images/33-04-tde-master-key-dek.png)
+
+<sub>Nguồn Mermaid: [images/33-04-tde-master-key-dek.mmd](images/33-04-tde-master-key-dek.mmd)</sub>
 
 - **DEK được mã hóa** rồi mới đặt cạnh data files. Trong DB, DEK chỉ tồn tại ở **dạng đã mã hóa**.
 - Khóa dùng để mã hóa DEK là **Master Key**. Master key được đặt ở **một nơi an toàn khác**: **hệ thống lưu trữ khóa (key storage system)**, có thể là **Hardware Security Module (HSM)**.
@@ -128,22 +96,9 @@ Nếu ai đó lấy được **data files cùng với DEK**, họ **giải mã �
 
 **Ý tưởng:** để **client** (ở đây là **service** ghi dữ liệu vào DB) **tự mã hóa/giải mã** dữ liệu **trước khi** đưa vào database.
 
-```
-                    ┌─── Key Storage System (KMS / Vault / HSM) ───┐
-                    │                 🔑 column key                 │
-                    └───────────────────────┬──────────────────────┘
-                                            │ lấy key
-                                            ▼
-   ┌──────────────┐  INSERT (SSN đã mã hóa) ┌───────────────────────────────────┐
-   │   Service    │────────────────────────►│ Database                          │
-   │ mã hóa SSN   │                         │ name   │ SSN                      │
-   │ trước khi ghi│◄────────────────────────│ Alice  │ 9f8a7c2e1b... (mã hóa)   │
-   │ giải mã sau  │  SELECT (SSN mã hóa)    │ Bob    │ 3d5e6f0a9c... (mã hóa)   │
-   │ khi đọc      │                         └───────────────────────────────────┘
-   └──────────────┘                              ▲
-                                                 │ Admin query trực tiếp
-                                                 └── chỉ thấy chuỗi mã hóa 🔒
-```
+![Client encryption: service mã hóa cột SSN bằng key từ KMS](images/33-05-client-column-encryption.png)
+
+<sub>Nguồn Mermaid: [images/33-05-client-column-encryption.mmd](images/33-05-client-column-encryption.mmd)</sub>
 
 **Ví dụ:** một bảng có cột **SSN** (số an sinh xã hội, ở Việt Nam tương đương **số CCCD**) mà **không muốn ai xem được**.
 - Service chịu trách nhiệm ghi dữ liệu sẽ **mã hóa cột SSN trước**, rồi mới **insert các dòng** vào DB.
@@ -180,13 +135,9 @@ Nếu ai đó lấy được **data files cùng với DEK**, họ **giải mã �
 
 - **Kết hợp cả ba** được, hoặc **dùng riêng lẻ** cũng được: chỉ client data encryption mà không TDE, hoặc ngược lại.
 
-```
-   Mức bảo vệ ▲
-              │  ③ Client encryption ── chống cả ADMIN / người có quyền query
-              │  ② TDE ──────────────── chống mất ổ đĩa, máy chủ, backup
-              │  ① Hashed password ──── chống lộ password khi rò rỉ dữ liệu
-              └─────────────────────────────────────────────►
-```
+![Mức bảo vệ của hashed password, TDE và client encryption](images/33-06-protection-levels.png)
+
+<sub>Nguồn Mermaid: [images/33-06-protection-levels.mmd](images/33-06-protection-levels.mmd)</sub>
 
 ---
 

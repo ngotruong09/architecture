@@ -26,19 +26,9 @@
 
 ### "Phân tán" nghĩa là gì?
 
-```
-   FILE 1 GB
-   ┌────────────────────────────────────────────────────────────────────┐
-   │ chunk 1 │ chunk 2 │ chunk 3 │ chunk 4 │ ... │ chunk 9 │ chunk 10   │  (mỗi chunk ~100 MB)
-   └────┬─────────┬─────────┬─────────┬───────────────┬─────────┬───────┘
-        ▼         ▼         ▼         ▼               ▼         ▼
-     Node 1    Node 2    Node 3    Node 4    ...   Node 9    Node 10
-        │         │         │         │               │         │
-     đếm từ    đếm từ    đếm từ    đếm từ           đếm từ    đếm từ    ◄── SONG SONG
-        └─────────┴─────────┴─────────┴───────┬───────┴─────────┘
-                                              ▼
-                                     NHANH HƠN ~10 LẦN
-```
+![Chia file thành chunk xử lý song song](images/48-01-chunks-parallel-processing.png)
+
+<sub>Nguồn Mermaid: [images/48-01-chunks-parallel-processing.mmd](images/48-01-chunks-parallel-processing.mmd)</sub>
 
 - **Một file** lưu trên Hadoop **bị chia thành các chunk** và **lưu trên nhiều node**.
 - **Thay vì** file storage nằm trên **một node / một máy**, file storage nằm trên **nhiều máy**.
@@ -75,25 +65,9 @@
 
 ## 4. Ghi file: chia chunk và replicate
 
-```
-                    (1) hỏi: ghi file ở đâu?
-   ┌──────────┐ ─────────────────────────────► ┌──────────────────────────────────┐
-   │  CLIENT  │ ◄───────────────────────────── │ MASTER NODE                      │
-   │ (Hadoop  │  (2) danh sách DATA NODE        │ trong BỘ NHỚ:                    │
-   │  client  │                                 │ • cấu trúc thư mục               │
-   │  library)│                                 │ • file → các chunk → data node   │
-   └────┬─────┘                                 └──────────────────────────────────┘
-        │ (3) ghi TRỰC TIẾP với data node (không qua master nữa)
-        │     client library CHIA file thành chunk
-        ├───────── chunk 1 ─────────► DATA NODE 1 ──replicate──► DATA NODE 3
-        ├───────── chunk 2 ─────────► DATA NODE 2 ──replicate──► DATA NODE 1
-        │          ("mango, orange…")
-        └───────── chunk 3 ─────────► DATA NODE 3 ──replicate──► DATA NODE 2
-                   ("banana, pineapple…")
+![Luồng ghi file vào HDFS](images/48-02-hdfs-write-flow.png)
 
-   Kết quả:
-   DATA NODE 1: chunk 1, chunk 2(R)    DATA NODE 2: chunk 2, chunk 3(R)    DATA NODE 3: chunk 3, chunk 1(R)
-```
+<sub>Nguồn Mermaid: [images/48-02-hdfs-write-flow.mmd](images/48-02-hdfs-write-flow.mmd)</sub>
 
 ### Bước 1–2: hỏi master node
 

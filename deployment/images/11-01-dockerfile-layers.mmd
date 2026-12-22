@@ -1,0 +1,14 @@
+flowchart TB
+  reg[("Docker Registry (vd: Docker Hub)")]
+  base["<b>BASE IMAGE: ubuntu</b><br/>FROM ubuntu"]
+  l1["<b>LAYER 1: + JDK</b>"]
+  l2["<b>LAYER 2: + Jetty</b>"]
+  l3["<b>LAYER 3: + myapp.war</b>"]
+  fin["<b>FINAL IMAGE</b><br/>= Docker container image"]
+  reg -->|"① tải image 'ubuntu:latest'"| base
+  base -->|"② RUN ... install openjdk → image mới"| l1
+  l1 -->|"③ RUN ... install jetty → image mới"| l2
+  l2 -->|"④ COPY myapp.war → image mới"| l3
+  l3 -->|"⑤ EXPOSE, CMD … → image ID mới, KHÔNG tăng kích thước"| fin
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class fin good

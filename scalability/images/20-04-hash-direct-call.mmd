@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph hp["Hash partitioning:"]
+    direction LR
+    c["Client: node = hash(150) → Node 742"] -->|"gọi thẳng Node 742"| n[("Node 742")]
+  end
+  note["← 1 hop"]
+  n -.- note
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class n good
+  class note note

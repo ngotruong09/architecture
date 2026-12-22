@@ -1,0 +1,4 @@
+flowchart LR
+  e["Instance trống"] -->|"import B2"| s["[DB = trạng thái B2]"] -->|"apply L3, L4 (đã lọc lệnh sai)"| ok["[DB ĐÚNG ✅]"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class ok good

@@ -1,0 +1,16 @@
+flowchart TB
+  s1["<b>① Ban đầu</b><br/>[v1] [v1] [v1] [v1]<br/>← đang phục vụ"]
+  subgraph DT["⛔ DOWNTIME"]
+    direction TB
+    s2["<b>② TẮT toàn bộ v1</b><br/>[ ✖ ] [ ✖ ] [ ✖ ] [ ✖ ]"]
+    s3["<b>③ CHỜ mọi request được xử lý hết</b><br/>⏳ request trong hệ thống<br/>được 'xả' hết (flush)"]
+    s4["<b>④ MIGRATION</b><br/>🗄️ migrate database /<br/>biến đổi dữ liệu,<br/>hoàn tất mọi cấu hình"]
+    s2 --> s3 --> s4
+  end
+  s5["<b>⑤ BẬT v2</b><br/>[v2] [v2] [v2] [v2]<br/>← phục vụ trở lại"]
+  s1 --> s2
+  s4 --> s5
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class s1,s5 good
+  class s2,s3,s4 bad

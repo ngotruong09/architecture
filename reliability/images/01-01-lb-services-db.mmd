@@ -1,0 +1,4 @@
+flowchart LR
+  br["Browser"] --> lb["Load Balancer"]
+  lb --> s1["Service #35;1"] & s2["Service #35;2"] & s3["Service #35;3"]
+  s1 & s2 & s3 --> db[("Database")]

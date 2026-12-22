@@ -1,0 +1,9 @@
+flowchart TB
+  m["Monolith"] -->|"tách"| s["Services"]
+  s --> r["Replication (ưu tiên stateless)"] --> c["Caching (giảm READ)"]
+  s --> a["Async processing (làm phẳng WRITE)"]
+  c --> ms["Microservices (chia DB theo domain)"]
+  a --> ms
+  ms --> p["DB Partitioning (last resort: chia data)"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class p warn

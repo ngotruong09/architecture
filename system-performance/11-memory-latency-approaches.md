@@ -46,12 +46,9 @@ Heap đang dùng **càng nhỏ càng tốt**, vì:
 
 Trong các ngôn ngữ như **Java** (có khái niệm này), ta có thể **khai báo một tham chiếu là weak/soft reference**.
 
-```
-Bình thường:      Strong ref ──▶ [Object lớn]   GC KHÔNG được xóa
+![Strong ref so với Weak/Soft ref](images/11-01-strong-vs-weak-ref.png)
 
-Weak/Soft ref:    Weak ref ┄┄▶ [Object lớn]     Khi THIẾU bộ nhớ → GC ĐƯỢC PHÉP xóa
-                                                → ref trở thành null
-```
+<sub>Nguồn Mermaid: [images/11-01-strong-vs-weak-ref.mmd](images/11-01-strong-vs-weak-ref.mmd)</sub>
 
 1. Khi **Java runtime** thấy process **sắp thiếu bộ nhớ**,
 2. nó **cho phép GC hủy/dọn các object** đang được trỏ bởi **weak/soft reference**.
@@ -84,14 +81,9 @@ Weak/Soft ref:    Weak ref ┄┄▶ [Object lớn]     Khi THIẾU bộ nhớ �
 
 > 🔑 Thay vì **một process lớn**, hãy **chia công việc cho nhiều process nhỏ**.
 
-```
-❌ Một JVM lớn:                 ✅ Nhiều JVM nhỏ:
-┌──────────────────────┐       ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
-│   JVM — Heap 40 GB   │  ──▶  │ JVM    │ │ JVM    │ │ JVM    │ │ JVM    │
-│   (GC chạy rất tệ)   │       │ 10 GB  │ │ 10 GB  │ │ 10 GB  │ │ 10 GB  │
-└──────────────────────┘       └────────┘ └────────┘ └────────┘ └────────┘
-                                     (GC mỗi JVM chạy hiệu quả)
-```
+![Một JVM lớn so với nhiều JVM nhỏ](images/11-02-one-big-jvm-vs-many-small.png)
+
+<sub>Nguồn Mermaid: [images/11-02-one-big-jvm-vs-many-small.mmd](images/11-02-one-big-jvm-vs-many-small.mmd)</sub>
 
 ### Thường gặp ở đâu?
 
@@ -159,16 +151,9 @@ Có **2 việc cần làm**:
 - Không trùng lặp thì **cần ít không gian hơn** để lưu cùng một lượng dữ liệu.
 - Nghĩa là **chứa được nhiều dữ liệu hơn trong ít bộ nhớ hơn**, nên **database nhanh hơn**.
 
-```
-Không chuẩn hóa (trùng lặp):        Chuẩn hóa:
-┌─────────────────────────┐          ┌──────────────┐   ┌──────────────┐
-│ Order | Cust | Address  │          │ Order | Cust │   │ Cust|Address │
-│ 1     | An   | HN ...   │   ──▶    │ 1     | An   │   │ An  | HN ... │
-│ 2     | An   | HN ...   │          │ 2     | An   │   └──────────────┘
-│ 3     | An   | HN ...   │          │ 3     | An   │
-└─────────────────────────┘          └──────────────┘
-   tốn nhiều buffer memory               tiết kiệm buffer memory
-```
+![Chuẩn hóa giúp tiết kiệm buffer memory](images/11-03-normalization-buffer.png)
+
+<sub>Nguồn Mermaid: [images/11-03-normalization-buffer.mmd](images/11-03-normalization-buffer.mmd)</sub>
 
 **⚖️ Khi nào thì Denormalize (phi chuẩn hóa)?**
 - Đôi khi **denormalize** để **đọc nhanh hơn**: nếu phải làm **JOIN phức tạp** và muốn tránh, thì denormalize để tăng hiệu năng.
@@ -210,28 +195,8 @@ Ví dụ: bảng Order có cột total_price = quantity × unit_price
 
 ## Tóm tắt
 
-```
-Giảm Memory Latency
-│
-├── 1. Tránh Memory Bloat
-│     ├── Code base nhỏ → ít qua lại RAM ⇄ CPU
-│     └── Heap nhỏ → GC đỡ việc, ít nguy cơ OOM
-│
-├── 2. Weak & Soft References (Java)
-│     └── Thiếu bộ nhớ → GC được dọn → chương trình check null trước khi dùng
-│
-├── 3. Nhiều process nhỏ > một process lớn
-│     └── JVM 40 GB → GC rất tệ → chia ra nhiều JVM/node (đặc biệt cho batch)
-│
-├── 4. Chọn đúng GC
-│     ├── Batch  → GC hiệu quả, chấp nhận pause dài
-│     └── Server → GC chạy song song, pause rất ngắn
-│
-└── 5. DB Buffer Memory
-      ├── Cấp phát đủ lớn khi cấu hình DB
-      ├── Normalization → không trùng lặp → tiết kiệm memory
-      │     (denormalize chỉ khi cần tránh JOIN phức tạp)
-      └── Compute over Storage → không lưu dữ liệu tính được → giảm buffer memory
-```
+![Tóm tắt cách giảm Memory Latency](images/11-04-reduce-memory-latency.png)
+
+<sub>Nguồn Mermaid: [images/11-04-reduce-memory-latency.mmd](images/11-04-reduce-memory-latency.mmd)</sub>
 
 > 💡 **Ý chính:** Giữ process **gọn nhẹ** (code và heap nhỏ), dùng **weak/soft reference** cho object lớn, **chia process lớn thành nhiều process nhỏ** (nhất là với batch), **chọn GC đúng loại** (batch thì ưu tiên hiệu quả, server thì ưu tiên pause ngắn), và **tối ưu buffer memory của DB** bằng cách **cấp đủ**, **normalize** và **tính toán thay vì lưu trữ**.

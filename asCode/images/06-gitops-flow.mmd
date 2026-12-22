@@ -1,0 +1,11 @@
+flowchart LR
+  dev["👤 Dev"] -->|PR| app["📁 App repo"]
+  app -->|CI build| img["📦 image:1.8.3<br/>(registry)"]
+  img -->|"CI mở PR đổi tag"| gitops["📁 GitOps / config repo"]
+  subgraph cluster["☸️ Kubernetes cluster(s)"]
+    argo["🔄 Argo CD / Flux (chạy TRONG cluster)<br/>① pull Git định kỳ / webhook<br/>② so sánh desired vs live<br/>③ apply phần chênh lệch<br/>④ ai đó kubectl edit tay → tự hoàn tác (self-heal)"]
+    wl["Workloads (Pods)"]
+    argo -->|"sync / apply"| wl
+  end
+  gitops -->|"pull"| argo
+  rb["↩️ Rollback = git revert<br/>commit đổi tag"] -.-> gitops

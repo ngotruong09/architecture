@@ -35,15 +35,9 @@
 
 Giả sử có **4 instance** của một thành phần, **tất cả đang chạy v1**, cần nâng lên **v2**.
 
-```
- Bước 0 (ban đầu)   [v1] [v1] [v1] [v1]                 tổng = 4
- Bước 1 (thêm v2)   [v1] [v1] [v1] [v1] [v2]            tổng = 5  ← thêm TRƯỚC
- Bước 2 (bớt v1)    [v1] [v1] [v1]      [v2]            tổng = 4  ← rồi mới bớt
- Bước 3 (thêm v2)   [v1] [v1] [v1]      [v2] [v2]       tổng = 5
- Bước 4 (bớt v1)    [v1] [v1]           [v2] [v2]       tổng = 4
-   …                         (lặp lại)
- Kết thúc                               [v2] [v2] [v2] [v2]   tổng = 4 ✅
-```
+![Các bước rolling upgrade](images/20-01-rolling-steps.png)
+
+<sub>Nguồn Mermaid: [images/20-01-rolling-steps.mmd](images/20-01-rolling-steps.mmd)</sub>
 
 | Nguyên tắc | Ý nghĩa |
 |---|---|

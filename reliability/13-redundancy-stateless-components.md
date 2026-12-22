@@ -21,15 +21,9 @@ Bắt đầu tạo redundancy cho các thành phần, trước tiên là **thàn
 - Để phục vụ tải, Catalog service **cần 2 instance**.
 - Để có redundancy, **thêm 1 instance nữa**, tổng cộng **3 instance**.
 
-```
-   Cần cho tải: 2 instance   +   Redundancy: 1 instance   =   3 instance
+![N+1 instance cho Catalog service](images/13-01-n-plus-one-catalog.png)
 
-                     ┌──► Catalog #1 ✔
-   LB ───────────────┼──► Catalog #2 ✔
-                     └──► Catalog #3 ✘ sập
-   ⇒ Còn 2 instance ⇒ VẪN ĐỦ gánh tải
-   ⇒ Trong lúc đó, quy trình recovery đưa #3 sống lại
-```
+<sub>Nguồn Mermaid: [images/13-01-n-plus-one-catalog.mmd](images/13-01-n-plus-one-catalog.mmd)</sub>
 
 - **Một instance sập** thì **vẫn còn 2 instance đủ gánh tải**.
 - **Trong lúc đó**, **quy trình recovery** sẽ **cố khởi động lại instance đã sập**.

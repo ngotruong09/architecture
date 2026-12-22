@@ -1,0 +1,5 @@
+flowchart LR
+  ev["log event"] --> ls["LOGSTASH"]
+  ls --> ng["NAGIOS (monitoring)"] --> al["ALERT"]
+  ls --> hd["Hadoop / Elasticsearch"] --> an["PHÂN TÍCH"]
+  ls --> gcs["Google Cloud Storage / S3"] --> ar["LƯU TRỮ (archive)"]

@@ -1,0 +1,9 @@
+flowchart LR
+  s1["NGUỒN 1"] --> k1
+  s2["NGUỒN 2"] --> k1
+  s3["NGUỒN 3"] --> k1
+  k1[("[KAFKA]<br/>(buffer<br/>đầu vào)")] --> eng["<b>STREAM PROCESSING ENGINE</b><br/>(Storm / Flink /<br/>Spark Streaming)<br/>• phân tán, nhiều node<br/>• độ trễ MILI GIÂY<br/>• thông lượng CỰC CAO"]
+  eng --> k2[("[KAFKA]<br/>(buffer đầu ra:<br/>đích không hấp thụ<br/>kịp tốc độ cao)")]
+  k2 --> a["ARCHIVE"]
+  k2 --> n["NOTIFICATION"]
+  k2 --> d["REAL-TIME DASHBOARD"]

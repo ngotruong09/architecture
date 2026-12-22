@@ -1,0 +1,8 @@
+flowchart TB
+  r["Redundancy<br/>(loại SPOF)"] --> ha
+  d["+ Tự động phát hiện lỗi<br/>(monitor, heartbeat)"] --> ha
+  f["+ Tự động failover<br/>(stateless/stateful)"] --> ha
+  s["+ Stability patterns<br/>(client + server)"] --> ha
+  ha["HIGH AVAILABILITY + HIGH RELIABILITY"] -->|"="| res["🛡️ HIGHLY RESILIENT SYSTEM"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class res good

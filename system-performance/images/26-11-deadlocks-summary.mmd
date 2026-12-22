@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>Deadlocks</b>"]
+  h["Hậu quả: bóp nghẹt hiệu năng HOẶC làm hệ thống đứng hoàn toàn<br/>vd: 20 threads, 2 deadlock → còn 18; càng nhiều deadlock càng mất thread"]
+  a["1. <b>LOCK ORDERING DEADLOCK</b>"]
+  b["2. <b>LOAD-INDUCED DEADLOCK</b>"]
+  root --> h & a & b
+  a --> a1["T1: lock X → chờ Y | T2: lock Y → chờ X → chờ vòng tròn"] & a2["Giải pháp: GLOBAL ORDER (sort theo ID, mọi thread lock cùng thứ tự)"]
+  b --> b1["Gateway (pool 10) ← 10 user chiếm hết → Service 1 gọi lại Gateway → hết thread"] & b2["Nhiều DB: giữ connection DB-A, chờ connection DB-B (pool cạn)"] & b3["CHỈ lộ ra khi TẢI CAO → khó phát hiện"] & b4["Giải pháp:"]
+  b4 --> s1["Internal call gọi TRỰC TIẾP, không qua Gateway"] & s2["Dành riêng thread/connection cho internal call"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a2,s1,s2 good

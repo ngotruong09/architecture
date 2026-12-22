@@ -1,0 +1,5 @@
+flowchart LR
+  t1["'The red fox jumps over the blue dog'"] -->|"SHA-256"| h1["12d6ae1b4a5c1c99ba6e4d60c22c42abe56d0e08b3111222880606a12a9b5aab"]
+  t2["'The red fox jumps ouer the blue dog'<br/>▲ đổi 1 ký tự"] -->|"SHA-256"| h2["145fc9ac382dd6b4e7c012f6c9ec3dd03bdb0565f65d6c0c59f83b166c4f1c98<br/>▲ HOÀN TOÀN KHÁC"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class t2,h2 warn

@@ -23,9 +23,8 @@
 - **Tốt nhất là phát hiện tự động (automatically).**
 - Phát hiện được lỗi rồi thì mới **khôi phục hệ thống** (bước 3).
 
-```
-   ✅ 1. PROVISION REDUNDANCY ──► 🔍 2. DETECT FAULTS (tự động) ──► 3. RECOVER
-                                     ▲ các bài tiếp theo
-```
+![Các bước fault tolerance, bước 2 detect faults](images/18-01-fault-tolerance-steps.png)
+
+<sub>Nguồn Mermaid: [images/18-01-fault-tolerance-steps.mmd](images/18-01-fault-tolerance-steps.mmd)</sub>
 
 > 💡 **Ý chính:** Xong phần **redundancy**, các bài tiếp theo tập trung vào **fault detection**: **phát hiện lỗi tự động**, làm tiền đề cho **recovery**.

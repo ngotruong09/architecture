@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph R["RDBMS:"]
+    direction LR
+    r1["SCHEMA trước<br/>(lúc thiết kế chưa biết sẽ có những query nào)"] --> r2["QUERY tiến hóa SAU"]
+  end
+  subgraph N["NoSQL:"]
+    direction LR
+    n1["biết ACCESS PATTERN / QUERY trước"] --> n2["thiết kế SCHEMA theo đó"]
+  end
+  R ~~~ N

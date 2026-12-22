@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph before["TRƯỚC"]
+    direction LR
+    a1["Inventory Svc"] & a2["Order Svc"] & a3["Order Proc."] & a4["Catalog Svc"] & a5["User Svc"] --> one[("1 DB")]
+  end
+  subgraph after["SAU"]
+    direction LR
+    b1["Inventory Svc"] --> d1[("Inventory DB")]
+    b2["Order Svc +<br/>Order Processing"] --> d2[("Order DB")]
+    b3["Catalog Svc"] --> d3[("Catalog DB")]
+    b4["User Svc(s)"] --> d4[("User DB")]
+  end
+  before ~~~ after
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class one bad
+  class d1,d2,d3,d4 good

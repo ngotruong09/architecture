@@ -1,0 +1,8 @@
+flowchart TB
+  subgraph PATH[" "]
+    direction LR
+    a["DynamoDB"] --> b["Bigtable"] --> c["Cassandra"] --> d["HBase"] --> e["MongoDB"]
+  end
+  PATH --> h["<b>HIỂU:</b> MỖI database được thiết kế cho MỘT USE CASE nhất định"] --> k["biết NÊN đặt database nào vào ĐÂU"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class k good

@@ -19,21 +19,9 @@
 
 ## 2. Lý do ① dùng DynamoDB: lưu THẲNG object, không chuyển đổi định dạng
 
-```
-   Java object (cấu trúc lồng nhau phức tạp)
-        │
-        │  JSON library
-        ▼
-   { "id": 1001, "name": "...", "variants": [ {...}, {...} ], ... }
-        │
-        │  ID của object ──► KEY
-        │  TOÀN BỘ object ──► VALUE (dạng JSON / XML)
-        ▼
-   DynamoDB
+![Java object lưu vào DynamoDB dạng key-value](images/32-01-object-to-dynamodb.png)
 
-   ✗ KHÔNG cần chuyển object ──► dạng bảng/cột CHUẨN HÓA của RDBMS
-   ✓ Schema tiến hóa TỰ DO: đổi Java object KHÔNG cần đổi database
-```
+<sub>Nguồn Mermaid: [images/32-01-object-to-dynamodb.mmd](images/32-01-object-to-dynamodb.mmd)</sub>
 
 - Ví dụ có **Java object** với **cấu trúc lồng nhau phức tạp**:
   - **chuyển thành JSON**, rồi **đưa thẳng vào** làm key-value,
@@ -57,21 +45,9 @@
 
 ## 4. Hình dung bảng DynamoDB như HASH MAP
 
-```
-   Java HashMap                          DynamoDB table
-   ────────────                          ──────────────
-   • trong MEMORY                        • PERSISTENT (lưu đĩa, đọc lại được)
-   • trên 1 máy                          • PHÂN TÁN (distributed):
+![Java HashMap vs DynamoDB table phân tán](images/32-02-hashmap-vs-dynamodb.png)
 
-                                           ┌─────── HASH TABLE lớn ───────┐
-                                           │ k1:v1  k2:v2  k3:v3  k4:v4 … │
-                                           └──────────────┬───────────────┘
-                                                 chia thành nhiều phần
-                                     ┌────────────────┼────────────────┐
-                                     ▼                ▼                ▼
-                                  Node A           Node B           Node C
-                                  k1:v1, k4:v4     k2:v2            k3:v3, ...
-```
+<sub>Nguồn Mermaid: [images/32-02-hashmap-vs-dynamodb.mmd](images/32-02-hashmap-vs-dynamodb.mmd)</sub>
 
 - Có thể hình dung **bảng DynamoDB** **giống hash map**, **y hệt hash map trong Java**.
 
@@ -116,12 +92,9 @@
 
 ### Partition key: quyết định row nằm ở PARTITION nào
 
-```
-   product_id = 1001 ──hash──► Node X   ◄── MỌI row có partition key 1001
-   product_id = 1001 ──hash──► Node X       đều về CÙNG node này,
-   product_id = 1001 ──hash──► Node X       BAO NHIÊU row cũng vậy
-   product_id = 1002 ──hash──► Node Y
-```
+![Partition key quyết định node](images/32-03-partition-key-hash.png)
+
+<sub>Nguồn Mermaid: [images/32-03-partition-key-hash.mmd](images/32-03-partition-key-hash.mmd)</sub>
 
 - **Partition key** (product_id) **quyết định** một **row** sẽ **nằm ở partition nào**.
 - Trong ví dụ, **hai row đầu** có **cùng partition key** → **cùng về một node**.
@@ -131,14 +104,9 @@
 
 ### Sort key: SẮP XẾP các row trong một partition
 
-```
-   Node X (partition key = 1001), giả sử có 1.000 hay HÀNG TRIỆU row:
-   ┌───────────────────────────────────────────────┐
-   │ 1001 | A  │ 1001 | B  │ 1001 | C  │ ... │ 1001 | Z │   ◄── SẮP XẾP theo SORT KEY (size)
-   └───────────────────────────────────────────────┘
-                      ▲
-            tìm 1 row cụ thể ──► BINARY SEARCH ──► NHANH
-```
+![Sort key và binary search trong partition](images/32-04-sort-key-binary-search.png)
+
+<sub>Nguồn Mermaid: [images/32-04-sort-key-binary-search.mmd](images/32-04-sort-key-binary-search.mmd)</sub>
 
 - **Sort key** làm gì? Với các record **cùng về một node**, chúng được **sắp xếp theo thứ tự sort key**, và điều này **rất hữu ích**.
 - Ví dụ trên chưa thấy rõ, nhưng hãy **hình dung 1.000 row** có **cùng partition key** (cùng **product_id**). Chúng được **lưu trên cùng node**, **theo thứ tự của sort key** (ở đây là **size**).
@@ -150,11 +118,9 @@
 
 ## 7. Range query trên sort key
 
-```
-   product_id = 1001  AND  size > 'C'  AND  size < 'L'
-   ─────────────────       ─────────────────────────────
-   chọn PARTITION          quét ĐOẠN LIÊN TIẾP đã sắp xếp
-```
+![Chọn partition và quét đoạn theo sort key](images/32-05-partition-and-range-query.png)
+
+<sub>Nguồn Mermaid: [images/32-05-partition-and-range-query.mmd](images/32-05-partition-and-range-query.mmd)</sub>
 
 - Sort key còn cho phép **range query** trên **sort key**.
 - Ví dụ: muốn lấy **sản phẩm ID 1001** với **mọi size từ A tới D**.

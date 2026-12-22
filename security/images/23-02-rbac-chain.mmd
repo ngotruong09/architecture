@@ -1,0 +1,8 @@
+flowchart LR
+  u["User ID"] -->|"thuộc<br/>(N:N)"| g["User Group"]
+  g -->|"được gán<br/>(N:N)"| r["Role"]
+  r -->|"gồm<br/>(N:N)"| p["Permission"]
+  p -->|"bảo vệ"| res["Resource<br/>(API)"]
+  u -.-x|"╳ tránh: gán Role trực tiếp cho User ID<br/>(gánh nặng quản trị)"| r
+  g -.-x|"╳ tránh: gán Permission trực tiếp cho Group/User<br/>(gánh nặng quản trị)"| p
+  linkStyle 4,5 stroke:#d9534f,color:#d9534f

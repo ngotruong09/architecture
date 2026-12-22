@@ -1,0 +1,6 @@
+flowchart TB
+  b["Browser cần CSS / JS / ảnh tĩnh"] --> n["NGINX"] --> m["phục vụ TRỰC TIẾP từ MEMORY"] --> b2["Browser"]
+  x["✗ KHÔNG cần đi xuống WEB APP LAYER<br/>(dynamic content layer)"]
+  n -.- x
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class x bad

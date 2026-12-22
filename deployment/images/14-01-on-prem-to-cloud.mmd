@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph ONP["ON-PREMISES (bài 13)"]
+    direction TB
+    o1["🖥️ Máy chủ VẬT LÝ"]
+    o2["🔌 Switch, router, cáp VẬT LÝ"]
+    o3["👷 kỹ sư lắp đặt, cấu hình tay"]
+    o1 ~~~ o2 ~~~ o3
+  end
+  subgraph CLD["CLOUD"]
+    direction TB
+    c1["☁️ Virtual cloud machines (VM)"]
+    c2["☁️ Virtual cloud network (VPC/VNet)"]
+    c3["📜 tạo bằng LỆNH / SCRIPT (code)"]
+    c1 ~~~ c2 ~~~ c3
+  end
+  ONP ==> CLD
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class c1,c2,c3 good

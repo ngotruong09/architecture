@@ -8,25 +8,9 @@
 
 ## 1. Mỗi thành phần được đóng gói thành một **Pod**
 
-```
- ┌──────────────────── Mạng LOGIC do Kubernetes tạo ────────────────────┐
- │                                                                       │
- │   ┌──── Pod: Web ────┐     ┌─── Pod: Service ──┐    ┌──── Pod: DB ────┐
- │   │ IP 10.244.1.5    │────►│ IP 10.244.2.7     │───►│ IP 10.244.3.9   │
- │   │ ┌──────────────┐ │     │ ┌──────────────┐  │    │ ┌─────────────┐ │
- │   │ │ Web app      │ │     │ │ Service app  │  │    │ │ Database    │ │
- │   │ │ (container   │ │     │ │ (container)  │  │    │ │ (container) │ │
- │   │ │  chính)      │ │     │ └──────────────┘  │    │ └─────────────┘ │
- │   │ ├──────────────┤ │     └───────────────────┘    └─────────────────┘
- │   │ │ Log shipper  │ │ ◄── sidecar (phụ trợ)
- │   │ └──────────────┘ │
- │   └──────────────────┘
- │                                                                       │
- └───────────────────────────────────────────────────────────────────────┘
-        ▲ ỨNG DỤNG chỉ thấy phần trên. KHÔNG biết gì về phần dưới
- ───────┼─────────────────────────────────────────────────────────────────
-        │ HẠ TẦNG thật: VM / máy chủ cloud (IP 172.31.x.x), mạng vật lý…
-```
+![Pod trong mạng logic của Kubernetes](images/22-01-pods-logical-network.png)
+
+<sub>Nguồn Mermaid: [images/22-01-pods-logical-network.mmd](images/22-01-pods-logical-network.mmd)</sub>
 
 - **Mỗi thành phần ứng dụng** được **đóng gói thành một Pod**. Cách cấu hình để có kết quả này sẽ học ở bài sau.
 - 3 thành phần → **3 Pod**: Web, Service, Database.
@@ -45,17 +29,9 @@
 
 ### Ví dụ sidecar: gửi log đi xa
 
-```
- ┌──────────── Pod: Web ────────────┐
- │  ┌──────────┐   ghi log   ┌─────┐│
- │  │ Web app  │ ──────────► │ 📄  ││  (log lưu trong Pod)
- │  └──────────┘             └──┬──┘│
- │  ┌──────────────┐  đọc log   │   │
- │  │ Log shipper  │ ◄──────────┘   │
- │  │  (sidecar)   │ ───────────────┼──► máy chủ log từ xa
- │  └──────────────┘                │
- └──────────────────────────────────┘
-```
+![Sidecar log shipper trong Pod](images/22-02-sidecar-log-shipper.png)
+
+<sub>Nguồn Mermaid: [images/22-02-sidecar-log-shipper.mmd](images/22-02-sidecar-log-shipper.mmd)</sub>
 
 - Web app ghi log vào Pod. Log cần được **chuyển tới một máy khác**.
 - Ta đặt **thêm một container** (sidecar) **trong cùng Pod** để làm việc đó.

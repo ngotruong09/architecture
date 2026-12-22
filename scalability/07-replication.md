@@ -19,11 +19,9 @@ Mỗi tầng chỉ có **một instance**:
 | **Service layer** | **3 instance** | Chạy **cùng một code** |
 | **Database** | **2 database** | Chứa **cùng một dữ liệu** |
 
-```
-                 ┌─ Web App #1 ─┐     ┌─ Service #1 ─┐     ┌─ DB #1 ─┐
-   Browser ──►  ─┼─ Web App #2 ─┼──► ─┼─ Service #2 ─┼──► ─┤ (same   │
-                 └─ Web App #3 ─┘     └─ Service #3 ─┘     └─ DB #2 ─┘  data)
-```
+![Replication ở mọi tầng](images/07-01-replication-all-tiers.png)
+
+<sub>Nguồn Mermaid: [images/07-01-replication-all-tiers.mmd](images/07-01-replication-all-tiers.mmd)</sub>
 
 👉 Cách làm này gọi là **Replication (nhân bản)**.
 

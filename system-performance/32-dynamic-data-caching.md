@@ -33,26 +33,9 @@
 
 ## Cơ chế
 
-```
-                    ┌─────────────────────────────┐
-              ┌────▶│ Web App Instance 1          │
-              │     │ ┌─────────────────────────┐ │
-              │     │ │ In-memory cache         │ │──┐
-              │     │ │ [A][B][C]               │ │  │
-              │     │ └─────────────────────────┘ │  │
-Requests ─────┤     └─────────────────────────────┘  │
-(không routing)     ┌─────────────────────────────┐  │      ┌──────────┐
-              ├────▶│ Web App Instance 2          │  ├─────▶│ Services │
-              │     │ ┌─────────────────────────┐ │  │      └──────────┘
-              │     │ │ In-memory cache         │ │──┤
-              │     │ │ [A][B][D]  ← TRÙNG A, B │ │  │
-              │     │ └─────────────────────────┘ │  │
-              │     └─────────────────────────────┘  │
-              │     ┌─────────────────────────────┐  │
-              └────▶│ Web App Instance 3          │  │
-                    │ │ [A][C][D]  ← TRÙNG A,C,D│ │──┘
-                    └─────────────────────────────┘
-```
+![Exclusive cache không routing gây trùng dữ liệu](images/32-01-exclusive-cache-no-routing.png)
+
+<sub>Nguồn Mermaid: [images/32-01-exclusive-cache-no-routing.mmd](images/32-01-exclusive-cache-no-routing.mmd)</sub>
 
 - Cache **theo từng node**.
 - Ví dụ: web application lấy dữ liệu từ services, và **mỗi instance tự cache** dữ liệu đó **trong memory của chính nó**.
@@ -67,13 +50,9 @@ Requests ─────┤     └───────────────
 
 ### Nhược điểm: trùng lặp dữ liệu
 
-```
-Lần 1: User X → Node 1 → lấy profile X → cache ở Node 1
-Lần 2: User X → Node 2 → không có trong cache → lấy lại → cache ở Node 2  ← TRÙNG
-Lần 3: User X → Node 3 → không có trong cache → lấy lại → cache ở Node 3  ← TRÙNG
-...
-Sau khi cache "đầy" ở hầu hết node → request đến node nào cũng có sẵn → hiệu quả
-```
+![Dữ liệu bị cache trùng ở nhiều node](images/32-02-exclusive-cache-duplication.png)
+
+<sub>Nguồn Mermaid: [images/32-02-exclusive-cache-duplication.mmd](images/32-02-exclusive-cache-duplication.mmd)</sub>
 
 - Request của user đến **node 1**, lấy dữ liệu và **cache ở node 1**.
 - Lần sau, **cùng request, cùng dữ liệu** lại đến **node khác**, nơi **chưa có dữ liệu** đó, nên node này **cũng cache dữ liệu đó**.
@@ -87,12 +66,9 @@ Sau khi cache "đầy" ở hầu hết node → request đến node nào cũng c
 
 ## Cách 1b: Exclusive Cache CÓ routing thông minh (Sticky routing)
 
-```
-Lần 1: User X → Node 1 → cache profile X ở Node 1
-                       → set COOKIE trên browser: "node=1"
+![Routing theo cookie về đúng node](images/32-03-sticky-routing-cookie.png)
 
-Lần 2: User X (cookie: node=1) → Router đọc cookie → ĐI ĐÚNG Node 1 → ✅ có trong cache
-```
+<sub>Nguồn Mermaid: [images/32-03-sticky-routing-cookie.mmd](images/32-03-sticky-routing-cookie.mmd)</sub>
 
 - Ví dụ: lấy **user profile** của một user, và request đó **đi vào node 1**, nên profile **đang nằm ở node 1**.
 - **Lưu cookie trên browser** để biết **lần trước user kết nối đến node nào**.
@@ -119,17 +95,9 @@ Lần 2: User X (cookie: node=1) → Router đọc cookie → ĐI ĐÚNG Node 1 
 
 ## Cơ chế
 
-```
-                    ┌─────────────────────┐
-              ┌────▶│ Web App Instance 1  │──┐
-              │     └─────────────────────┘  │
-Requests ─────┤     ┌─────────────────────┐  │      ┌─────────────────────────────┐
-(không routing)├────▶│ Web App Instance 2  │──┼─────▶│  SHARED CACHE (external)    │
-              │     └─────────────────────┘  │ +1   │  Redis / Memcached          │
-              │     ┌─────────────────────┐  │network│  [A][B][C][D]  ← KHÔNG trùng│
-              └────▶│ Web App Instance 3  │──┘ hop  │  (có thể cluster, scale out)│
-                    └─────────────────────┘         └─────────────────────────────┘
-```
+![Shared cache bên ngoài](images/32-04-shared-cache.png)
+
+<sub>Nguồn Mermaid: [images/32-04-shared-cache.mmd](images/32-04-shared-cache.mmd)</sub>
 
 - **Đưa việc cache ra (externalize)** một **thành phần bên ngoài**.
 - Gọi là **shared cache** vì **nhiều node dùng chung** cache này.
@@ -179,24 +147,8 @@ Requests ─────┤     ┌───────────────
 
 ## Tóm tắt
 
-```
-Dynamic Data Caching
-│
-├── Cần cache ở: Services (dữ liệu từ DB) + Web App (vd: user profile)
-│     "Dynamic" = có thể đổi bất cứ lúc nào, nhưng giữ nguyên đủ lâu để cache
-│
-├── 1. EXCLUSIVE CACHE (mỗi node cache trong memory của nó)
-│     ├── ⚡ Rất nhanh (không network hop)
-│     ├── 1a. Không routing → TRÙNG dữ liệu → hợp dữ liệu NHỎ (bảng tiền tệ)
-│     └── 1b. Có routing (cookie → về đúng node) → không trùng
-│              → hợp dữ liệu LỚN (session cache, user profile)
-│              ⚠️ nhược điểm về scalability (bàn sau)
-│
-└── 2. SHARED CACHE (thành phần bên ngoài: Redis, Memcached)
-      ├── 🐢 +1 network hop (vài ms)
-      ├── ✅ Không cần routing, không trùng dữ liệu
-      ├── ✅ Dễ scale out (cache tự lo, cluster dễ)
-      └── ✅ Hợp dữ liệu RẤT LỚN
-```
+![Tóm tắt Dynamic Data Caching](images/32-05-dynamic-caching-summary.png)
+
+<sub>Nguồn Mermaid: [images/32-05-dynamic-caching-summary.mmd](images/32-05-dynamic-caching-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Dynamic data (dữ liệu có thể đổi nhưng giữ nguyên đủ lâu) được cache ở **services** và **web app** theo **2 cách**. **Exclusive cache**: mỗi node cache trong memory riêng, **nhanh nhất** vì không qua mạng. Nếu **không routing** thì sẽ **trùng dữ liệu**, chỉ hợp với **dữ liệu nhỏ** (bảng quy đổi tiền tệ). Nếu **có routing** (dùng cookie để đưa user về đúng node) thì hợp với **dữ liệu lớn** như **session cache**. **Shared cache** (Redis, Memcached) **tốn thêm một network hop**, nhưng **không cần routing**, **không trùng dữ liệu**, **dễ scale** và **chứa được lượng dữ liệu khổng lồ**. Là kiến trúc sư, khi nghĩ đến **object caching** thì hãy nhớ có **2 lựa chọn**: **exclusive** hoặc **shared**.

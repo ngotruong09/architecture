@@ -21,18 +21,9 @@
 
 ## 2. Khác biệt then chốt: KHÔNG có thread pool, chỉ MỘT worker thread
 
-```
-        APACHE                                       NGINX
- ┌──────────────────────────┐            ┌──────────────────────────────┐
- │ conn 1 ──► thread 1      │            │ conn 1 ─┐                    │
- │ conn 2 ──► thread 2      │            │ conn 2 ─┤                    │
- │ conn 3 ──► thread 3      │            │ conn 3 ─┼──► 1 WORKER THREAD │
- │   ...        ...         │            │   ...   │    (event loop)    │
- │ conn N ──► thread N      │            │ conn N ─┘                    │
- │  (THREAD POOL)           │            │  KHÔNG có thread pool        │
- └──────────────────────────┘            └──────────────────────────────┘
-   N connection = N thread                 N connection = 1 thread
-```
+![So sánh thread pool Apache và event loop NGINX](images/08-01-apache-vs-nginx-threads.png)
+
+<sub>Nguồn Mermaid: [images/08-01-apache-vs-nginx-threads.mmd](images/08-01-apache-vs-nginx-threads.mmd)</sub>
 
 | | Apache | NGINX |
 |---|---|---|
@@ -53,27 +44,9 @@
 
 ## 3. Vòng lặp của worker thread (event loop)
 
-```
-                      ┌────────────────────────────────────────┐
-                      │          1 WORKER THREAD (loop)         │
-                      │                                         │
-   CLIENT             │  ① POLL connection: có request mới? ────┼──► đọc stream, lấy request
-   CONNECTIONS ◄──────┤                                         │
-   (ghi response)     │  ② XỬ LÝ request                        │
-                      │     ├─ xong luôn ──► GHI response về    │
-                      │     │                connection         │
-                      │     └─ cần DB / service / file trên đĩa │
-                      │           ──► gửi ASYNC I/O request ────┼──► OS / mạng / đĩa
-                      │               KHÔNG CHỜ, chạy tiếp      │        │
-                      │                                         │        │
-                      │  ③ POLL I/O response: có kết quả chưa? ◄┼────────┘
-                      │     └─ có ──► xử lý ──► biết thuộc      │
-                      │                request nào ──► GHI về   │
-                      │                ĐÚNG connection          │
-                      │                                         │
-                      │  ... lặp lại ①②③, KHÔNG BAO GIỜ tự rời CPU
-                      └────────────────────────────────────────┘
-```
+![Vòng lặp của worker thread NGINX](images/08-02-nginx-event-loop.png)
+
+<sub>Nguồn Mermaid: [images/08-02-nginx-event-loop.mmd](images/08-02-nginx-event-loop.mmd)</sub>
 
 ### Diễn tiến chi tiết
 
@@ -123,10 +96,9 @@
 
 ### Bộ nhớ: chỉ MỘT thread context
 
-```
-   APACHE: 1.000.000 connection ──► 1.000.000 thread context  ──► CẠN MEMORY
-   NGINX : 1.000.000 connection ──►         1 thread context  ──► memory GẦN NHƯ KHÔNG ĐỔI
-```
+![1 triệu connection: Apache và NGINX](images/08-03-million-connections.png)
+
+<sub>Nguồn Mermaid: [images/08-03-million-connections.mmd](images/08-03-million-connections.mmd)</sub>
 
 - Vì **chỉ có một thread**, nên **chỉ có một thread context**. **Memory bị tiêu tốn** chỉ là **memory của thread đó**.
 - Có **1 triệu connection** cũng **không tạo ra 1 triệu thread context**, mà **chỉ một thread context**, ứng với **worker thread duy nhất** của ta.
@@ -137,13 +109,9 @@
 
 ## 5. Vì sao NGINX scale CỰC TỐT khi làm reverse proxy?
 
-```
-  Client ──► NGINX ──► service phía sau ──► NGINX ──► Client
-           nhận req    chuyển tiếp (I/O)   nhận resp   trả về (I/O)
-           ─────────────────────────────────────────────────────
-                     NHIỀU I/O, gần như KHÔNG xử lý
-                  = đúng loại tải NGINX sinh ra để gánh
-```
+![NGINX làm reverse proxy: nhiều I/O, ít xử lý](images/08-04-proxy-io-workload.png)
+
+<sub>Nguồn Mermaid: [images/08-04-proxy-io-workload.mmd](images/08-04-proxy-io-workload.mmd)</sub>
 
 - Làm **reverse proxy** thì **không phải xử lý nhiều**. **Việc duy nhất**:
   1. **Nhận request** từ client.

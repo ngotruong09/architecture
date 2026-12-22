@@ -1,0 +1,8 @@
+flowchart LR
+  op["INSERT / UPDATE một document"] --> w["ghi document"]
+  op --> i1["cập nhật index 1"]
+  op --> i2["cập nhật index 2"]
+  op --> iN["cập nhật index N"]
+  i2 -.- nt["◄── càng nhiều index, ghi càng CHẬM<br/>(giống #quot;over-indexing#quot; trong RDBMS)"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class nt warn

@@ -1,0 +1,18 @@
+flowchart TB
+  c["Client<br/>(key 1, đọc/ghi)"]
+  subgraph P2P["CỤM NGANG HÀNG (không có master)"]
+    direction LR
+    na["Node A<br/>(node bất kỳ<br/>client kết nối)"]
+    nc["Node C (giữ Key 1) ✓"]
+    nb["Node B (giữ Key 1)"]
+    nd["Node D (giữ Key 1)"]
+    ne["Node E"] ~~~ nf["Node F"] ~~~ ng["Node G"] ~~~ more["..."]
+    na -->|"chuyển tiếp"| nc
+    nc ~~~ nb ~~~ nd
+  end
+  c -->|"request (tới Node A)"| P2P
+  P2P --- nt["Key 1 nằm trên B, C, D ──► đọc / ghi Key 1 ở NODE NÀO TRONG BA cũng được"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class nb,nc,nd good
+  class nt note

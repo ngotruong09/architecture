@@ -6,25 +6,9 @@
 
 ## 1. Phân cấp CA (Certifying Authority Hierarchy)
 
-```
-                        ┌───────────────────────┐
-                        │       ROOT CA         │   ví dụ: VeriSign
-                        │ (public key CÀI SẴN    │
-                        │  trong máy client)    │
-                        └───────────┬───────────┘
-                     ủy quyền       │       ủy quyền
-               ┌────────────────────┼────────────────────┐
-               ▼                    ▼                    ▼
-        ┌─────────────┐      ┌─────────────┐      ┌─────────────┐
-        │  TIER 2 CA  │      │  TIER 2 CA  │      │  TIER 2 CA  │   (Intermediate CA)
-        └──────┬──────┘      └─────────────┘      └─────────────┘
-               │ ủy quyền
-         ┌─────┴──────┐
-         ▼            ▼
-   ┌───────────┐ ┌───────────┐
-   │ TIER 3 CA │ │ TIER 3 CA │                                      (Intermediate CA)
-   └───────────┘ └───────────┘
-```
+![Phân cấp CA](images/10-01-ca-hierarchy.png)
+
+<sub>Nguồn Mermaid: [images/10-01-ca-hierarchy.mmd](images/10-01-ca-hierarchy.mmd)</sub>
 
 | Cấp | Vai trò |
 |-----|---------|
@@ -41,30 +25,9 @@
 
 Ta muốn host một website và cần certificate mà client xác minh được. Ta xin certificate từ một **Tier 2 CA**, và Tier 2 CA cấp cho ta **cả một chuỗi certificate**:
 
-```
-  ┌───────────────────────────────────┐
-  │ ① END-ENTITY CERTIFICATE (của ta) │
-  │   • Tên tổ chức của ta            │
-  │   • 🔓 Public key của ta           │
-  │   • ✍️ Chữ ký của TIER 2 CA         │
-  │   • ↗ tham chiếu tới cert ②       │
-  └─────────────────┬─────────────────┘
-                    ▼
-  ┌───────────────────────────────────┐
-  │ ② INTERMEDIATE CERTIFICATE         │
-  │   • Tên Tier 2 CA                 │
-  │   • 🔓 Public key của Tier 2 CA     │  ← chưa tin được (lúc đầu)
-  │   • ✍️ Chữ ký của ROOT CA           │  ← xác minh được
-  │   • ↗ tham chiếu tới cert ③       │
-  └─────────────────┬─────────────────┘
-                    ▼
-  ┌───────────────────────────────────┐
-  │ ③ ROOT CA CERTIFICATE              │
-  │   • Tên Root CA                   │
-  │   • 🔓 Public key của Root CA       │
-  │   • ✍️ Chữ ký của chính ROOT CA     │  ← SELF-SIGNED (tự ký)
-  └───────────────────────────────────┘
-```
+![Chuỗi certificate](images/10-02-certificate-chain.png)
+
+<sub>Nguồn Mermaid: [images/10-02-certificate-chain.mmd](images/10-02-certificate-chain.mmd)</sub>
 
 | Certificate | Chủ thể | Public key | Ai ký |
 |-------------|---------|-----------|-------|
@@ -87,23 +50,9 @@ Ta muốn host một website và cần certificate mà client xác minh được
 
 ## 4. Quy trình xác minh: **đi lên** rồi **đi xuống**
 
-```
-  PHA 1 – ĐI LÊN (lần theo tham chiếu)            PHA 2 – ĐI XUỐNG (xác minh từng chữ ký)
+![Hai pha xác minh chuỗi certificate](images/10-03-chain-verification-phases.png)
 
-  ① End-entity ──tham chiếu──► ② Intermediate      ③ Root CA cert:  tên = "VeriSign"
-                                    │                  │ Lấy 🔓 public key VeriSign TỪ MÁY CLIENT (OS)
-                                    ▼                  │ Xác minh chữ ký Root ✅
-                               ③ Root CA cert          ▼
-                               "Tên: VeriSign"     ② Intermediate cert:
-                                                       │ Dùng 🔓 Root public key xác minh chữ ký Root ✅
-                                                       │ ⇒ TIN 🔓 public key của Tier 2 CA
-                                                       ▼
-                                                   ① End-entity cert:
-                                                       │ Dùng 🔓 Tier 2 public key xác minh chữ ký Tier 2 ✅
-                                                       │ ⇒ TIN 🔓 public key của WEBSITE
-                                                       ▼
-                                                   ✅ Bắt đầu các bước tiếp theo của SSL/TLS
-```
+<sub>Nguồn Mermaid: [images/10-03-chain-verification-phases.mmd](images/10-03-chain-verification-phases.mmd)</sub>
 
 ### Pha 1: Đi lên chuỗi
 1. Bắt đầu từ **End-entity certificate**. Nó **tham chiếu** tới certificate được cấp cho **Tier 2 CA (Intermediate)**.
@@ -135,15 +84,9 @@ Ta muốn host một website và cần certificate mà client xác minh được
 
 ## 5. Bản chất của Chain of Trust
 
-```
-   🔓 Root CA public key (CÀI SẴN, tin tuyệt đối)
-        │ xác minh
-        ▼
-   🔓 Tier 2 CA public key (giờ đã tin)
-        │ xác minh
-        ▼
-   🔓 Website public key (giờ đã tin)  ⇒  SSL/TLS tiếp tục
-```
+![Lan truyền niềm tin](images/10-04-trust-propagation.png)
+
+<sub>Nguồn Mermaid: [images/10-04-trust-propagation.mmd](images/10-04-trust-propagation.mmd)</sub>
 
 > Client **không có** public key của CA đã ký End-entity certificate. Vì vậy nó **lần theo chuỗi certificate** **lên tận Root CA certificate**, lấy **public key của Root CA** (đã tin sẵn), rồi **đi ngược xuống** từng mắt xích cho đến khi **có được public key của website**.
 

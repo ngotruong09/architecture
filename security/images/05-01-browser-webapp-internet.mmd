@@ -1,0 +1,5 @@
+flowchart LR
+  b["Browser<br/>(client)"] <-->|"PUBLIC INTERNET (không an toàn)"| w["Web Application<br/>(server)"]
+  m["👤 MITM"] -.- b
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class m bad

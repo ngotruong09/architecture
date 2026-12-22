@@ -23,25 +23,9 @@
 
 > Transcript không ghi đủ nội dung slide. Dữ liệu dưới đây là **minh họa**, dựng khớp các kết quả bài giảng nêu: Apple = 3, Orange = 2, Mango = 2; node 1 nhận Apple/Orange/Mango, node 2 nhận Grape/Pear/Plum.
 
-```
-  INPUT (đã chia sẵn trên HDFS)        MAP PHASE (chạy NGAY trên node chứa dữ liệu, SONG SONG)
-  ┌─ Node 11: split 1 ─────────┐       record                     map handler → (key, value)
-  │ Apple Orange Mango          │ ───► "Apple Orange Mango"   ──► (Apple,1) (Orange,1) (Mango,1)
-  │ Apple Apple Plum            │ ───► "Apple Apple Plum"     ──► (Apple,1) (Apple,1) (Plum,1)
-  └─────────────────────────────┘                                    │ ghi xuống ĐĨA (local)
-  ┌─ Node 23: split 2 ─────────┐                                     │
-  │ Orange Grape Pear           │ ───► "Orange Grape Pear"    ──► (Orange,1) (Grape,1) (Pear,1)
-  │ Mango Plum                  │ ───► "Mango Plum"           ──► (Mango,1) (Plum,1)
-  └─────────────────────────────┘                                    │
-                                                                     ▼
-                        SHUFFLE: node đích = hash(key)  (số reduce node = 2, do cấu hình)
-                   ┌─────────────────────────────────┴───────────────────────────────┐
-                   ▼                                                                 ▼
-   REDUCE NODE 1: Apple [1,1,1]  Orange [1,1]  Mango [1,1]     REDUCE NODE 2: Grape [1]  Pear [1]  Plum [1,1]
-                   │ reduce handler: SUM                                             │
-                   ▼                                                                 ▼
-   OUTPUT (HDFS): Apple 3  Orange 2  Mango 2                    OUTPUT (HDFS): Grape 1  Pear 1  Plum 2
-```
+![MapReduce đếm từ: map, shuffle, reduce](images/49-01-mapreduce-word-count.png)
+
+<sub>Nguồn Mermaid: [images/49-01-mapreduce-word-count.mmd](images/49-01-mapreduce-word-count.mmd)</sub>
 
 - MapReduce chạy **hai pha**: **pha đầu là Map**, **pha sau là Reduce**. Khi MapReduce bắt đầu, **pha chạy đầu tiên là Map**.
 
@@ -89,9 +73,9 @@
 - Việc này **diễn ra song song trên mọi node**: có **1.000 node** thì **chạy song song trên 1.000 node**.
 - Tính toán xong **trong bộ nhớ**, **kết quả được ghi xuống đĩa**.
 
-```
-   Map phase:  ĐỌC từ đĩa ──► TÍNH TOÁN trong bộ nhớ ──► GHI xuống đĩa (trên chính node đang tính)
-```
+![I/O của map phase](images/49-02-map-phase-io.png)
+
+<sub>Nguồn Mermaid: [images/49-02-map-phase-io.mmd](images/49-02-map-phase-io.mmd)</sub>
 
 ---
 
@@ -164,20 +148,9 @@
 
 ## 6. Vì sao MapReduce thành công: ĐƯA LOGIC TỚI DỮ LIỆU
 
-```
-   CÁCH TRUYỀN THỐNG (RDBMS + JDBC)                MAPREDUCE
-   ┌──────┐ ┌──────┐ ┌──────┐                      ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-   │ DB 1 │ │ DB 2 │ │ DB 3 │                      │ Node: DỮ LIỆU│ │ Node: DỮ LIỆU│ │ Node: DỮ LIỆU│
-   └──┬───┘ └──┬───┘ └──┬───┘                      │  + CODE MAP  │ │  + CODE MAP  │ │  + CODE MAP  │
-      │ KÉO TOÀN BỘ dữ liệu ra │                   └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
-      └───────────┼────────────┘                          │ chỉ gửi kết quả ĐÃ CÔ ĐỌNG (key-value nhỏ)
-                  ▼  chi phí truyền KHỔNG LỒ              └─────────────────┼─────────────────┘
-        ┌──────────────────────┐                                            ▼
-        │ Application node:    │                                  Reduce (lượng dữ liệu NHỎ)
-        │ xử lý trong bộ nhớ   │
-        └──────────────────────┘
-       "ĐƯA DỮ LIỆU TỚI LOGIC"                          "ĐƯA LOGIC TỚI DỮ LIỆU"
-```
+![Đưa dữ liệu tới logic vs đưa logic tới dữ liệu](images/49-03-data-to-logic-vs-logic-to-data.png)
+
+<sub>Nguồn Mermaid: [images/49-03-data-to-logic-vs-logic-to-data.mmd](images/49-03-data-to-logic-vs-logic-to-data.mmd)</sub>
 
 - **Một trong những điểm rất quan trọng**, và là **lý do MapReduce thành công**: nó **thực thi code trên data node, nơi dữ liệu nằm**.
 
@@ -201,14 +174,9 @@
 
 ## 7. Nhiều loại input / output
 
-```
-   INPUT (Map)                         HADOOP MAPREDUCE CLUSTER                     OUTPUT (Reduce)
-   HDFS     ─┐                     ┌────────────────────────────────────┐        ┌─ HDFS
-   HBase    ─┼──► (nguồn chia dữ ──►│ Map ──► output TRUNG GIAN (luôn    │──► ────┼─ HBase
-   Cassandra─┘    liệu trên nhiều   │         trên đĩa cluster Hadoop)   │        ├─ Cassandra
-                  node, song song)  │ ──► Reduce                         │        └─ bất kỳ (kể cả DB
-                                    └────────────────────────────────────┘           một node, nếu output nhỏ)
-```
+![Nguồn vào và đích ra của MapReduce](images/49-04-mapreduce-inputs-outputs.png)
+
+<sub>Nguồn Mermaid: [images/49-04-mapreduce-inputs-outputs.mmd](images/49-04-mapreduce-inputs-outputs.mmd)</sub>
 
 - Trong ví dụ, **input là HDFS**, **output cuối cũng ghi lên HDFS**.
 - Với Hadoop MapReduce, **input/output không chỉ là HDFS**, mà có thể là **nguồn input song song khác**:

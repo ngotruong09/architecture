@@ -1,0 +1,5 @@
+flowchart LR
+  rq["Request cần 1 trang"] --> ap["APACHE"] --> sc["chạy SCRIPT<br/>(PHP / Python / Perl)"]
+  sc -->|"lấy dữ liệu từ"| sv["SERVICE"]
+  sc -->|"hoặc từ"| db[("DATABASE")]
+  sc --> html["sinh trang HTML ĐỘNG"] --> cl["trả về client"]

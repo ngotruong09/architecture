@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph UP["PHA 1 – ĐI LÊN (lần theo tham chiếu)"]
+    direction TB
+    u1["① End-entity"] -->|"tham chiếu"| u2["② Intermediate"] --> u3["③ Root CA cert<br/>'Tên: VeriSign'"]
+  end
+  subgraph DOWN["PHA 2 – ĐI XUỐNG (xác minh từng chữ ký)"]
+    direction TB
+    d3["③ Root CA cert:  tên = 'VeriSign'<br/>Lấy 🔓 public key VeriSign TỪ MÁY CLIENT (OS)<br/>Xác minh chữ ký Root ✅"]
+    d2["② Intermediate cert:<br/>Dùng 🔓 Root public key xác minh chữ ký Root ✅<br/>⇒ TIN 🔓 public key của Tier 2 CA"]
+    d1["① End-entity cert:<br/>Dùng 🔓 Tier 2 public key xác minh chữ ký Tier 2 ✅<br/>⇒ TIN 🔓 public key của WEBSITE"]
+    dn["✅ Bắt đầu các bước tiếp theo của SSL/TLS"]
+    d3 --> d2 --> d1 --> dn
+  end
+  UP ~~~ DOWN
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class dn good

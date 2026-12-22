@@ -6,14 +6,9 @@
 
 ## 1. Lưu petabyte, nhưng mỗi lần chỉ TÌM một phần nhỏ
 
-```
-   TOÀN BỘ DỮ LIỆU TRONG ELASTICSEARCH: có thể tới PETABYTE
-   ████████████████████████████████████████████████████████████
-                         ▲
-                 KẾT QUẢ MỖI LẦN TÌM: một phần RẤT NHỎ  ──► ✓ hợp Elasticsearch
+![Elasticsearch hợp khi kết quả là phần nhỏ](images/47-01-small-result-fit.png)
 
-   KẾT QUẢ ≈ cỡ toàn bộ dữ liệu  ──► ✗ KHÔNG hợp Elasticsearch (→ Hadoop)
-```
+<sub>Nguồn Mermaid: [images/47-01-small-result-fit.mmd](images/47-01-small-result-fit.mmd)</sub>
 
 - **Tổng dữ liệu** duy trì trên Elasticsearch **có thể tới petabyte**.
 - Nhưng **không có nghĩa** là **dữ liệu ta tìm** **tại một thời điểm** **lớn tới mức đó**. Thực tế, dữ liệu được tìm **rất nhỏ**, chỉ **một phần nhỏ** của tổng.
@@ -26,17 +21,9 @@
 
 - **Lưu được petabyte** là vì **phân vùng (partition)**, hay **shard**, dữ liệu trên Elasticsearch.
 
-```
-        NODE 1                    NODE 2                    NODE 3
-   ┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
-   │ [P] Shard 1      │     │ [P] Shard 2      │     │ [P] Shard 3      │   P = primary shard
-   │ [R] Shard 2      │     │ [R] Shard 3      │     │ [R] Shard 1      │   R = replica shard
-   └──────────────────┘     └──────────────────┘     └──────────────────┘
-              ▲                        ▲                        ▲
-              └──────────── MASTER điều phối ───────────────────┘
-                 • gán dữ liệu cho các shard
-                 • node chết → chuyển shard sang máy khác
-```
+![Primary/replica shard trên các node](images/47-02-shards-primary-replica.png)
+
+<sub>Nguồn Mermaid: [images/47-02-shards-primary-replica.mmd](images/47-02-shards-primary-replica.mmd)</sub>
 
 - Vd **index** (tức "database") được **shard thành ba shard**: **shard 1, shard 2, shard 3**, nằm trên **ba node khác nhau**. → Elasticsearch **mở rộng ngang**.
 - Có thể giữ **replica shard** trên **mỗi node**, giữ **nhiều hơn một replica**, và giữ **nhiều shard trên một node**.
@@ -65,12 +52,9 @@
 
 ## 3. Sharding theo HASH của document ID
 
-```
-   Client ──PUT doc(id=42)──► BẤT KỲ node nào (coordinator)
-                                 │ shard = hash(42) → Shard 2
-                                 ▼
-                         node giữ PRIMARY Shard 2 ──► ghi document
-```
+![Định tuyến document tới primary shard](images/47-03-index-routing.png)
+
+<sub>Nguồn Mermaid: [images/47-03-index-routing.mmd](images/47-03-index-routing.mmd)</sub>
 
 - **Cơ sở để shard** dữ liệu trên Elasticsearch là **document ID**.
 - **Đưa document vào**, Elasticsearch **tính hash** từ **document ID**, và dùng hash đó để **xác định shard (và node)** đích. Request **được chuyển tới shard đó**.
@@ -93,17 +77,9 @@
 
 ## 5. SEARCH: phân tán tới MỌI shard, chạy song song
 
-```
-                         Client ──search "exception"──► Node bất kỳ = COORDINATOR
-                                                              │ forward SONG SONG
-                          ┌───────────────────────────────────┼───────────────────────────────┐
-                          ▼                                   ▼                               ▼
-                   Node 1: tìm trong                   Node 2: tìm trong               Node 3: tìm trong
-                   inverted index (độc lập)            inverted index (độc lập)        inverted index (độc lập)
-                          └───────────────── kết quả ─────────┼───────────────────────────────┘
-                                                              ▼
-                                              COORDINATOR TỔNG HỢP ──► Client
-```
+![Search song song qua coordinator](images/47-04-scatter-gather-search.png)
+
+<sub>Nguồn Mermaid: [images/47-04-scatter-gather-search.mmd](images/47-04-scatter-gather-search.mmd)</sub>
 
 - **Search** **khác** PUT và GET: khi **tìm một chuỗi**, nó **có thể nằm trong bất kỳ document nào**.
 - → Phải **tìm trên mọi document, trên mọi node**.
@@ -144,19 +120,9 @@
 
 ### Index được dựng và gộp thế nào (ví dụ ngưỡng = 3)
 
-```
-   Thêm doc 1 → [i1]
-   Thêm doc 2 → [i1] [i2]                (các inverted index RIÊNG RẼ, như một mảng)
-   Thêm doc 3 → [i1] [i2] [i3]  ── đủ 3 ──► MERGE SORT ──► [ I(1-3) ]   (bỏ i1, i2, i3)
+![Merge inverted index theo tầng](images/47-05-segment-merge-tiers.png)
 
-   Thêm doc 4,5,6 → [ I(1-3) ]  [i4] [i5] [i6] ── đủ 3 ──► [ I(1-3) ] [ I(4-6) ]
-   Thêm doc 7,8,9 → [ I(1-3) ] [ I(4-6) ] [ I(7-9) ] ── tầng trên đủ 3 ──► [ I(1-9) ]  (index HỢP NHẤT)
-
-   Thêm doc 10, 11 … → [ I(1-9) ] [ I(10-12) ] [i13] [i14]
-                         ▲ RẤT LỚN   ▲ trung gian  ▲ nhỏ (document mới)
-
-   SEARCH: duyệt LẦN LƯỢT mọi index trong danh sách (phần lớn dữ liệu nằm trong index LỚN NHẤT)
-```
+<sub>Nguồn Mermaid: [images/47-05-segment-merge-tiers.mmd](images/47-05-segment-merge-tiers.mmd)</sub>
 
 1. **Chèn một document mới** (giả sử là document duy nhất): Elasticsearch **tính inverted index chỉ cho document này**.
 2. **Chèn thêm một document**: Elasticsearch **tính inverted index cho document đó**. Lúc này có **hai inverted index**, **vẫn tách riêng**.
@@ -198,18 +164,9 @@
 
 ## 8. Index trên mọi node, trong BỘ NHỚ, kèm write-ahead log
 
-```
-   Mỗi node:
-   ┌───────────────── BỘ NHỚ ─────────────────┐
-   │  danh sách index (lớn, trung gian, nhỏ)   │ ◄── truy cập + duy trì NHANH
-   └───────────────┬──────────────────────────┘
-                   │ thỉnh thoảng FLUSH (cho reliability)
-                   ▼
-   ┌────────── ĐĨA ──────────┐   ┌──────── WRITE-AHEAD LOG ────────┐
-   │ thay đổi ĐÃ flush        │   │ thay đổi CHƯA flush              │
-   └──────────────────────────┘   └──────────────────────────────────┘
-   Node chết → khởi động lại → đọc phần đã flush từ đĩa + áp dụng lại WAL vào bộ nhớ
-```
+![Bộ nhớ, đĩa và write-ahead log của node](images/47-06-memory-disk-wal.png)
+
+<sub>Nguồn Mermaid: [images/47-06-memory-disk-wal.mmd](images/47-06-memory-disk-wal.mmd)</sub>
 
 - **Cấu trúc này có trên mọi node**. Khi search, **mọi node** dùng cấu trúc này để **tìm dữ liệu**.
 - Index **riêng cho từng node** và **được duy trì trong bộ nhớ** → **truy cập và duy trì index khá nhanh**.

@@ -1,0 +1,4 @@
+flowchart LR
+  c1["Client"] -->|"Read + Write"| m[("MASTER")]
+  c2["Client"] -->|"Read only"| s[("SLAVE")]
+  m -->|"replication 1 chiều"| s

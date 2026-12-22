@@ -1,0 +1,5 @@
+flowchart LR
+  ln["Logstash node"] -->|"persistent queue"| dk[("ĐĨA:<br/>• RAID, hoặc<br/>• persistent disk trên cloud (REPLICATE ở mức disk)")]
+  dk --> r["MẤT HẲN node Logstash vẫn KHÔNG mất message đã tới node đó"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r good

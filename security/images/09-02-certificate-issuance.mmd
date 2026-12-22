@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant M as MARIO ROSSI
+  participant CA as CA (Certifying Authority)
+  Note over M: ① Tự sinh cặp key:<br/>🔐 private key (GIỮ LẠI)<br/>🔓 public key
+  Note over CA: 🔐 CA private key<br/>🔓 CA public key (phát rộng rãi)
+  M->>CA: ② Gửi: thông tin định danh (tên, tổ chức,<br/>địa chỉ, quốc gia) + 🔓 public key
+  Note over CA: ③ CA XÁC MINH thông tin<br/>④ Tạo tài liệu certificate:<br/>định danh + thời hạn + public key<br/>⑤ hash(tài liệu) ⇒ mã hóa bằng<br/>🔐 CA private key ⇒ chữ ký CA
+  CA->>M: 📜 CERTIFICATE
+  Note over M: ⑥ Mario cài certificate lên web server / application server

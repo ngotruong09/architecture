@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph TOP[" "]
+    direction LR
+    client["<b>CLIENT</b><br/>(Hadoop client library)"]
+    master["<b>MASTER NODE</b><br/>trong BỘ NHỚ:<br/>• cấu trúc thư mục<br/>• file → các chunk → data node"]
+    client -->|"(1) hỏi: ghi file ở đâu?"| master
+    master -->|"(2) danh sách DATA NODE"| client
+  end
+  w["<b>(3) ghi TRỰC TIẾP với data node (không qua master nữa)</b><br/>client library CHIA file thành chunk"]
+  TOP --> w
+  d1["DATA NODE 1"]
+  d2["DATA NODE 2"]
+  d3["DATA NODE 3"]
+  w -->|"chunk 1"| d1
+  w -->|"chunk 2<br/>(#quot;mango, orange…#quot;)"| d2
+  w -->|"chunk 3<br/>(#quot;banana, pineapple…#quot;)"| d3
+  r1["DATA NODE 3"]
+  r2["DATA NODE 1"]
+  r3["DATA NODE 2"]
+  d1 -->|"replicate"| r1
+  d2 -->|"replicate"| r2
+  d3 -->|"replicate"| r3
+  subgraph RES["Kết quả:"]
+    direction LR
+    k1["DATA NODE 1: chunk 1, chunk 2(R)"] ~~~ k2["DATA NODE 2: chunk 2, chunk 3(R)"] ~~~ k3["DATA NODE 3: chunk 3, chunk 1(R)"]
+  end
+  r2 ~~~ RES

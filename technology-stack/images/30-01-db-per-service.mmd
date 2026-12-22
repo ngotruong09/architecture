@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph BEFORE["TRƯỚC: 1 database node cho 3 service"]
+    direction TB
+    a1["Catalog"] & a2["Order"] & a3["Inventory"] --> db[("1 DB NODE")]
+    db -.- an["◄── gánh TOÀN BỘ tải"]
+  end
+  subgraph AFTER["SAU: mỗi service một database node RIÊNG"]
+    direction TB
+    b1["Catalog"] --> d1[("Catalog<br/>DB node")]
+    b2["Order"] --> d2[("Order<br/>DB node")]
+    b3["Inventory"] --> d3[("Inventory<br/>DB node")]
+    d3 -.- bn["◄── mỗi node ~ 1/3 tải"]
+  end
+  BEFORE ~~~ AFTER
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class db bad
+  class d1,d2,d3 good
+  class an,bn note

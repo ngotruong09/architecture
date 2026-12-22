@@ -1,0 +1,5 @@
+flowchart LR
+  a["Thread A"] & b["Thread B"] & c["Thread C"] & d["Thread D"] --> lk["🔒 LOCK"] --> s["Serial portion<br/>(chỉ 1 thread mỗi lúc)"]
+  n["▲ CONTENTION"] -.- lk
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class lk,n bad

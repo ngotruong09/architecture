@@ -1,0 +1,7 @@
+flowchart LR
+  wt["Web tier"]
+  wt --> s1["Service #35;1"] & s2["Service #35;2"] & s3["Service #35;3"]
+  s1 & s2 & s3 --> db[("Database")]
+  s1 & s2 & s3 --> cache[("Shared Cache<br/>← dữ liệu đọc nhiều, ít sửa")]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class cache good

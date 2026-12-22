@@ -27,23 +27,9 @@ Có **2 yếu tố ảnh hưởng đến concurrency** (xem [19-universal-scalab
 
 ### Kiến trúc bộ nhớ
 
-```
-┌─────────────────────┐           ┌─────────────────────┐
-│       CPU 1         │           │       CPU 2         │
-│     Thread T1       │           │     Thread T2       │
-│ ┌─────────────────┐ │           │ ┌─────────────────┐ │
-│ │ Registers       │ │           │ │ Registers       │ │
-│ │ L1 cache 0,5 ns │ │           │ │ L1 cache 0,5 ns │ │
-│ │ L2 cache   7 ns │ │           │ │ L2 cache   7 ns │ │
-│ │  [ data copy ]  │ │           │ │  [ data copy ]  │ │  ◀── BẢN SAO RIÊNG
-│ └─────────────────┘ │           │ └─────────────────┘ │
-└──────────┬──────────┘           └──────────┬──────────┘
-           └───────────────┬─────────────────┘
-                  ┌────────▼────────┐
-                  │  MAIN MEMORY    │  100 ns
-                  │  [ shared data ]│  ◀── BẢN GỐC
-                  └─────────────────┘
-```
+![Cache riêng từng CPU và main memory dùng chung](images/27-01-cpu-caches-copies.png)
+
+<sub>Nguồn Mermaid: [images/27-01-cpu-caches-copies.mmd](images/27-01-cpu-caches-copies.mmd)</sub>
 
 - Dữ liệu nằm trong **main memory**, và có **2 thread** chạy trên **2 CPU khác nhau**.
 - Khi làm việc với dữ liệu này, **mỗi thread nạp dữ liệu vào cache riêng của nó**.
@@ -102,16 +88,9 @@ synchronized boolean isStop() { return stop; }
 
 ### Cơ chế Coherence
 
-```
-CPU 2 (T2) sửa biến trong synchronized block
-       │
-       ├──▶ Thay đổi được ĐẨY XUỐNG main memory (không chỉ nằm trong cache CPU 2)
-       │
-       └──▶ Cache của biến đó ở CPU 1 bị đánh dấu DIRTY (bẩn)
-                    │
-                    ▼
-CPU 1 (T1) muốn đọc biến → cache đã dirty → BẮT BUỘC đọc lại từ MAIN MEMORY
-```
+![synchronized đẩy thay đổi xuống main memory](images/27-02-synchronized-visibility.png)
+
+<sub>Nguồn Mermaid: [images/27-02-synchronized-visibility.mmd](images/27-02-synchronized-visibility.mmd)</sub>
 
 > 🔑 **Coherence** là khi một **shared variable** được bảo vệ bởi `synchronized` **bị sửa**, thì **thay đổi ở một CPU** khiến **cache của biến đó ở CPU kia bị đánh dấu dirty**, và **CPU kia buộc phải đọc lại giá trị từ main memory**.
 
@@ -182,28 +161,8 @@ boolean isStop() { return stop; }
 
 ## Tóm tắt
 
-```
-Coherence Delays
-│
-├── Gắn với: SHARED DATA giữa nhiều thread chạy trên nhiều CPU
-│     Mỗi CPU có cache riêng (L1/L2/registers) → mỗi CPU có BẢN SAO riêng
-│
-├── Không synchronized / volatile:
-│     → Thay đổi ở CPU này KHÔNG đảm bảo hiển thị ở CPU kia
-│     → vd: cờ "stop" → thread kia có thể không bao giờ dừng → SAI nghiêm trọng
-│
-├── synchronized = LOCKING + VISIBILITY
-│     → Sửa ở CPU 2 → đẩy xuống main memory → cache CPU 1 bị DIRTY → đọc lại từ RAM
-│     → Chi phí: lock + coherence (RAM 100 ns vs L2 7 ns, ~14–15× chậm hơn)
-│
-├── volatile = CHỈ VISIBILITY
-│     → Bỏ được chi phí locking/synchronization
-│     → VẪN còn chi phí coherence (đọc từ main memory)
-│
-└── Giảm coherence delay:
-      ├── Giảm chia sẻ dữ liệu giữa các thread
-      └── Giảm tần suất sửa/đọc shared variable
-      (Bắt buộc thì chấp nhận; tiết kiệm được thì tiết kiệm)
-```
+![Tóm tắt Coherence Delays](images/27-03-coherence-delays-summary.png)
+
+<sub>Nguồn Mermaid: [images/27-03-coherence-delays-summary.mmd](images/27-03-coherence-delays-summary.mmd)</sub>
 
 > 💡 **Ý chính:** **Coherence** xuất hiện khi **nhiều thread trên nhiều CPU dùng chung dữ liệu**. Vì **mỗi CPU có cache riêng**, muốn các thread **thấy giá trị nhất quán** thì phải **buộc đọc/ghi qua main memory**, và cách này **chậm hơn khoảng 14–15 lần** so với cache. **`synchronized`** cho **cả locking lẫn visibility** (đắt nhất). **`volatile`** **chỉ cho visibility** (bỏ được chi phí lock, nhưng **vẫn còn chi phí coherence**). Không loại bỏ được hoàn toàn coherence delay, nhưng có thể **giảm bằng cách ít chia sẻ dữ liệu** và **ít sửa/đọc shared variable**.

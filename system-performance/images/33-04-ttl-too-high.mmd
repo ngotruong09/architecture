@@ -1,0 +1,13 @@
+flowchart TB
+  t["TTL = 1 giờ, nhưng dữ liệu ở nguồn giờ thay đổi MỖI 5 PHÚT"]
+  subgraph SRC["Nguồn: 0' → 60'"]
+    direction LR
+    v1["0'<br/>v1"] --> v2["5'<br/>v2"] --> v3["10'<br/>v3"] --> v4["v4"] --> vd["..."] --> v12["60'<br/>v12"]
+  end
+  subgraph CA["Cache: 0' → 60'"]
+    c["══════════ giữ giá trị cũ suốt 1 giờ ══════════"]
+  end
+  n["▲ dữ liệu trong cache STALE khoảng 55 phút"]
+  t ~~~ SRC ~~~ CA ~~~ n
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c,n bad

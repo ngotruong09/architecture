@@ -1,0 +1,37 @@
+flowchart TB
+  cust(["Khách hàng toàn cầu"])
+  r53["Route 53 (DNS)"]
+  cf["CloudFront (CDN: ảnh, video)"]
+  inet["Internet"]
+  cust --> r53 & cf & inet
+  subgraph VPC["VPC (virtual network)"]
+    direction TB
+    elb["Elastic Load Balancer (managed)"]
+    web["Web App [EC2]<br/>(hoặc Elastic Beanstalk: PaaS)"]
+    apigw["Amazon API Gateway<br/>(gateway cho microservices)"]
+    order["Order Svc [EC2]"]
+    cat["Catalog Svc [EC2]"]
+    inv["Inventory Svc [EC2]"]
+    lam["(Lambda: serverless)"]
+    sqs["Amazon SQS (queue)"]
+    sqsn["..."]
+    rds[("Amazon RDS<br/>(relational,<br/>managed backup,<br/>read replicas)")]
+    ec[("ElastiCache<br/>(cache)")]
+    ddb[("DynamoDB (NoSQL)")]
+    sns["Amazon SNS (email / thông báo)"]
+    s3[("Amazon S3 (backup, content, file lớn)")]
+    elb --> web --> apigw
+    apigw --> order & cat & inv & lam
+    order --> sqs --> sqsn
+    order --> rds
+    cat --> ec
+    inv --> ddb
+    rds ~~~ sns
+    ddb ~~~ s3
+  end
+  r53 --> VPC
+  cf --> VPC
+  cw["Logging & Monitoring (CloudWatch) — tự động cho managed services, gắn thêm cho EC2"]
+  VPC ~~~ cw
+  classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#222,stroke-dasharray: 4 3
+  class cw note

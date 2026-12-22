@@ -18,13 +18,9 @@ Hệ thống có **rất nhiều loại thành phần**:
 | **Message queue** | Hàng đợi message |
 | **Databases** | Cơ sở dữ liệu của các service |
 
-```
-   Users ──► [LB Web] ──► Web App ──► [LB Services] ──┬──► Catalog Svc ──► [Catalog DB]
-                                                      ├──► Order Svc   ──► [Order DB]
-                                                      ├──► ...
-                                                      │
-                                       [Cache]   [Message Queue]
-```
+![Kiến trúc hệ thống với LB, service, DB, cache, queue](images/12-01-ecommerce-architecture.png)
+
+<sub>Nguồn Mermaid: [images/12-01-ecommerce-architecture.mmd](images/12-01-ecommerce-architecture.mmd)</sub>
 
 👉 Muốn hệ thống **highly available**, phải **chuẩn bị redundancy cho TẤT CẢ các thành phần**.
 
@@ -42,12 +38,9 @@ Hệ thống có **rất nhiều loại thành phần**:
   - **Một số chức năng khác** vẫn chạy được.
   - Nhưng **không hiển thị được sản phẩm** cho khách hàng.
 
-```
-   Web App ──► Catalog Svc ──► [Catalog DB] ✘ SẬP
-                   ✘ không hiển thị được sản phẩm
-   Web App ──► Order Svc   ──► [Order DB] ✔  (vẫn chạy được một số chức năng)
-   ⇒ Hệ thống hoạt động MỘT PHẦN ⇒ business bị ảnh hưởng
-```
+![Catalog DB sập làm hệ thống hoạt động một phần](images/12-02-catalog-db-failure.png)
+
+<sub>Nguồn Mermaid: [images/12-02-catalog-db-failure.mmd](images/12-02-catalog-db-failure.mmd)</sub>
 
 ### Mức ảnh hưởng
 

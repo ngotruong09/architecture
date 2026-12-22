@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph NG["NGINX (bài 08)"]
+    direction TB
+    a["• Single thread<br/>• Event-driven<br/>• Asynchronous I/O<br/>• Không context switching, tiết kiệm RAM"]
+  end
+  subgraph NJ["NODE.JS"]
+    direction TB
+    b["• Single thread (JavaScript engine)<br/>• Event-driven<br/>• Asynchronous I/O<br/>• Không context switching, tiết kiệm RAM"]
+    c["+ THÊM: thực thi BẤT ĐỒNG BỘ<br/>(asynchronous callbacks của JavaScript)"]
+    b ~~~ c
+  end
+  NG ~~~ NJ
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class c good

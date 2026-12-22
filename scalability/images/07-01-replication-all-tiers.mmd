@@ -1,0 +1,20 @@
+flowchart LR
+  b["Browser"]
+  subgraph wt[" "]
+    direction TB
+    w1["Web App #35;1"]
+    w2["Web App #35;2"]
+    w3["Web App #35;3"]
+  end
+  subgraph st[" "]
+    direction TB
+    s1["Service #35;1"]
+    s2["Service #35;2"]
+    s3["Service #35;3"]
+  end
+  subgraph dt["(same data)"]
+    direction TB
+    d1[("DB #35;1")]
+    d2[("DB #35;2")]
+  end
+  b --> wt --> st --> dt

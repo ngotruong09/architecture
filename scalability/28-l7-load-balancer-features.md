@@ -19,10 +19,9 @@ Bài này bàn về **4 đặc điểm** của L7 load balancer:
 - Khi LB phục vụ một request, **luôn có hai kết nối cùng hoạt động**.
 - 👉 L7 LB **đóng vai trò reverse proxy** ở giữa.
 
-```
-   Client ══ TCP conn #1 ══► [ L7 Load Balancer ] ══ TCP conn #2 ══► Backend
-                              (reverse proxy)
-```
+![L7 LB dùng hai kết nối TCP](images/28-01-l7-two-tcp-connections.png)
+
+<sub>Nguồn Mermaid: [images/28-01-l7-two-tcp-connections.mmd](images/28-01-l7-two-tcp-connections.mmd)</sub>
 
 ### Khác biệt với L4 load balancer
 
@@ -52,12 +51,9 @@ Bài này bàn về **4 đặc điểm** của L7 load balancer:
   - `hotel.com/reserve` → **web application**.
   - Request **lấy hình ảnh** → **content server**.
 
-```
-                                    ┌──► Web Application   (hotel.com/reserve)
-   Client ──► [ L7 LB: đọc URL ] ───┤
-                                    └──► Content Server    (images.hotel.com/*)
-                                          (static storage)
-```
+![L7 LB route theo URL](images/28-02-l7-url-routing.png)
+
+<sub>Nguồn Mermaid: [images/28-02-l7-url-routing.mmd](images/28-02-l7-url-routing.mmd)</sub>
 
 > Trên slide của giảng viên, URL bị thiếu dấu chấm: lẽ ra phải là `images.hotel.com`.
 
@@ -83,10 +79,9 @@ L7 LB **cũng cân bằng tải** như L4 LB, với các chiến lược:
 - **L7 LB giải mã (terminate) HTTPS** ngay tại LB.
 - Request đi tiếp tới **backend** có thể là **HTTP thường**, nhờ vậy **tiết kiệm latency** (backend không phải tốn chi phí mã hóa và giải mã).
 
-```
-   Client ══ HTTPS (mã hóa) ══► [ L7 LB: SSL termination ] ── HTTP ──► Backend
-                                  giải mã tại đây              (nội bộ, nhanh hơn)
-```
+![SSL termination tại L7 LB](images/28-03-ssl-termination.png)
+
+<sub>Nguồn Mermaid: [images/28-03-ssl-termination.mmd](images/28-03-ssl-termination.mmd)</sub>
 
 > 📝 **Bổ sung, ngoài bài giảng:** SSL termination cũng giúp **tập trung quản lý certificate** ở một chỗ. Nếu yêu cầu bảo mật đòi mã hóa cả trong mạng nội bộ, có thể dùng **SSL re-encryption** (LB mã hóa lại khi gửi xuống backend) hoặc **SSL passthrough** (LB không giải mã, nhưng khi đó không làm content-based routing được).
 

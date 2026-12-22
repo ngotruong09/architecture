@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph BEFORE["TRƯỚC:"]
+    direction LR
+    b1["Browser"] --> w1["Web App<br/>(phục vụ CẢ static lẫn dynamic)"]
+  end
+  subgraph AFTER["SAU:"]
+    direction LR
+    b2["Browser"] --> rp["Reverse Proxy"]
+    rp -->|"static (JS/CSS/img/HTML)"| mem["phục vụ từ<br/>Memory (hoặc Disk)"]
+    rp -->|"dynamic"| w2["Web App"] --> sv["Service"] --> db[("DB")]
+  end
+  BEFORE ~~~ AFTER
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class mem good

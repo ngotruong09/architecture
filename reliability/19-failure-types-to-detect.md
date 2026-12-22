@@ -50,13 +50,9 @@ Bài này **phân loại** các **response, hoặc việc không có response**,
 | 4 | **Crash Failure** | ❌ Đột ngột mất | Đang chạy tốt thì **process hoặc máy biến mất** | ✅ |
 | 5 | **Arbitrary Response** | ✅ Có nhưng **cố ý sai** | Server **bị xâm nhập**, trả kết quả **độc hại** | ❌ (chỉ để đầy đủ) |
 
-```
-   Client ──✘──► Server                    ① Response Failure  (không tới được)
-   Client ──►    Server ⏳⏳⏳ (quá tải)     ② Timeout Failure
-   Client ──►    Server ──► 501 (≠ 200)     ③ Incorrect Response
-   Client ◄─OK─  Server ... 💥 biến mất      ④ Crash Failure
-   Client ◄─"kết quả giả"─ Server 😈         ⑤ Arbitrary (Byzantine) – ngoài phạm vi
-```
+![Các loại failure cần phát hiện](images/19-01-failure-types.png)
+
+<sub>Nguồn Mermaid: [images/19-01-failure-types.mmd](images/19-01-failure-types.mmd)</sub>
 
 > 💡 **Ý chính:** Khi phát hiện lỗi, ta tìm **4 loại chính**: **không liên lạc được (response failure)**, **timeout**, **response sai** (ví dụ 501 thay vì 200) và **crash**. Loại thứ 5 là **arbitrary failure** (server bị xâm nhập, cố ý trả sai), **nằm ngoài phạm vi** module.
 

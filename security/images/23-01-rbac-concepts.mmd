@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph U["PHÍA NGƯỜI DÙNG"]
+    direction LR
+    uid["User IDs<br/>(alice, bob,<br/>carol, ...)"] -->|"gom vào"| ug["User Groups<br/>(Customers,<br/>Catalog Admins, ...)"]
+  end
+  subgraph R["PHÍA TÀI NGUYÊN"]
+    direction LR
+    perm["Permissions<br/>(xem catalog,<br/>sửa sản phẩm, ...)"] -->|"gom vào"| role["Roles<br/>(CatalogViewer,<br/>ProductEditor, ...)"]
+    res["Resources<br/>(service functions,<br/>APIs)"]
+  end
+  U ~~~ R

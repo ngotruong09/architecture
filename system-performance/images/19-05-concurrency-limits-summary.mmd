@@ -1,0 +1,12 @@
+flowchart LR
+  root["<b>Giới hạn Concurrency</b>"]
+  q["1. <b>QUEUING</b>"]
+  c["2. <b>COHERENCE</b>"]
+  u["<b>Universal Scalability Law</b> = Queuing + Coherence<br/>C(N) = N / (1 + α(N−1) + βN(N−1))<br/>→ Muốn highly concurrent: giảm CẢ queuing LẪN coherence"]
+  root --> q & c & u
+  q --> q1["Do: serial portion (lock, synchronized) → thread xếp hàng chờ"] & q2["Định luật: Amdahl's Law"] & q3["Đồ thị: nằm ngang, KHÔNG đi xuống"]
+  c --> c1["Do: biến dùng chung (vd: volatile) phải đồng bộ giữa L1/L2 cache<br/>của nhiều processor → sửa 1 nơi, refresh ở mọi nơi"] & c2["Cao khi: nhiều shared variable + sửa thường xuyên"] & c3["Đồ thị: ĐI XUỐNG khi tăng thread/processor/user 🔴"]
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class q3 warn
+  class c3 bad

@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph soa["SOA"]
+    direction LR
+    o["Order"] & i["Invent"] & s["Ship"] --> db[("1 RDBMS (1 máy)<br/>(truy cập chéo schema)")]
+  end
+  subgraph ms["MICROSERVICES"]
+    direction LR
+    o2["Order"] --> d1[("Order DB")]
+    i2["Inventory"] --> d2[("Inventory DB")]
+    s2["Shipment"] --> d3[("Shipment DB")]
+    s2 -.->|"(Shipment cần order data → gọi Order service)"| o2
+  end
+  soa ~~~ ms
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class db bad
+  class d1,d2,d3 good

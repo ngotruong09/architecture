@@ -1,0 +1,16 @@
+flowchart LR
+  req["Requests<br/>(không routing)"]
+  subgraph I1["Web App Instance 1"]
+    c1["In-memory cache<br/>[A][B][C]"]
+  end
+  subgraph I2["Web App Instance 2"]
+    c2["In-memory cache<br/>[A][B][D] ← TRÙNG A, B"]
+  end
+  subgraph I3["Web App Instance 3"]
+    c3["[A][C][D] ← TRÙNG A,C,D"]
+  end
+  req --> I1 & I2 & I3
+  sv["Services"]
+  I1 & I2 & I3 --> sv
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class c2,c3 warn

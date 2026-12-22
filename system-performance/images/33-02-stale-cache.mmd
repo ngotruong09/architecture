@@ -1,0 +1,8 @@
+flowchart TB
+  s1["<b>1. Lấy dữ liệu từ DB → cache:</b><br/>DB: price = 100 &nbsp;&nbsp; Cache: price = 100 ✅"]
+  s2["<b>2. DB được cập nhật:</b><br/>DB: price = 120 &nbsp;&nbsp; Cache: price = 100 ❌ STALE<br/>→ Cache KHÔNG NHẤT QUÁN với DB"]
+  s1 --> s2
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class s1 good
+  class s2 bad

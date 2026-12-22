@@ -21,31 +21,18 @@
 
 ### ❌ Phương án 1: Đặt trên từng instance Web Application
 
-```
-                              ┌────────────────┐
-                         ┌───►│ Web App #1 📜🔐 │
-  Client ══HTTPS══► LB ──┼───►│ Web App #2 📜🔐 │
-                         ├───►│ Web App #3 📜🔐 │
-                         │    │     ...        │
-                         └───►│ Web App #100📜🔐│
-                              └────────────────┘
-        ⚠️ Scale-out lên HÀNG TRĂM instance ⇒ quản lý cert/key trên TỪNG máy = quá tải
-```
+![Cert trên từng instance](images/12-01-cert-on-every-instance.png)
+
+<sub>Nguồn Mermaid: [images/12-01-cert-on-every-instance.mmd](images/12-01-cert-on-every-instance.mmd)</sub>
 
 - Có thể đặt certificate và key lên **web application**.
 - Nhưng khi **scale out**, có thể có **hàng trăm instance**, và việc quản lý trở nên **quá nặng nề**.
 
 ### ✅ Phương án 2: Đặt trên **Load Balancer bên ngoài** (cách thường làm)
 
-```
-   INTERNET                    │                 INTRANET (sau firewall)
-                               │
-  Client ══════ HTTPS ════════►│ 📜🔐 EXTERNAL LB ──── HTTP ────► Web App #1
-          (TLS, mã hóa)        │   ▲                ──── HTTP ────► Web App #2
-                               │   │                ──── HTTP ────► Web App #N
-                               │   TLS TERMINATION       (không mã hóa, nhanh hơn)
-                               │   (kết thúc TLS tại đây)
-```
+![TLS termination tại load balancer](images/12-02-tls-termination-at-lb.png)
+
+<sub>Nguồn Mermaid: [images/12-02-tls-termination-at-lb.mmd](images/12-02-tls-termination-at-lb.mmd)</sub>
 
 - **Load Balancer bên ngoài** là thành phần **hướng ra Internet** và là **proxy** đứng trước web application.
 - Đặt certificate và private key **tại LB** là **chỗ thuận tiện hơn nhiều**: chỉ quản lý ở **một nơi** (hoặc vài nơi).
@@ -66,10 +53,9 @@
   - Việc quản lý **phức tạp hơn một chút**, vì có **rất nhiều service** cần chăm sóc.
 - Việc này **làm được**, và **trong một số trường hợp là bắt buộc**.
 
-```
-  Client ══HTTPS══► 📜🔐 LB ══HTTPS══► 📜🔐 Service A ══HTTPS══► 📜🔐 Service B ══HTTPS══► 📜🔐 DB
-                         (TLS ở MỌI chặng – internal certificates trên từng máy)
-```
+![TLS ở mọi chặng](images/12-03-end-to-end-tls.png)
+
+<sub>Nguồn Mermaid: [images/12-03-end-to-end-tls.mmd](images/12-03-end-to-end-tls.mmd)</sub>
 
 ---
 

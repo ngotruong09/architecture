@@ -16,14 +16,9 @@ Dữ liệu là **ứng viên để cache** khi nó:
 
 ## 2. Các điểm có thể cache trong hệ thống
 
-```
- ┌─────────────────┐   ┌──────────────────┐   ┌─────────────────┐   ┌──────────┐   ┌──────────┐
- │ Browser / Proxy │──►│  Reverse Proxy   │──►│ Web Application │──►│ Services │──►│ Database │
- │ (static data)   │   │  (static data)   │   │ (session cache, │   │ (object  │   │          │
- │                 │   │                  │   │  global data)   │   │  cache)  │   │          │
- └─────────────────┘   └──────────────────┘   └─────────────────┘   └──────────┘   └──────────┘
-   client side                                                                       
-```
+![Các tầng có thể đặt cache](images/17-01-cache-layers.png)
+
+<sub>Nguồn Mermaid: [images/17-01-cache-layers.mmd](images/17-01-cache-layers.mmd)</sub>
 
 | Vị trí cache | Cache gì | Giảm tải cho |
 |---|---|---|
@@ -77,13 +72,9 @@ Mỗi tầng cache **chặn request** để nó **không đi tiếp xuống các
 | **Asynchronous processing** (bài trước) | **Tải ghi (write load)** | **Phân tán tải ghi theo thời gian**: queue hấp thụ peak, DB xử lý dần |
 | **Caching** (bài này) | **Tải đọc (read load)** | **Phục vụ đọc từ cache**, không xuống DB |
 
-```
-                       ┌──────────── Database ─────────────┐
-   Caching ──────────► │  giảm READ load                   │
-                       │  → dư năng lực cho WRITE load     │
-   Async processing ─► │  làm phẳng WRITE load theo thời gian│
-                       └───────────────────────────────────┘
-```
+![Caching và async processing giảm tải database](images/17-02-cache-and-async-db-load.png)
+
+<sub>Nguồn Mermaid: [images/17-02-cache-and-async-db-load.mmd](images/17-02-cache-and-async-db-load.mmd)</sub>
 
 > 💡 **Ý chính:**
 > - Cache dữ liệu **đọc nhiều, ít sửa** ở nhiều điểm: **browser/proxy, reverse proxy, web app, service (object cache)**. Mỗi điểm cache **chặn request** để nó không đi xuống tầng sau.

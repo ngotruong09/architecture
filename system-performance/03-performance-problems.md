@@ -76,19 +76,8 @@ Có nhiều lý do, nhưng đều xếp được vào **3 nhóm**:
 
 ## Tóm tắt
 
-```
-Performance Problem = Queue buildup (hàng đợi request bị dồn ứ)
-   │
-   ├── Xảy ra ở đâu?
-   │     ├── Network socket queue
-   │     ├── Database
-   │     ├── IO queue
-   │     └── OS run queue (CPU / threads)
-   │
-   └── Vì sao?
-         ├── 1. Inefficient slow processing  → code/thuật toán chậm
-         ├── 2. Serial resource access       → chỉ 1 thread được truy cập mỗi lúc
-         └── 3. Limited resource capacity    → phần cứng có hạn (đường 2 làn vs 6 làn)
-```
+![Performance problem = queue buildup: ở đâu và vì sao](images/03-01-queue-buildup.png)
+
+<sub>Nguồn Mermaid: [images/03-01-queue-buildup.mmd](images/03-01-queue-buildup.mmd)</sub>
 
 > 💡 **Ý chính:** Mọi vấn đề hiệu năng đều là **một hàng đợi bị dồn ứ ở đâu đó**, giống như **kẹt xe**. Nguyên nhân thuộc 3 nhóm: **xử lý chậm**, **truy cập tuần tự**, và **tài nguyên có hạn**. Việc cần làm là **tìm ra hàng đợi đó để sửa** (với hệ thống đang chạy), hoặc **tránh nó ngay từ khi thiết kế** (với hệ thống mới).

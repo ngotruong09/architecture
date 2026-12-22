@@ -29,25 +29,13 @@
 
 ### Diễn biến
 
-```
-Thời gian ───────────────────────────────────────────────▶
+![Lock ordering deadlock giữa T1 và T2](images/26-01-lock-ordering-deadlock-timeline.png)
 
-T1:  🔒 lock(X) ✅ ────────▶ lock(Y) ⏳ chờ T2 nhả Y...  ∞
-                                │
-                                ✖  DEADLOCK  ✖
-                                │
-T2:  🔒 lock(Y) ✅ ────────▶ lock(X) ⏳ chờ T1 nhả X...  ∞
-```
+<sub>Nguồn Mermaid: [images/26-01-lock-ordering-deadlock-timeline.mmd](images/26-01-lock-ordering-deadlock-timeline.mmd)</sub>
 
-```
-         giữ               muốn
-   T1 ──────────▶ [X] ◀────────── T2
-    │                              │
-    │ muốn                    giữ  │
-    ▼                              ▼
-   [Y] ◀──────────────────────────┘
-        ↻ chờ vòng tròn = DEADLOCK
-```
+![Chờ vòng tròn = deadlock](images/26-02-circular-wait.png)
+
+<sub>Nguồn Mermaid: [images/26-02-circular-wait.mmd](images/26-02-circular-wait.mmd)</sub>
 
 1. **T1 lock X**, và **cùng lúc**, **T2 lock Y**.
 2. **T1 cố lock Y** nhưng **không được**, vì **Y đang bị T2 giữ**.
@@ -57,14 +45,9 @@ T2:  🔒 lock(Y) ✅ ────────▶ lock(X) ⏳ chờ T1 nhả X..
 
 ### Ảnh hưởng đến hiệu năng
 
-```
-Server có 20 threads:
-[T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][T][💀][💀]
-                                                       ▲ 2 thread deadlock
-→ Thực tế chỉ còn 18 thread hoạt động
+![Thread bị deadlock làm giảm số thread hoạt động](images/26-03-deadlocked-threads.png)
 
-Càng nhiều deadlock → càng mất nhiều thread → hiệu năng GIẢM NGHIÊM TRỌNG
-```
+<sub>Nguồn Mermaid: [images/26-03-deadlocked-threads.mmd](images/26-03-deadlocked-threads.mmd)</sub>
 
 - Ví dụ server có **20 thread**, **2 thread bị deadlock**, thì thực tế **chỉ còn 18 thread**.
 - Nếu có **thêm deadlock**, ta **tiếp tục mất thêm thread**, và **hiệu năng giảm nghiêm trọng**.
@@ -82,14 +65,9 @@ Khi chuyển tiền giữa 2 tài khoản, **mỗi thread sắp xếp (sort) cá
 | **T1** | X → Y | **X, Y** | lock(**X**) → lock(**Y**) → chuyển tiền |
 | **T2** | Y → X | **X, Y** | lock(**X**) → lock(**Y**) → chuyển tiền |
 
-```
-Thời gian ───────────────────────────────────────────────▶
+![Global order loại bỏ deadlock](images/26-04-global-order-timeline.png)
 
-T1:  🔒 lock(X) ✅ → 🔒 lock(Y) ✅ → chuyển tiền → 🔓 nhả X, Y
-T2:  lock(X) ⏳ chờ T1 nhả X ................................ → 🔒 lock(X) ✅ → 🔒 lock(Y) ✅ → ...
-
-→ KHÔNG còn deadlock: T2 không giữ Y trong lúc chờ X
-```
+<sub>Nguồn Mermaid: [images/26-04-global-order-timeline.mmd](images/26-04-global-order-timeline.mmd)</sub>
 
 - Nếu **T1 đã lock X** thì **T2 không lock được X**, nên **T2 chờ**.
 - Lần này **T2 không đi lấy lock Y**, vì **theo thứ tự sort, nó phải lấy X trước**.
@@ -120,17 +98,9 @@ void transfer(Account from, Account to, int amount) {
 
 ### Kiến trúc
 
-```
-                        ┌─────────────────────┐
-Users ────────────────▶ │  Gateway Service    │
-                        │  (proxy ở giữa)     │
-                        └──┬───────────▲───┬──┘
-                    ①proxy │      ③gọi │   │ ④proxy
-                           ▼   (qua GW)│   ▼
-                     ┌───────────┐     │ ┌───────────┐
-                     │ Service 1 │─────┘ │ Service 2 │
-                     └───────────┘       └───────────┘
-```
+![Gateway proxy giữa các service](images/26-05-gateway-proxy-calls.png)
+
+<sub>Nguồn Mermaid: [images/26-05-gateway-proxy-calls.mmd](images/26-05-gateway-proxy-calls.mmd)</sub>
 
 - **2 microservice**: **Service 1** và **Service 2**.
 - **Users** gọi **Gateway Service** để đến Service 1 và Service 2. **Gateway đóng vai trò proxy ở giữa**.
@@ -139,11 +109,9 @@ Users ────────────────▶ │  Gateway Service  
 
 ### Luồng xử lý một API của Service 1
 
-```
-User → Gateway → Service 1 → Gateway → Service 2
-                                            │
-User ← Gateway ← Service 1 ← Gateway ←──────┘
-```
+![Đường đi request qua Gateway](images/26-06-request-path-via-gateway.png)
+
+<sub>Nguồn Mermaid: [images/26-06-request-path-via-gateway.mmd](images/26-06-request-path-via-gateway.mmd)</sub>
 
 1. User gọi Service 1, và lời gọi **đi qua Gateway trước**.
 2. Gateway **proxy** lời gọi đến **Service 1**.
@@ -159,12 +127,9 @@ Giả sử **Gateway có thread pool = 10**, tức **chỉ phục vụ được 
 
 #### ✅ Tải thấp: 2 user
 
-```
-Gateway thread pool (10):
-[U1][U2][S1→][S1→][ ][ ][ ][ ][ ][ ]
- ▲ 2 thread cho user  ▲ 2 thread cho lời gọi nội bộ từ Service 1
-→ Dùng 4/10 thread → còn dư → KHÔNG deadlock ✅
-```
+![Gateway pool còn dư thread](images/26-07-gateway-pool-ok.png)
+
+<sub>Nguồn Mermaid: [images/26-07-gateway-pool-ok.mmd](images/26-07-gateway-pool-ok.mmd)</sub>
 
 - **2 request** của user dùng **2 thread**.
 - Service 1 gọi lại Gateway thì cần **thêm 2 thread**, lấy từ **8 thread còn lại**.
@@ -172,16 +137,9 @@ Gateway thread pool (10):
 
 #### ❌ Tải cao: 10 user đồng thời
 
-```
-Gateway thread pool (10):
-[U1][U2][U3][U4][U5][U6][U7][U8][U9][U10]  ← HẾT thread
-  │   │   │   │   │   │   │   │   │   │
-  ▼   ▼   ▼   ▼   ▼   ▼   ▼   ▼   ▼   ▼     (mỗi thread chờ Service 1 trả về)
-Service 1: [10 threads] ── mỗi thread gọi lại Gateway ──▶ ⏳ KHÔNG CÓ THREAD TRỐNG
-                                                             │
-         ◀────────────── chờ nhau vòng tròn ─────────────────┘
-                        💀 DEADLOCK 💀
-```
+![Gateway pool cạn thread gây deadlock](images/26-08-gateway-pool-deadlock.png)
+
+<sub>Nguồn Mermaid: [images/26-08-gateway-pool-deadlock.mmd](images/26-08-gateway-pool-deadlock.mmd)</sub>
 
 1. **10 user** đến **cùng lúc**, và **cả 10 request** được cấp **10 thread** của Gateway. **Hết thread.**
 2. 10 thread này **gọi Service 1**, và Service 1 cũng **cấp 10 thread**.
@@ -203,13 +161,9 @@ Service 1: [10 threads] ── mỗi thread gọi lại Gateway ──▶ ⏳ KH
   - nên **không hoàn thành được transaction**.
 - Các transaction **lơ lửng (limbo)**, **không bao giờ hoàn tất**, và **hệ thống bị deadlock**.
 
-```
-Transaction cần DB-A và DB-B:
-Thread 1: 🔗 DB-A ✅ (giữ) → 🔗 DB-B ⏳ (pool hết)
-Thread 2: 🔗 DB-B ✅ (giữ) → 🔗 DB-A ⏳ (pool hết)
-...
-→ Mỗi thread giữ 1 connection, chờ connection kia → DEADLOCK
-```
+![Deadlock khi giữ connection nhiều DB](images/26-09-multi-db-deadlock.png)
+
+<sub>Nguồn Mermaid: [images/26-09-multi-db-deadlock.mmd](images/26-09-multi-db-deadlock.mmd)</sub>
 
 ## Giải pháp cho Load-Induced Deadlock
 
@@ -222,13 +176,9 @@ Với ví dụ Gateway, có **2 cách**:
 | **1** | **Không đi qua Gateway cho lời gọi nội bộ** | Service 1 **gọi thẳng Service 2**, **không đi vòng qua Gateway** |
 | **2** | **Dành riêng tài nguyên cho lời gọi nội bộ** | **Dự đoán workload** từ các internal service (ở đây là Service 1), và **dành riêng thêm thread hoặc connection** cho các lời gọi nội bộ này |
 
-```
-Giải pháp 1: gọi trực tiếp            Giải pháp 2: tách pool
-Users → Gateway → Service 1           Gateway:
-                     │                  ├── Pool cho User (10 threads)
-                     ▼ (trực tiếp)      └── Pool RIÊNG cho internal call (N threads)
-                  Service 2
-```
+![Giải pháp cho load-induced deadlock](images/26-10-load-deadlock-solutions.png)
+
+<sub>Nguồn Mermaid: [images/26-10-load-deadlock-solutions.mmd](images/26-10-load-deadlock-solutions.mmd)</sub>
 
 ---
 
@@ -245,23 +195,8 @@ Users → Gateway → Service 1           Gateway:
 
 ## Tóm tắt
 
-```
-Deadlocks
-│
-├── Hậu quả: bóp nghẹt hiệu năng HOẶC làm hệ thống đứng hoàn toàn
-│     vd: 20 threads, 2 deadlock → còn 18; càng nhiều deadlock càng mất thread
-│
-├── 1. LOCK ORDERING DEADLOCK
-│     ├── T1: lock X → chờ Y  |  T2: lock Y → chờ X  → chờ vòng tròn
-│     └── Giải pháp: GLOBAL ORDER (sort theo ID, mọi thread lock cùng thứ tự)
-│
-└── 2. LOAD-INDUCED DEADLOCK
-      ├── Gateway (pool 10) ← 10 user chiếm hết → Service 1 gọi lại Gateway → hết thread
-      ├── Nhiều DB: giữ connection DB-A, chờ connection DB-B (pool cạn)
-      ├── CHỈ lộ ra khi TẢI CAO → khó phát hiện
-      └── Giải pháp:
-            ├── Internal call gọi TRỰC TIẾP, không qua Gateway
-            └── Dành riêng thread/connection cho internal call
-```
+![Tóm tắt Deadlocks](images/26-11-deadlocks-summary.png)
+
+<sub>Nguồn Mermaid: [images/26-11-deadlocks-summary.mmd](images/26-11-deadlocks-summary.mmd)</sub>
 
 > 💡 **Ý chính:** Deadlock có thể **bóp nghẹt** hoặc **làm đứng hẳn** hệ thống, vì mỗi deadlock **"nuốt mất" vài thread**. Có **2 loại**. **Lock ordering deadlock** xảy ra khi các thread lấy lock theo thứ tự khác nhau, và được giải quyết bằng **global order** (sort theo ID, mọi thread lấy lock cùng thứ tự). **Load-induced deadlock** **chỉ lộ ra khi tải cao** do cạn thread hoặc connection (ví dụ service gọi nhau vòng qua Gateway), và được giải quyết bằng cách **gọi nội bộ trực tiếp** hoặc **dành riêng tài nguyên cho lời gọi nội bộ**. Trong hệ thống concurrent, **luôn phải ý thức** rằng deadlock có thể xảy ra.

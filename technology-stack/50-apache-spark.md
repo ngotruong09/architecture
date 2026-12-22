@@ -6,22 +6,9 @@
 
 ## 1. Vấn đề của Hadoop MapReduce: 4 lần I/O đĩa
 
-```
-   HADOOP MAPREDUCE
-   ┌──────┐ (1) ĐỌC  ┌──────┐ (2) GHI  ┌──────┐ (3) ĐỌC  ┌────────┐ (4) GHI  ┌──────┐
-   │ ĐĨA  │ ───────► │ MAP  │ ───────► │ ĐĨA  │ ───────► │ REDUCE │ ───────► │ ĐĨA  │
-   │(HDFS)│          │(RAM) │          │(data │          │ (RAM)  │          │(HDFS)│
-   └──────┘          └──────┘          │ node)│          └────────┘          └──────┘
-                                       └──────┘
-                          ══► 4 thao tác I/O ĐĨA
+![I/O đĩa: MapReduce vs Spark](images/50-01-mapreduce-vs-spark-io.png)
 
-   APACHE SPARK
-   ┌──────┐ (1) ĐỌC  ┌──────┐   giữ KẾT QUẢ trong BỘ NHỚ   ┌────────┐ (2) GHI  ┌──────┐
-   │ ĐĨA  │ ───────► │ MAP  │ ════════════════════════════►│ REDUCE │ ───────► │ ĐĨA  │
-   │(HDFS)│          │(RAM) │   (shuffle cấu trúc bộ nhớ)  │ (RAM)  │          │(HDFS)│
-   └──────┘          └──────┘                               └────────┘          └──────┘
-                          ══► chỉ 2 thao tác I/O ĐĨA (đầu vào + đầu ra)
-```
+<sub>Nguồn Mermaid: [images/50-01-mapreduce-vs-spark-io.mmd](images/50-01-mapreduce-vs-spark-io.mmd)</sub>
 
 ### Cách MapReduce chạy trên cluster Hadoop
 
@@ -67,14 +54,9 @@
 
 ## 4. DAG: đồ thị có hướng không chu trình của nhiều phép toán
 
-```
-   HADOOP MAPREDUCE:   MAP ──► REDUCE          (chỉ mô hình hóa được đúng "map rồi reduce")
+![MapReduce vs DAG của Spark](images/50-02-mapreduce-vs-spark-dag.png)
 
-   APACHE SPARK (DAG):
-        đọc logs ──► filter(Exception) ──► map(tên exception) ──┐
-                                                                ├──► join ──► groupBy ──► count ──► ghi
-        đọc bảng app ──► map(app_id, team) ─────────────────────┘
-```
+<sub>Nguồn Mermaid: [images/50-02-mapreduce-vs-spark-dag.mmd](images/50-02-mapreduce-vs-spark-dag.mmd)</sub>
 
 - **Hadoop** chỉ **mô hình hóa được map rồi reduce**.
 - **Spark** cho phép **đồ thị có hướng không chu trình (DAG)** gồm **nhiều phép toán**. Ta **tạo các đồ thị này** và **Spark chạy đồ thị** cho ta. Đây là **một tiện lợi khác** của Spark.
@@ -102,17 +84,9 @@
 
 ### Spark: thư viện do chính Spark cung cấp
 
-```
-                     ┌──────────────────────────────────────────────────┐
-                     │                  APACHE SPARK                    │
-                     ├────────────┬────────────┬────────────┬───────────┤
-                     │ Spark SQL  │  MLlib     │  GraphX    │ Streaming │
-                     │ (SQL→DAG)  │ (machine   │ (xử lý đồ  │ (micro-   │
-                     │            │  learning) │  thị)      │  batch)   │
-                     ├────────────┴────────────┴────────────┴───────────┤
-                     │           Spark Core (DAG, tính toán trong RAM)  │
-                     └──────────────────────────────────────────────────┘
-```
+![Các thành phần Apache Spark](images/50-03-spark-stack.png)
+
+<sub>Nguồn Mermaid: [images/50-03-spark-stack.mmd](images/50-03-spark-stack.mmd)</sub>
 
 - Khác biệt: ở Spark, **mọi thư viện này do chính Spark cung cấp**:
 
@@ -127,12 +101,9 @@
 
 ## 6. Spark Streaming: micro-batch
 
-```
-   KAFKA ──► [batch 1: các record trong một cửa sổ thời gian nhỏ] ──► chạy DAG ("MapReduce") ──► ghi kết quả
-         ──► [batch 2] ──► chạy DAG ──► ghi kết quả
-         ──► [batch 3] ──► chạy DAG ──► ghi kết quả
-         ...                              (khá nhanh, nhưng micro-batch có OVERHEAD)
-```
+![Spark Streaming micro-batch](images/50-04-spark-streaming-micro-batch.png)
+
+<sub>Nguồn Mermaid: [images/50-04-spark-streaming-micro-batch.mmd](images/50-04-spark-streaming-micro-batch.mmd)</sub>
 
 - Vd ta quyết định **xử lý input streaming** đang **đổ vào Kafka**.
 - Spark **đọc từ Kafka** và **tạo các micro-batch**:

@@ -20,28 +20,9 @@
 
 ## 2. Tổng quan kiến trúc
 
-```
-                      ┌──────────────────────── CLIENT ──────────────────────────┐
-                      │  cache TABLET METADATA (index dạng B-tree) trong bộ nhớ  │
-                      └───────┬───────────────────────────────────────┬──────────┘
-          (CHỈ 1 LẦN: lấy     │                                       │ đọc / ghi TRỰC TIẾP
-           tablet metadata)   │                                       │
-                              ▼                                       ▼
-   ┌──────────────┐    ┌──────────────┐          ┌──────────────┬──────────────┬──────────────┐
-   │ LOCK SERVER  │◄───│    MASTER    │─ gán ──► │TABLET SERVER │TABLET SERVER │TABLET SERVER │
-   │  (Chubby)    │    │ - node còn   │  tablet  │ tablet trong │ tablet trong │ tablet trong │
-   │ mỗi tablet   │    │   sống?      │          │ BỘ NHỚ       │ BỘ NHỚ       │ BỘ NHỚ       │
-   │ server giữ   │◄───┤ - gán tablet │          │ (1 bản duy   │              │              │
-   │ 1 LOCK       │ giữ lock (gửi message định kỳ)│  nhất)       │              │              │
-   └──────────────┘    └──────────────┘          └──────┬───────┴──────┬───────┴──────┬───────┘
-                                                        │ load SSTable / ghi log / flush
-                                                        ▼              ▼              ▼
-                                    ┌────────────────────────────────────────────────────────┐
-                                    │      GOOGLE FILE SYSTEM (GFS): lưu trữ BỀN, TIN CẬY   │
-                                    │  SSTable (file lớn) + WRITE-AHEAD LOG, REPLICATE trên  │
-                                    │  nhiều node (petabyte / exabyte)                       │
-                                    └────────────────────────────────────────────────────────┘
-```
+![Kiến trúc Bigtable: client, master, lock server, tablet server, GFS](images/35-01-bigtable-architecture.png)
+
+<sub>Nguồn Mermaid: [images/35-01-bigtable-architecture.mmd](images/35-01-bigtable-architecture.mmd)</sub>
 
 ---
 
@@ -74,11 +55,9 @@
 
 ### Đường ĐỌC
 
-```
-   Client ──đọc──► Tablet server
-                    ├── tablet ĐÃ có trong bộ nhớ ──► phục vụ TỪ BỘ NHỚ (nhanh)
-                    └── tablet CHƯA có trong bộ nhớ ──► nạp từ GFS trước ──► rồi phục vụ client
-```
+![Luồng đọc tablet server](images/35-02-tablet-read-path.png)
+
+<sub>Nguồn Mermaid: [images/35-02-tablet-read-path.mmd](images/35-02-tablet-read-path.mmd)</sub>
 
 - **Mọi thao tác đọc** của client **tới tablet server**, nơi **dữ liệu đã có sẵn trong bộ nhớ**, nên **dữ liệu được phục vụ từ bộ nhớ**.
 - **Nếu tablet chưa có trong bộ nhớ**, tablet **được nạp từ GFS trước**, **rồi mới phục vụ** client.
@@ -87,18 +66,9 @@
 
 ### Đường GHI
 
-```
-   Client ──ghi──► Tablet server
-                    │ (1) ghi vào WRITE-AHEAD LOG trên GFS
-                    │     • log lưu TIN CẬY trên GFS
-                    │     • file handle LUÔN MỞ sẵn ở tablet server
-                    │     • GHI TUẦN TỰ (sequential) → xong "trong chớp mắt"
-                    │ (2) ghi nội dung vào BỘ NHỚ
-                    ▼
-                  trả kết quả cho client
+![Luồng ghi: write-ahead log rồi bộ nhớ](images/35-03-tablet-write-path.png)
 
-   Độ trễ ghi ≈ độ trễ ghi write-ahead log (rất nhỏ)
-```
+<sub>Nguồn Mermaid: [images/35-03-tablet-write-path.mmd](images/35-03-tablet-write-path.mmd)</sub>
 
 1. **Bước đầu tiên**: mọi thay đổi **được ghi trước vào một log** (redo log).
    - File log này được **lưu tin cậy trên GFS**, và **handle của nó luôn mở** ở tablet server.
@@ -125,17 +95,9 @@
 
 ### Trả lời: nhờ write-ahead log trên GFS
 
-```
-   Tablet server A CHẾT
-          │
-          ▼
-   Khởi động tablet server B
-          │ (1) đọc TABLET GỐC từ GFS
-          │ (2) đọc các THAY ĐỔI trong WRITE-AHEAD LOG (cũng trên GFS)
-          │ (3) ÁP DỤNG thay đổi vào tablet trong bộ nhớ
-          ▼
-   Dữ liệu khôi phục đầy đủ, không mất ghi
-```
+![Khôi phục khi tablet server chết](images/35-04-tablet-server-recovery.png)
+
+<sub>Nguồn Mermaid: [images/35-04-tablet-server-recovery.mmd](images/35-04-tablet-server-recovery.mmd)</sub>
 
 - Chính vì lý do đó ta **ghi trước dữ liệu vào write-ahead log**, vốn **lưu tin cậy trên GFS**.
 - Nếu **tablet server này hỏng** và phải **khởi động tablet server khác**, thì tablet server mới sẽ:
@@ -166,16 +128,9 @@
 
 ## 7. Một bản trong bộ nhớ → KHÔNG xung đột ghi → NHẤT QUÁN MẠNH
 
-```
-                       TẦNG BỘ NHỚ                    TẦNG LƯU TRỮ BỀN (GFS)
-   Tablet "com.a…com.h" ──► CHỈ 1 tablet server ──►  NHIỀU bản sao (replicated)
-                            (1 bản duy nhất,
-                             mọi ghi vào ĐÂY)
+![Mỗi tablet một tablet server, không xung đột ghi](images/35-05-single-tablet-server-no-conflict.png)
 
-   So sánh:
-   Cassandra / Dynamo (peer-to-peer, master-master): NHIỀU chỗ ghi ──► CÓ THỂ xung đột ghi
-   Bigtable: mỗi tablet đúng 1 tablet server     ──► KHÔNG có xung đột ghi
-```
+<sub>Nguồn Mermaid: [images/35-05-single-tablet-server-no-conflict.mmd](images/35-05-single-tablet-server-no-conflict.mmd)</sub>
 
 - Có **một bản dữ liệu duy nhất** cho **đọc và ghi**: **chỉ một tablet server** chịu trách nhiệm **xử lý một phần dữ liệu cụ thể**.
 - Ở **tầng lưu trữ bền**, dữ liệu được **lưu replicate**, **có nhiều bản sao**. Nhưng **trong bộ nhớ chỉ có một bản**.
@@ -233,17 +188,9 @@
 
 ### Làm sao biết một node còn sống? Lock
 
-```
-   Tablet server ──(gửi message ĐỊNH KỲ để giữ lock)──► LOCK SERVER
-                                                         │
-   Master kiểm tra:                                      │
-   • tablet server GIỮ được lock      → còn sống ✓       │
-   • tablet server KHÔNG giữ được lock → coi là CHẾT ✗   │
-     (KỂ CẢ khi master vẫn kết nối được tới nó!)
-          │
-          ▼
-   Master "giết" tablet server đó ──► chuyển dữ liệu (tablet) sang tablet server khác
-```
+![Lock server xác định tablet server còn sống](images/35-06-lock-server-liveness.png)
+
+<sub>Nguồn Mermaid: [images/35-06-lock-server-liveness.mmd](images/35-06-lock-server-liveness.mmd)</sub>
 
 - **Mọi tablet server bắt buộc giữ một lock** trong **lock server**.
 - Nếu **không giữ được lock**, nó **bị coi là đã chết**.
@@ -272,19 +219,9 @@
 
 ### Range query: sorted (Bigtable) vs hash partition (DynamoDB)
 
-```
-   Muốn đọc dữ liệu của hotel.com, hotel1.com, hotel2.com
+![Bigtable vs DynamoDB: dữ liệu liền nhau vs rải rác](images/35-07-bigtable-vs-dynamodb-locality.png)
 
-   BIGTABLE (sắp xếp theo row key):
-   ┌──────────────── 1 tablet / 1 server ────────────────┐
-   │ com.hotel │ com.hotel1 │ com.hotel2 │ ...            │  ◄── NẰM LIỀN NHAU → I/O TỐI THIỂU
-   └─────────────────────────────────────────────────────┘
-
-   DYNAMODB (hash partition):
-   Node 1: com.hotel2 …     Node 2: com.hotel …     Node 3: com.hotel1 …
-            ▲                        ▲                        ▲
-            └─── RẢI RÁC KHẮP NƠI → lấy từ NHIỀU node → I/O TĂNG ───┘
-```
+<sub>Nguồn Mermaid: [images/35-07-bigtable-vs-dynamodb-locality.mmd](images/35-07-bigtable-vs-dynamodb-locality.mmd)</sub>
 
 - Vd muốn **tìm dữ liệu** cho **hotel.com** và **hotel1.com**. Các key lưu ở đây là **com.hotel**, **com.hotel1**, và thêm **com.hotel2**.
 - **Toàn bộ dữ liệu này sẽ nằm liền nhau**.

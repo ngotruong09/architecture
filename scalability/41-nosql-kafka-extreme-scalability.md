@@ -107,18 +107,9 @@ Nhờ **compensating transaction** trong microservices:
 - Nếu dùng message queue như **Kafka**, vốn hỗ trợ **phân vùng ngang các topic theo key**, thì **dữ liệu trong message queue cũng được phân vùng**.
 - 👉 **Message queue cũng scale ngang được.**
 
-```
-                     partition key = order_id
-   ┌──────────────── KAFKA TOPIC "orders" ─────────────────┐
-   │ Partition 0 │ Partition 1 │ Partition 2 │ ... │ Part N│
-   └──────┬──────┴──────┬──────┴──────┬──────┴─────┴───┬───┘
-          ▼             ▼             ▼                ▼
-   ┌──────────── NoSQL cluster (partition theo order_id) ───────┐
-   │  Node 0   │   Node 1   │   Node 2   │   ...   │   Node N   │
-   └────────────────────────────────────────────────────────────┘
-          ▲             ▲             ▲                ▲
-      Service instances (stateless, scale ngang)
-```
+![Kafka và NoSQL cùng partition theo order_id](images/41-02-kafka-nosql-partitioning.png)
+
+<sub>Nguồn Mermaid: [images/41-02-kafka-nosql-partitioning.mmd](images/41-02-kafka-nosql-partitioning.mmd)</sub>
 
 > 📝 **Bổ sung, ngoài bài giảng:** Kafka đảm bảo **thứ tự message trong cùng một partition**. Vì mọi event của cùng một order ID rơi vào **cùng partition**, các event của một order **được xử lý đúng thứ tự**.
 

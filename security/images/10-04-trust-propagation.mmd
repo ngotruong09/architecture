@@ -1,0 +1,6 @@
+flowchart TB
+  r["🔓 Root CA public key (CÀI SẴN, tin tuyệt đối)"] -->|"xác minh"| t["🔓 Tier 2 CA public key (giờ đã tin)"] -->|"xác minh"| w["🔓 Website public key (giờ đã tin)"] --> n["SSL/TLS tiếp tục"]
+  classDef base fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class r base
+  class n good

@@ -6,19 +6,9 @@
 
 ## 1. Lưu cái gì? Hai nhóm thông tin
 
-```
-                      THÔNG TIN NGƯỜI DÙNG
-                               │
-         ┌─────────────────────┴─────────────────────┐
-         ▼                                           ▼
- ① Liên quan Authorization                  ② Thông tin hồ sơ (Profile)
-   (để xác định quyền)                        (thông tin khác về user)
-   • User ID                                  • Thuộc tổ chức nào
-   • Tên người dùng                             (nếu là user doanh nghiệp)
-   • Role (vai trò)                           • Địa chỉ
-   • Group (nhóm) user thuộc về               • Tùy chọn liên lạc
-                                              • ... và nhiều thông tin khác
-```
+![Các loại thông tin người dùng](images/19-01-user-information-types.png)
+
+<sub>Nguồn Mermaid: [images/19-01-user-information-types.mmd](images/19-01-user-information-types.mmd)</sub>
 
 | Nhóm | Dùng để làm gì | Ví dụ |
 |---|---|---|
@@ -44,13 +34,9 @@
 
 ## 2. Lưu ở đâu? Ba lựa chọn
 
-```
-  Đơn giản ◄──────────────────────────────────────────────────► Môi trường doanh nghiệp
-     │                          │                                       │
- ① File storage          ② Database (RDBMS/NoSQL)            ③ Directory Server (LDAP)
-  "có thể, nhưng          ✅ LỰA CHỌN MẶC ĐỊNH                 ✅ khi ở môi trường
-   hiếm khi nên dùng"       của khóa học                         enterprise
-```
+![Các lựa chọn lưu trữ credentials](images/19-02-storage-options-spectrum.png)
+
+<sub>Nguồn Mermaid: [images/19-02-storage-options-spectrum.mmd](images/19-02-storage-options-spectrum.mmd)</sub>
 
 ### 2.1. ① File storage
 
@@ -64,12 +50,9 @@
 
 ### 2.2. ② Database: RDBMS hoặc NoSQL
 
-```
-  Client ──credentials──► Authentication Service ──query──► ┌──────────────┐
-                                 │                          │ RDBMS/NoSQL  │
-                                 ◄──── user info ───────────│  users table │
-                          so sánh, xác thực                 └──────────────┘
-```
+![Xác thực với database](images/19-03-db-authentication.png)
+
+<sub>Nguồn Mermaid: [images/19-03-db-authentication.mmd](images/19-03-db-authentication.mmd)</sub>
 
 - Dùng **RDBMS** hoặc **NoSQL** để lưu thông tin user.
 - **Authentication service** lấy thông tin từ DB rồi xác thực người dùng.
@@ -86,16 +69,9 @@
 
 **LDAP** (Lightweight Directory Access Protocol) là **giao thức** để truy cập dữ liệu trong các directory server lưu dạng cây như vậy.
 
-```
-                        dc=example,dc=com            (tổ chức)
-                       ┌────────┴────────┐
-                 ou=Sales              ou=IT           (phòng ban)
-              ┌─────┴─────┐               │
-          cn=alice     cn=bob         cn=carol        (người dùng)
-          title=...    mail=...       memberOf=cn=Admins,...
+![Cây thư mục LDAP](images/19-04-ldap-dit.png)
 
-  DN của alice:  cn=alice,ou=Sales,dc=example,dc=com
-```
+<sub>Nguồn Mermaid: [images/19-04-ldap-dit.mmd](images/19-04-ldap-dit.mmd)</sub>
 
 #### Ưu điểm kỹ thuật
 
@@ -117,35 +93,18 @@ Hình dung bạn ở một công ty có:
 
 Khi đó, bạn **không muốn mỗi ứng dụng tự mô hình hóa user riêng**. Giải pháp là một **directory server tập trung**:
 
-```
-                   ┌──────────────────────────────┐
-                   │  Directory Server tập trung   │
-                   │  (vd: Windows Active Directory)│
-                   └──────────────┬───────────────┘
-                                  │ LDAP (giao thức chuẩn)
-        ┌──────────────┬──────────┼──────────────┬──────────────┐
-        ▼              ▼          ▼              ▼              ▼
-     App HR       App CRM     App Kế toán    Máy trạm      Máy chủ...
-  (đăng nhập)   (đăng nhập)  (đăng nhập)   (login Windows)
-```
+![Directory server tập trung](images/19-05-central-directory-server.png)
+
+<sub>Nguồn Mermaid: [images/19-05-central-directory-server.mmd](images/19-05-central-directory-server.mmd)</sub>
 
 **Lợi ích:**
 1. **Một nơi duy nhất** xác thực cho **cả ứng dụng lẫn máy tính**. Ví dụ điển hình: **Windows Active Directory**.
 2. **Truy cập qua giao thức chuẩn LDAP**. Nếu sau này muốn **đổi sản phẩm directory server** thì vẫn làm được, **miễn là vẫn truy cập qua LDAP**.
 3. **Hoạt động như CSDL phân tán (distributed database)**:
 
-```
-                ┌───────────────────────────────┐
-                │  Directory Server tổng (view  │
-                │  thống nhất cho cả tổ chức)    │
-                └──────┬─────────┬─────────┬────┘
-                       ▼         ▼         ▼
-                 ┌─────────┐ ┌─────────┐ ┌─────────┐
-                 │ DS phòng│ │ DS phòng│ │ DS phòng│
-                 │ Sales   │ │ IT      │ │ HR      │
-                 └─────────┘ └─────────┘ └─────────┘
-            Mỗi phòng ban tự quản lý directory server của mình
-```
+![Directory server phân tán theo phòng ban](images/19-06-federated-directory.png)
+
+<sub>Nguồn Mermaid: [images/19-06-federated-directory.mmd](images/19-06-federated-directory.mmd)</sub>
 
 - Dưới một tổ chức có nhiều phòng ban, **mỗi phòng ban có directory server riêng**.
 - Toàn tổ chức vẫn thấy **một bức tranh thống nhất** thông qua một directory server.

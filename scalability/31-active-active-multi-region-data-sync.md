@@ -29,20 +29,9 @@ Mỗi data center có:
 
 👉 Đây là **cấu hình điển hình đã học** ở [bài 12](12-database-replication-configurations.md), dùng **trong một region** hoặc **giữa nhiều zone trong một region**. **Không có gì mới.**
 
-```
-  ┌──────────── North America DC ────────────┐         ┌───────────── APAC DC ───────────────┐
-  │ Web App → Services                        │         │ Web App → Services                  │
-  │                ▼                          │         │                ▼                    │
-  │          ┌──────────┐  sync  ┌────────┐   │ MASTER– │          ┌──────────┐  sync ┌──────┐ │
-  │          │  MASTER  │──────► │ Backup │   │ MASTER  │          │  MASTER  │─────► │Backup│ │
-  │          └────┬─────┘        └────────┘   │◄═══════►│          └────┬─────┘       └──────┘ │
-  │          async│                           │  ASYNC  │          async│                      │
-  │        ┌──────┴──────┐                    │         │        ┌──────┴──────┐               │
-  │     Read Rep.   Read Rep.                 │         │     Read Rep.   Read Rep.            │
-  └───────────────────────────────────────────┘         └─────────────────────────────────────┘
-          ▲                                                           ▲
-     Users North America                                          Users APAC
-```
+![Active-active giữa hai data center](images/31-01-active-active-multi-region.png)
+
+<sub>Nguồn Mermaid: [images/31-01-active-active-multi-region.mmd](images/31-01-active-active-multi-region.mmd)</sub>
 
 ---
 

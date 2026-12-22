@@ -1,0 +1,6 @@
+flowchart TB
+  subgraph MC["MONITORING SERVICE CLUSTER (HA)"]
+    direction LR
+    m1["Mon #35;1"] <-->|"heartbeat"| m2["Mon #35;2"] <-->|"heartbeat"| m3["Mon #35;3"]
+  end
+  MC -->|"external monitoring (ping)"| si["Service instances (stateless)"]

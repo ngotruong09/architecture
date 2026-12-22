@@ -1,0 +1,5 @@
+flowchart TB
+  s1["<b>Bước 1: ghép chuỗi</b><br/>userId : password<br/>'alice:secret123'"]
+  s2["<b>Bước 2: mã hóa Base64</b><br/>'YWxpY2U6c2VjcmV0MTIz'"]
+  s3["<b>Bước 3: đặt vào header</b><br/>Authorization: Basic YWxpY2U6c2VjcmV0MTIz<br/>(Basic = scheme;  YWxpY2U6c2VjcmV0MTIz = credentials (Base64))"]
+  s1 --> s2 --> s3

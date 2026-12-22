@@ -1,0 +1,8 @@
+flowchart LR
+  subgraph NODE["Máy (node)"]
+    subgraph CT["Container: Database"]
+      path["/var/lib/data"]
+    end
+  end
+  st[("<b>HỆ THỐNG STORAGE MẠNH (remote)</b><br/>• tự replicate<br/>• tự backup<br/>• nhiều tính năng storage khác")]
+  path -->|"mount"| st

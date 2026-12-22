@@ -1,0 +1,13 @@
+flowchart LR
+  root["<b>Đo lường Performance</b>"]
+  m["4 chỉ số quan trọng"]
+  t["<b>Tail Latency</b>"]
+  root --> m & t
+  m --> m1["<b>Latency</b> → trải nghiệm người dùng → càng thấp càng tốt"]
+  m --> m2["<b>Throughput</b> → số user phục vụ được → càng cao càng tốt (> peak)"]
+  m --> m3["<b>Errors (%)</b> → đúng chức năng? → chỉ chấp nhận timeout, không có lỗi chức năng"]
+  m --> m4["<b>Resource Saturation</b> → capacity dùng đến đâu? → quyết định tăng/giảm capacity"]
+  t --> t1["= latency của nhóm vài % request chậm nhất (phần 'đuôi' phân bố)"]
+  t --> t2["Đo bằng p99, p99.9 (KHÔNG chỉ dùng average)"]
+  t --> t3["Quan trọng với business (cứ 100 user có 1 user chậm)"]
+  t --> t4["Cảnh báo sớm: sinh ra do queuing → tăng workload sẽ càng tệ"]

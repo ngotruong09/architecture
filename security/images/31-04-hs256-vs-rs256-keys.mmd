@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph HS["HS256 (đối xứng)"]
+    direction TB
+    i1["Identity Provider<br/>[SECRET KEY]"] --> a1["[SECRET]<br/>RS 1"]
+    i1 --> a2["[SECRET]<br/>RS 2"]
+    i1 --> a3["[SECRET]<br/>RS 3"]
+    a2 --- w1["⚠️ khóa bí mật bị phân phối<br/>ra nhiều nơi"]
+  end
+  subgraph RS["RS256 (bất đối xứng)"]
+    direction TB
+    i2["Identity Provider<br/>[PRIVATE KEY] 🔒 chỉ IdP giữ"] --> b1["[PUBLIC]<br/>RS 1"]
+    i2 --> b2["[PUBLIC]<br/>RS 2"]
+    i2 --> b3["[PUBLIC]<br/>RS 3"]
+    b2 --- w2["✅ public key phân phối thoải mái"]
+  end
+  HS ~~~ RS
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class w1 warn
+  class w2 good

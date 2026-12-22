@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph SV["Server"]
+    direction LR
+    a["ASCII data"] -->|"nén"| b["binary nén, nhỏ"]
+  end
+  subgraph CL["Client"]
+    direction LR
+    c["giải nén"] --> d["ASCII data"]
+  end
+  b ==>|"mạng"| c

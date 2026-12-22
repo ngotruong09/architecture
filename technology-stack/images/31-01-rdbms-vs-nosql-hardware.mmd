@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph R["RDBMS"]
+    direction TB
+    big["1 MÁY RẤT MẠNH,<br/>RẤT TIN CẬY (đắt)<br/>scale DỌC"]
+    rn["reliability nằm ở PHẦN CỨNG"]
+    big ~~~ rn
+  end
+  subgraph N["NoSQL"]
+    direction TB
+    subgraph NODES[" "]
+      direction LR
+      n1["node"] ~~~ n2["node"] ~~~ n3["node"] ~~~ n4["node"] ~~~ n5["..."]
+    end
+    t["commodity hardware (rẻ), scale NGANG<br/>dữ liệu PHÂN VÙNG trên nhiều node"]
+    nn["reliability nằm ở PHẦN MỀM"]
+    NODES ~~~ t ~~~ nn
+  end
+  R ~~~ N

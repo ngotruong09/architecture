@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as CLIENT
+  participant S as SERVER / SYSTEM
+  Note over C: user nhập<br/>username/password
+  C->>S: ② truyền credentials (qua TLS)
+  Note over S: ③ xác minh credentials<br/>so với ④ credentials<br/>đã lưu (DB, LDAP...)
+  S->>C: cấp token / session
+  Note over C: ⑤ lưu TOKEN an toàn<br/>(cookie? storage?)
+  C->>S: các request sau: gửi kèm token
+  Note over S: ① stateful: nhớ session<br/>stateless: tự kiểm token

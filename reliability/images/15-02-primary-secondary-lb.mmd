@@ -1,0 +1,8 @@
+flowchart LR
+  ec["External Clients"] --> plb["PRIMARY LB<br/>✘ sập"] --> w1["Web App instances"]
+  slb["SECONDARY LB<br/>(tiếp quản)"] --> w2["Web App instances"]
+  plb -.->|"tiếp quản"| slb
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class plb bad
+  class slb good

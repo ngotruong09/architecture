@@ -18,14 +18,9 @@
 
 > **Firewall** là một **bộ lọc (filter)**: một **thành phần mạng** đứng **giữa hệ thống của ta** và **client**.
 
-```
-                          ┌──────────────┐
-  Client 1 ──────────────►│              │──── ✅ được phép ────► ┌──────────────┐
-  Client 2 ──────────────►│   FIREWALL   │                        │  HỆ THỐNG     │
-  😈 Hacker ─────────────►│  (bộ lọc)    │──── ❌ bị chặn          │  CỦA TA       │
-                          │              │                        └──────────────┘
-                          └──────────────┘
-```
+![Firewall lọc lưu lượng](images/13-01-firewall-filter.png)
+
+<sub>Nguồn Mermaid: [images/13-01-firewall-filter.mmd](images/13-01-firewall-filter.mmd)</sub>
 
 Firewall kiểm tra:
 - Request đến từ client có **được phép** không?
@@ -43,16 +38,9 @@ Firewall kiểm tra:
 
 ### Hai chiều giao tiếp
 
-```
-                       ┌───────────────── HỆ THỐNG CỦA TA ─────────────────┐
-   INTERNET            │                                                   │
-                       │                                                   │
-   Client ──INGRESS───►│──► Web App   (giao tiếp ĐI VÀO)                    │
-                       │                                                   │
-   API bên ngoài ◄─────│◄── Service   (giao tiếp ĐI RA – EGRESS)            │
-                       │    (ví dụ gọi cổng thanh toán, API bên thứ 3)      │
-                       └───────────────────────────────────────────────────┘
-```
+![Ingress và egress](images/13-02-ingress-egress.png)
+
+<sub>Nguồn Mermaid: [images/13-02-ingress-egress.mmd](images/13-02-ingress-egress.mmd)</sub>
 
 | Chiều | Tên | Ví dụ |
 |-------|-----|-------|

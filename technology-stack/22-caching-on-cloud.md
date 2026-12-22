@@ -9,16 +9,9 @@
 - **Gì dùng được ở on-premises** thì **cũng dùng được trên cloud**.
 - Có **hai cách** dùng trên cloud:
 
-```
-                         CACHING TRÊN CLOUD
-                                 │
-             ┌───────────────────┴────────────────────┐
-             ▼                                        ▼
-   ① TỰ DEPLOY (IaaS)                       ② DỊCH VỤ FULLY MANAGED
-   Tự cài Redis / Memcached                  Cloud cung cấp sẵn,
-   trên hạ tầng cloud cung cấp               KHÔNG phải deploy Redis / Memcached,
-   → TỰ QUẢN LÝ giải pháp                    dùng TRỰC TIẾP
-```
+![Hai cách caching trên cloud](images/22-01-caching-on-cloud-options.png)
+
+<sub>Nguồn Mermaid: [images/22-01-caching-on-cloud-options.mmd](images/22-01-caching-on-cloud-options.mmd)</sub>
 
 | # | Cách | Mô tả |
 |---|---|---|
@@ -41,14 +34,9 @@
 
 ## 3. Khác biệt DUY NHẤT: fully managed
 
-```
-   ON-PREMISES / TỰ DEPLOY                      CLOUD FULLY MANAGED
-   ─────────────────────────                    ─────────────────────────────
-   • Tự cài Redis / Memcached                   • KHÔNG phải cài đặt / deploy
-   • Tự dựng cluster                            • SẴN SÀNG dùng ngay
-   • Tự vận hành                                • Chỉ CẤU HÌNH: chọn loại phần cứng
-                                                  → cloud LO PHẦN CÒN LẠI
-```
+![Tự deploy vs dịch vụ fully managed](images/22-02-self-deploy-vs-managed.png)
+
+<sub>Nguồn Mermaid: [images/22-02-self-deploy-vs-managed.mmd](images/22-02-self-deploy-vs-managed.mmd)</sub>
 
 - **Khác biệt duy nhất**: giải pháp cloud là **fully managed**.
   - **Không phải deploy hay cài** Redis / Memcached trên cloud.

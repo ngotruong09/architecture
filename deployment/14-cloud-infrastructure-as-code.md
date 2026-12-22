@@ -6,14 +6,9 @@
 
 ## 1. Thay phần cứng vật lý bằng tài nguyên ảo trên cloud
 
-```
-        ON-PREMISES (bài 13)                               CLOUD
-  ┌───────────────────────────────┐            ┌────────────────────────────────────┐
-  │ 🖥️ Máy chủ VẬT LÝ              │            │ ☁️ Virtual cloud machines (VM)       │
-  │ 🔌 Switch, router, cáp VẬT LÝ  │   ──────►  │ ☁️ Virtual cloud network (VPC/VNet)  │
-  │ 👷 kỹ sư lắp đặt, cấu hình tay │            │ 📜 tạo bằng LỆNH / SCRIPT (code)     │
-  └───────────────────────────────┘            └────────────────────────────────────┘
-```
+![On-premises sang cloud](images/14-01-on-prem-to-cloud.png)
+
+<sub>Nguồn Mermaid: [images/14-01-on-prem-to-cloud.mmd](images/14-01-on-prem-to-cloud.mmd)</sub>
 
 - **Toàn bộ phần cứng vật lý**, gồm **phần cứng tính toán** và **phần cứng mạng**, được thay bằng **máy ảo trên cloud** và **mạng ảo trên cloud**.
 - Cách này **đơn giản hơn nhiều** so với quản lý **máy vật lý** và **mạng vật lý**, vì:
@@ -63,17 +58,9 @@ terraform destroy -var-file=test.tfvars # xóa khi không dùng → hết tốn 
 
 ## 3. Lợi ích lớn nhất: **dựng lại môi trường trong nháy mắt**
 
-```
-                       CÙNG MỘT BỘ CODE HẠ TẦNG
-                                │
-          ┌─────────────────────┼─────────────────────┐
-          ▼                     ▼                     ▼
-   ┌─────────────┐       ┌─────────────┐       ┌─────────────┐
-   │    TEST     │       │   STAGING   │       │ PRODUCTION  │
-   │ (bản sao)   │       │ (bản sao)   │       │             │
-   └─────────────┘       └─────────────┘       └─────────────┘
-       chỉ tốn CHI PHÍ cho máy đang chạy, nhưng TẠO RA ngay lập tức
-```
+![Cùng bộ code hạ tầng cho nhiều môi trường](images/14-02-same-iac-many-envs.png)
+
+<sub>Nguồn Mermaid: [images/14-02-same-iac-many-envs.mmd](images/14-02-same-iac-many-envs.mmd)</sub>
 
 - Có thể **dựng lại môi trường** ngay lập tức. Cần **một môi trường giống hệt**? **Rất dễ**.
 - **Chỉ tốn chi phí** cho các máy **khởi tạo** trên cloud, nhưng việc tạo thì **gần như tức thì**.
@@ -92,17 +79,9 @@ terraform destroy -var-file=test.tfvars # xóa khi không dùng → hết tốn 
 
 ## 4. Máy ảo có **sẵn container runtime**
 
-```
-   ┌──────────────────────────────┐
-   │  Container    Container  ... │  ← deploy ứng dụng dưới dạng container (bài 10, 11)
-   ├──────────────────────────────┤
-   │  Container runtime (Docker)  │  ← CÓ SẴN trong image của VM
-   ├──────────────────────────────┤
-   │  Cloud VM                    │  ← chỉ cần chọn ĐÚNG IMAGE khi tạo VM
-   ├──────────────────────────────┤
-   │  Hạ tầng của nhà cung cấp     │
-   └──────────────────────────────┘
-```
+![Container chạy trên cloud VM](images/14-03-container-on-cloud-vm.png)
+
+<sub>Nguồn Mermaid: [images/14-03-container-on-cloud-vm.mmd](images/14-03-container-on-cloud-vm.mmd)</sub>
 
 - Thay cho máy vật lý, giờ có **máy ảo**, và **phía trên** là **container runtime**.
 - Chọn **image đã cài sẵn container runtime** (Docker) thì chỉ cần **khởi tạo một VM** với **đúng image đó**.

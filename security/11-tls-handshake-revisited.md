@@ -10,32 +10,9 @@
 
 ## 1. Toàn bộ quy trình Handshake
 
-```
-        CLIENT                                                           SERVER
-          │                                                                │
-          │ ① CLIENT HELLO                                                 │
-          │   "Tôi muốn kết nối an toàn. Tôi hỗ trợ các thuật toán          │
-          │    mã hóa: A, B, C..."                                         │
-          │ ─────────────────────────────────────────────────────────────► │
-          │                                                                │
-          │                                          ② SERVER HELLO        │
-          │   • 📜 CERTIFICATE (chứa 🔓 public key của server)             │
-          │   • Thuật toán được chọn (trong số client đề xuất)            │
-          │   • (Tùy chọn) "Client hãy trình certificate của bạn"         │
-          │ ◄───────────────────────────────────────────────────────────── │
-          │                                                                │
-   ③ XÁC MINH certificate (chain of trust)                                │
-      ⇒ trích xuất 🔓 public key server                                    │
-   ④ SINH 🔑 SYMMETRIC KEY                                                 │
-      ⇒ mã hóa bằng 🔓 public key server                                   │
-          │ ─────────────── [🔑 symmetric key đã mã hóa] ─────────────────► │
-          │                                                ⑤ Giải mã bằng   │
-          │                                                   🔐 private key  │
-          │                                                   ⇒ có 🔑         │
-          │                                                                │
-          │ ════════ ⑥ HANDSHAKE HOÀN TẤT: cả hai cùng có 🔑 ═══════════════ │
-          │ ◄═════════════ giao tiếp qua KÊNH MÃ HÓA (symmetric) ═════════► │
-```
+![TLS handshake](images/11-01-tls-handshake.png)
+
+<sub>Nguồn Mermaid: [images/11-01-tls-handshake.mmd](images/11-01-tls-handshake.mmd)</sub>
 
 ### Bước ①: **Client Hello**
 - Client **khởi tạo** kết nối an toàn và gửi request **Client Hello**.
@@ -80,13 +57,9 @@ Server nhận request và làm **hai việc**:
 - Không phải lúc nào client cũng trình được certificate. Ví dụ e-commerce: user **không có** certificate, nên sẽ **xác thực ở tầng ứng dụng** sau khi kênh an toàn được tạo.
 - 👉 Tính năng này **có sẵn** trong giao thức TLS/SSL, nhưng **chỉ được dùng** khi **client là một ứng dụng chứ không phải người dùng**.
 
-```
-  ┌─ User ↔ Web ─────────────────────────────┐   ┌─ Service ↔ Service ──────────────────────┐
-  │ Server: 📜 cert   ✅                      │   │ Server: 📜 cert   ✅                      │
-  │ Client: (không cert)                      │   │ Client: 📜 cert   ✅  (mutual TLS)        │
-  │ ⇒ sau handshake: user gửi username/pass   │   │ ⇒ hai bên xác thực nhau ngay trong TLS   │
-  └───────────────────────────────────────────┘   └──────────────────────────────────────────┘
-```
+![TLS và mutual TLS](images/11-02-tls-vs-mutual-tls.png)
+
+<sub>Nguồn Mermaid: [images/11-02-tls-vs-mutual-tls.mmd](images/11-02-tls-vs-mutual-tls.mmd)</sub>
 
 ---
 

@@ -1,0 +1,14 @@
+block-beta
+  columns 2
+  title["<b>HỆ THỐNG QUY MÔ LỚN</b>"]:2
+  w["<b>Web Apps</b><br/>[WebApp] [WebApp] [WebApp] ...<br/>(replicas)"]
+  s["<b>Services (SOA / Microservices)</b><br/>[Order]x3 [Catalog]x3 [Inventory]x3 [Payment]x3 ...<br/>[Auth]x3 [Search]x3 [Notification]x3 ...<br/>(replicas)"]
+  d["<b>Databases</b><br/>RDBMS (primary + replicas, partitions)<br/>NoSQL (cluster, replication, partitioning)"]
+  m["<b>Message Queues</b><br/>[Broker][Broker][Broker]<br/>(partitioned + replicated)"]
+  c["<b>Caches</b><br/>[Cache][Cache][Cache]"]
+  dir["<b>Directory</b><br/>[LDAP server][LDAP replica]"]
+  cs["<b>Content storage</b><br/>[Object / file storage]"]
+  lg["<b>Logs</b><br/>[Log storage] ──► [Log analytics & search]"]
+  sum["→ hàng chục loại thành phần × nhiều replica = HÀNG TRĂM thứ phải deploy"]:2
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class sum warn

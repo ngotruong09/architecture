@@ -10,12 +10,9 @@ Bài này bàn **cách giải quyết từng loại**.
 
 ## Bối cảnh: các kết nối trong hệ thống mẫu
 
-```
-Browser ──HTTP──▶ Web App ──HTTP──▶ REST App (Business) ──DB protocol──▶ Database
-   │                 │                    │
-   └─ Persistent     └─ HTTP Connection   └─ DB Connection Pool
-      connection        Pool (persistent)
-```
+![Các điểm tái sử dụng connection](images/09-01-connection-reuse-points.png)
+
+<sub>Nguồn Mermaid: [images/09-01-connection-reuse-points.mmd](images/09-01-connection-reuse-points.mmd)</sub>
 
 | Kết nối | Giao thức |
 |--------|----------|
@@ -121,9 +118,9 @@ Các giao thức này được **thiết kế để giảm tối đa overhead tr
 - Ví dụ: **Web App gửi response về Browser**, thì server nên **nén dữ liệu** (dùng định dạng **zip** hoặc tương tự) để **giảm kích thước dữ liệu truyền**.
 - **Chiều ngược lại cũng vậy**: **client** gửi dữ liệu lên server cũng có thể **nén**, và server **giải nén** khi nhận.
 
-```
-Server: [ASCII data] ──nén──▶ [binary nén, nhỏ] ═══mạng═══▶ Client: giải nén ──▶ [ASCII data]
-```
+![Nén dữ liệu trước khi truyền qua mạng](images/09-02-compression.png)
+
+<sub>Nguồn Mermaid: [images/09-02-compression.mmd](images/09-02-compression.mmd)</sub>
 
 #### ⚖️ Đánh đổi
 
@@ -176,24 +173,8 @@ Lần sau:   TCP (1 RTT) + TLS rút gọn nhờ session cache   = ít RTT hơn �
 
 ## Tóm tắt
 
-```
-Giảm Network Latency
-│
-├── 1. Connection overhead (không giảm được chi phí tạo MỚI → tái sử dụng)
-│     ├── Connection Pooling   → Web App (HTTP pool), REST App (DB pool)
-│     ├── Persistent Connection→ Browser (mặc định HTTP/1.1),
-│     │                          HTTP client library (phải tự đảm bảo)
-│     └── SSL Session Caching  → server nhớ tham số SSL → bỏ bớt round trip
-│
-└── 2. Data transfer overhead
-      ├── A. Không truyền: CACHING
-      │      ├── REST App: dữ liệu DB ít thay đổi
-      │      ├── Web App: dữ liệu user trong session
-      │      └── Browser: static data (JS, image, CSS)
-      └── B. Truyền ít hơn
-             ├── Binary/RPC (gRPC, Thrift, IIOP) → nội bộ; đánh đổi interoperability
-             │                                     (không còn là RESTful)
-             └── Compression → tốn ít CPU, lợi nhiều về băng thông
-```
+![Tóm tắt cách giảm Network Latency](images/09-03-reduce-network-latency.png)
+
+<sub>Nguồn Mermaid: [images/09-03-reduce-network-latency.mmd](images/09-03-reduce-network-latency.mmd)</sub>
 
 > 💡 **Ý chính:** Không giảm được chi phí tạo **một** kết nối mới, nên hãy **tái sử dụng kết nối** (Connection Pool, Persistent Connection) và **rút ngắn bắt tay SSL** (SSL Session Caching). Với chi phí truyền dữ liệu: **tốt nhất là không truyền (Caching)**, còn nếu phải truyền thì **truyền ít hơn** bằng **giao thức nhị phân/RPC** (cho giao tiếp nội bộ, đổi lại mất tính liên thông) và **nén dữ liệu** (tốn ít CPU nhưng rất đáng làm).

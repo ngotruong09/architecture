@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph L["RABBITMQ TRANSIENT"]
+    direction TB
+    l1["• Không ghi đĩa"]
+    l2["• NHƯNG vẫn có overhead:<br/>- delivery phải được ACK<br/>(vẫn là giao TIN CẬY)<br/>- subscriber vắng → message GIỮ LẠI,<br/>vào lại sẽ được GIAO BẢN CŨ ✗ (vô ích cho leaderboard)<br/>- giao xong phải XÓA message"]
+    l1 ~~~ l2
+  end
+  subgraph R["REDIS PUB/SUB"]
+    direction TB
+    r1["• Không ghi đĩa"] ~~~ r2["• Fire and forget"] ~~~ r3["• Subscriber vắng = mất message"] ~~~ r4["• Không ack, không xóa"]
+  end
+  L ~~~ R
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class l2 warn

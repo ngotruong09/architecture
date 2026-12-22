@@ -1,0 +1,3 @@
+flowchart LR
+  gw["Gateway"] --> lb["LB Catalog (1 IP)<br/><i>round robin / random / least load...</i>"]
+  lb --> c1["Catalog #35;1"] & c2["Catalog #35;2"] & cd["..."] & c100["Catalog #35;100"]

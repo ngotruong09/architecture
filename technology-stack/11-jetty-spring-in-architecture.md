@@ -6,20 +6,9 @@
 
 ## 1. Kiến trúc tổng thể
 
-```
-                 ┌──────── NGINX ────────┐       ┌──── JETTY + SPRING ────┐
-                 │ reverse proxy         │       │  WEB APP LAYER         │
- Browser ──────► │ + host CSS, JS,       │ ────► │  (dynamic content)     │
-                 │   static images       │       │  response: HTML        │
-                 │   (phục vụ từ MEMORY) │       └───────────┬────────────┘
-                 └───────────────────────┘                   │ gọi service API
-                                                             ▼
-                                                 ┌──────── NGINX ────────┐       ┌──── JETTY + SPRING ────┐
-                                                 │ reverse proxy         │ ────► │  RESTful SERVICES      │
-                                                 │ + cache response      │       │  response: JSON / XML  │
-                                                 │   cacheable           │       └────────────────────────┘
-                                                 └───────────────────────┘
-```
+![Kiến trúc NGINX + Jetty/Spring cho web app và services](images/11-01-nginx-jetty-spring-arch.png)
+
+<sub>Nguồn Mermaid: [images/11-01-nginx-jetty-spring-arch.mmd](images/11-01-nginx-jetty-spring-arch.mmd)</sub>
 
 ---
 
@@ -52,13 +41,9 @@ Khác biệt nằm ở **loại response được sinh ra**:
 
 ## 4. NGINX gánh bớt tải cho WEB APP: host nội dung tĩnh
 
-```
-  Browser cần CSS / JS / ảnh tĩnh
-        │
-        ▼
-     NGINX ──► phục vụ TRỰC TIẾP từ MEMORY ──► Browser
-        ✗ KHÔNG cần đi xuống WEB APP LAYER (dynamic content layer)
-```
+![NGINX phục vụ static content trực tiếp từ memory](images/11-02-static-from-nginx.png)
+
+<sub>Nguồn Mermaid: [images/11-02-static-from-nginx.mmd](images/11-02-static-from-nginx.mmd)</sub>
 
 - **Những thứ khác liên quan tới HTML**, như **CSS**, **JavaScript** hay **ảnh tĩnh (static images)**, **đều được host trên NGINX reverse proxy**.
 - **Không cần đưa request đi suốt xuống** tầng **dynamic content**, tức **web app layer**, vì chúng có thể **phục vụ trực tiếp từ NGINX** thông qua **memory** của nó.
@@ -68,21 +53,9 @@ Khác biệt nằm ở **loại response được sinh ra**:
 
 ## 5. NGINX gánh bớt tải cho RESTful SERVICE: cache response
 
-```
-  Web app gọi service API
-        │
-        ▼
-     NGINX (reverse proxy của RESTful service)
-        │
-   response đã được cache?
-   ┌────┴─────────────┐
-   ▼                  ▼
-  CÓ                 KHÔNG
-  trả LUÔN từ NGINX  ──► RESTful service ──► response
-  (KHÔNG đi tới        │
-   service)            └── nếu HTTP response cho biết CACHEABLE
-                            ──► NGINX CACHE lại cho lần sau
-```
+![NGINX cache response của RESTful service](images/11-03-service-response-cache.png)
+
+<sub>Nguồn Mermaid: [images/11-03-service-response-cache.mmd](images/11-03-service-response-cache.mmd)</sub>
 
 - **Tương tự**, có thể dùng NGINX để **cache response của RESTful service**.
 - NGINX **làm reverse proxy cho RESTful service**.

@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph R["RANGE SHARDING (mặc định)"]
+    direction TB
+    r0["shard key ID:"]
+    rA["Shard A: ID   1 … 100"]
+    rB["Shard B: ID 101 … 200"]
+    rC["Shard C: ID 201 … 300"]
+    rq["ID > 10 AND ID < 200 → chỉ Shard A, B ✓"]
+    r0 --> rA & rB & rC
+    rA & rB --> rq
+  end
+  subgraph H["HASH SHARDING"]
+    direction TB
+    h0["hash(ID):"]
+    hA["Shard A: hash rơi vào dải 1"]
+    hB["Shard B: hash rơi vào dải 2"]
+    hC["Shard C: hash rơi vào dải 3"]
+    hq1["ID = 201 → đúng 1 shard ✓"]
+    hq2["phân bố dữ liệu ĐỀU ✓"]
+    h0 --> hA & hB & hC
+    hB ~~~ hq1
+    hq1 ~~~ hq2
+  end
+  R ~~~ H
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class rq,hq1,hq2 good

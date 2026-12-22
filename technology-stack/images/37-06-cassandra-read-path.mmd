@@ -1,0 +1,9 @@
+flowchart LR
+  rk["Đọc key K"] --> q{"K có trong MEMTABLE?"}
+  q -->|"có"| fast["lấy THẲNG từ BỘ NHỚ (nhanh)"]
+  q -->|"không có"| load["nạp SSTable vào bộ nhớ"]
+  load --> done["hoàn tất đọc (có thể chậm hơn)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class fast good
+  class done warn

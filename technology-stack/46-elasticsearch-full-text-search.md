@@ -6,17 +6,9 @@
 
 ## 1. Hai kiểu lưu dữ liệu log / unstructured
 
-```
-   LOG / DỮ LIỆU KHÔNG CẤU TRÚC
-            │
-            ├──► (1) FILE STORAGE: lưu NGUYÊN là file ────────► HADOOP (bàn sau)
-            │
-            └──► (2) DATA STORE
-                   ├── RDBMS  ✗ (rõ ràng không hợp với unstructured data)
-                   └── NoSQL  ✓ (được thiết kế cho unstructured data)
-                          └── ELASTICSEARCH (chưa bàn): document-oriented,
-                              chuyên FULL-TEXT SEARCH
-```
+![Lựa chọn lưu dữ liệu không cấu trúc](images/46-01-unstructured-data-options.png)
+
+<sub>Nguồn Mermaid: [images/46-01-unstructured-data-options.mmd](images/46-01-unstructured-data-options.mmd)</sub>
 
 | Kiểu | Mô tả |
 |---|---|
@@ -91,13 +83,9 @@
 
 ### Ví dụ quen thuộc: index ở cuối sách
 
-```
-   ĐẦU SÁCH: MỤC LỤC                          CUỐI SÁCH: INDEX (inverted index)
-   Chương 1 ........ trang 1                  exception ........ 12, 87
-   Chương 2 ........ trang 25                 order ............ 3, 45, 90
-   (từ VỊ TRÍ → NỘI DUNG,                     (từ TỪ KHÓA → VỊ TRÍ)
-    như primary key index)
-```
+![Mục lục vs index cuối sách](images/46-02-toc-vs-inverted-index.png)
+
+<sub>Nguồn Mermaid: [images/46-02-toc-vs-inverted-index.mmd](images/46-02-toc-vs-inverted-index.mmd)</sub>
 
 - **Đầu sách** có **index bình thường** (mục lục), có thể coi như **primary key index**.
 - **Cuối sách** có **index gọi là inverted index**. Đó **chính xác** là thứ ta đang dựng.
@@ -106,13 +94,9 @@
 
 ## 4. Inverted index + key-value = Elasticsearch
 
-```
-   Tìm "exception":
-   INVERTED INDEX: exception → [Doc 1] ──► KEY-VALUE: get(Doc 1) ──► "Exception in order module"
+![Tra cứu qua inverted index](images/46-03-inverted-index-lookup.png)
 
-   Tìm "order":
-   INVERTED INDEX: order → [Doc 1, Doc 2, Doc 3] ──► get(Doc 1), get(Doc 2), get(Doc 3)
-```
+<sub>Nguồn Mermaid: [images/46-03-inverted-index-lookup.mmd](images/46-03-inverted-index-lookup.mmd)</sub>
 
 - Khi **đọc mọi document** lưu vào Elasticsearch, Elasticsearch:
   - **lưu chúng dưới dạng key-value**,
@@ -145,12 +129,9 @@
 
 ### Dựng và gộp inverted index
 
-```
-   Doc 1 ──► inverted index (nhỏ, SẮP XẾP) ──┐
-   Doc 2 ──► inverted index (nhỏ, SẮP XẾP) ──┼──► MERGE (kiểu merge sort) ──► MỘT inverted index thống nhất
-   Doc 3 ──► inverted index (nhỏ, SẮP XẾP) ──┘
-   Thêm row mới ──► index mới ──► tiếp tục MERGE vào
-```
+![Merge các inverted index nhỏ](images/46-04-merge-inverted-indexes.png)
+
+<sub>Nguồn Mermaid: [images/46-04-merge-inverted-indexes.mmd](images/46-04-merge-inverted-indexes.mmd)</sub>
 
 - Để tạo inverted index, các database này **tạo inverted index cho từng document**, rồi **gộp (merge)** chúng thành **một inverted index thống nhất**.
 - **Thêm row mới** thì **tiếp tục gộp** inverted index sinh ra từ các row mới thêm.
@@ -198,11 +179,9 @@
 
 ## 7. Index và type: như database và table
 
-```
-   RDBMS:          DATABASE  ──►  TABLE  ──►  ROW
-   Elasticsearch:  INDEX     ──►  TYPE   ──►  DOCUMENT
-   (theo bài giảng; "type" đã bị bỏ ở các bản mới, xem Bổ sung)
-```
+![Tương ứng khái niệm RDBMS và Elasticsearch](images/46-05-rdbms-vs-elasticsearch-terms.png)
+
+<sub>Nguồn Mermaid: [images/46-05-rdbms-vs-elasticsearch-terms.mmd](images/46-05-rdbms-vs-elasticsearch-terms.mmd)</sub>
 
 - **Chèn document** vào Elasticsearch thì **phải chỉ định index name**.
   - **Index name như database trong RDBMS**: trong RDBMS có **các database tách biệt logic**, **hoàn toàn không liên quan nhau**. Ở đây có **index**, **rất giống database**.

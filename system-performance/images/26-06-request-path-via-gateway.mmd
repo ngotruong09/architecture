@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph GO["Chiều đi"]
+    direction LR
+    u1["User"] --> g1["Gateway"] --> s1["Service 1"] --> g2["Gateway"] --> s2["Service 2"]
+  end
+  subgraph BACK["Chiều về"]
+    direction RL
+    s2b["Service 2"] --> g3["Gateway"] --> s1b["Service 1"] --> g4["Gateway"] --> u2["User"]
+  end
+  GO --> BACK

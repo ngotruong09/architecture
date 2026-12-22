@@ -31,12 +31,9 @@ Trước khi đi vào từng nguyên tắc, cần phân biệt **2 kiểu xử l
 - **Tại mỗi thời điểm, hệ thống chỉ có một request**.
 - Còn gọi là **single request processing**.
 
-```
-Req 1 ──▶ [System] ──▶ Resp 1
-                          │
-                          ▼
-                Req 2 ──▶ [System] ──▶ Resp 2
-```
+![Serial requests](images/04-01-serial-requests.png)
+
+<sub>Nguồn Mermaid: [images/04-01-serial-requests.mmd](images/04-01-serial-requests.mmd)</sub>
 
 ### 2. Concurrent request processing (xử lý đồng thời)
 
@@ -47,11 +44,9 @@ Req 1 ──▶ [System] ──▶ Resp 1
   - Bài học **vẫn coi đây là xử lý đồng thời**.
   - **Phần tuần tự (serial component)** sẽ được bàn ở bài sau.
 
-```
-Req 1 ──▶ ┐
-Req 2 ──▶ ├─ [System] ──▶ Resp 1, 2, 3
-Req 3 ──▶ ┘
-```
+![Concurrent requests](images/04-02-concurrent-requests.png)
+
+<sub>Nguồn Mermaid: [images/04-02-concurrent-requests.mmd](images/04-02-concurrent-requests.mmd)</sub>
 
 ### Gắn nguyên tắc với loại request
 
@@ -174,27 +169,8 @@ Khi gặp trường hợp như vậy, khóa học mới bàn đến capacity. C�
 
 ## Tóm tắt
 
-```
-3 Nguyên tắc Performance
-│
-├── 1. EFFICIENCY  ── bối cảnh: Serial / Single request
-│     ├── Efficient Resource Utilization (CPU, Memory, Network, Disk)
-│     ├── Efficient Logic (algorithms, DB queries) → giao cho developer
-│     ├── Efficient Data Storage (Map vs List, DB index)
-│     └── Caching (sửa ít code, tăng hiệu năng nhiều)
-│     ➜ Kết quả: giảm Latency / Response time
-│
-├── 2. CONCURRENCY ── bối cảnh: Concurrent requests
-│     ├── Cần: hardware + code + OS hỗ trợ chạy song song
-│     ├── Không cần lo efficiency nữa (đã xử lý ở nguyên tắc 1)
-│     └── Chỉ quan tâm: Queuing + Coherence
-│         (Queuing = bị chặn vì request KHÁC đang chiếm tài nguyên,
-│          không phải vì external call)
-│
-└── 3. CAPACITY
-      ├── Tăng/nâng cấp phần cứng → cải thiện nếu phần cứng là bottleneck
-      ├── Không phải trọng tâm khóa học
-      └── Quan trọng: nhận diện đúng đây là vấn đề capacity
-```
+![3 nguyên tắc Performance](images/04-03-three-principles.png)
+
+<sub>Nguồn Mermaid: [images/04-03-three-principles.mmd](images/04-03-three-principles.mmd)</sub>
 
 > 💡 **Ý chính:** Có **3 nguyên tắc** cần nhớ suốt khóa học: **Efficiency** (làm từng request chạy nhanh), **Concurrency** (xử lý nhiều request cùng lúc mà không bị dồn ứ, tập trung vào **Queuing** và **Coherence**), và **Capacity** (đủ phần cứng). Khóa học **tập trung vào Efficiency và Concurrency**. Với Capacity, điều quan trọng là **nhận diện đúng khi nào vấn đề thực sự nằm ở phần cứng**.

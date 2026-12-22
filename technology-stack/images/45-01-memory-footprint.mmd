@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph MF["MEMORY FOOTPRINT (theo bài giảng)"]
+    direction LR
+    l1["<b>Logstash</b>"] --- b1["████████████████████████████  cỡ GB"] --- t1["không hợp làm agent trên máy app"]
+    l2["<b>Fluentd</b>"] --- b2["███  cỡ MB"] --- t2["nhẹ, tính năng ≈ Logstash"]
+    l3["<b>Filebeat</b>"] --- b3["███  cỡ MB"] --- t3["nhẹ, chỉ thu thập + ship"]
+    l4["<b>Fluent Bit</b>"] --- b4["▏  cỡ KB"] --- t4["SIÊU nhẹ"]
+  end
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class t1 bad
+  class t2,t3,t4 good

@@ -1,0 +1,15 @@
+flowchart TB
+  h["NẾU XẾP HÀNG: mỗi giây thêm 40 request vào hàng đợi"]
+  subgraph R1[" "]
+    direction LR
+    t1["t=1s: [40]"] --> t10["t=10s: [400]"] --> t60["t=60s: [2400]"] --> g["hàng đợi phình to mãi"]
+  end
+  subgraph R2[" "]
+    direction LR
+    c["client nhận response SAU RẤT LÂU (hoặc bị timeout)"] --> bad["trải nghiệm tệ"]
+  end
+  h --> R1 --> R2
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef plain fill:#ffffff,stroke:#ffffff
+  class bad bad
+  class R1,R2 plain

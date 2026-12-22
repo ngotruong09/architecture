@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph S["⬅️ Càng sớm càng rẻ (shift-left)"]
+    direction LR
+    p1["💻 <b>IDE / pre-commit</b><br/>Checkov, Trivy"]
+    p2["🔍 <b>CI (PR)</b><br/>Conftest trên tf plan<br/>Sentinel/OPA trong<br/>HCP Terraform / Spacelift"]
+    p3["🚪 <b>Admission (K8s)</b><br/>Gatekeeper, Kyverno<br/>chặn ngay khi kubectl apply"]
+    p4["⏱️ <b>Runtime / định kỳ</b><br/>AWS Config, Azure Policy,<br/>Cloud Custodian, InSpec<br/>(quét tài nguyên đang chạy)"]
+    p1 --> p2 --> p3 --> p4
+  end

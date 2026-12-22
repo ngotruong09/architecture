@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph PUSH["PUSH (queue đẩy message tới consumer)"]
+    direction TB
+    subgraph PU1["1–1"]
+      direction LR
+      a1["Service-1"] --> aq[["QUEUE"]] -->|"push"| a2["Service-2"]
+    end
+    subgraph PUN["1–nhiều"]
+      direction LR
+      b1["Service-1"] --> bq[["QUEUE"]]
+      bq -->|"push"| b2["Service-2"]
+      bq -->|"push"| b3["Service-3"]
+      bq -->|"push"| b4["Service-4"]
+    end
+    PU1 ~~~ PUN
+  end
+  subgraph PULL["PULL (consumer tự kéo message)"]
+    direction TB
+    subgraph PL1["1–1"]
+      direction LR
+      c1["Service-1"] --> cq[["QUEUE"]]
+      c2["Service-2"] -->|"pull"| cq
+    end
+    subgraph PLN["1–nhiều"]
+      direction LR
+      d1["Service-1"] --> dq[["QUEUE"]]
+      d2["Service-2"] -->|"pull"| dq
+      d3["Service-3"] -->|"pull"| dq
+      d4["Service-4"] -->|"pull"| dq
+    end
+    PL1 ~~~ PLN
+  end
+  PUSH ~~~ PULL

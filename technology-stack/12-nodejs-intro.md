@@ -17,16 +17,9 @@
 
 ### JavaScript engine được thiết kế để xử lý NHIỀU I/O BẤT ĐỒNG BỘ
 
-```
-   BROWSER (phía client)
-   ┌─────────────────────────────────────────────────┐
-   │  JavaScript ──► gọi server ──► lấy dữ liệu      │
-   │      │                                          │
-   │      └─► âm thầm (behind the scenes) render     │
-   │          trang, gọi server RẤT NHIỀU LẦN        │
-   │          = rất nhiều ASYNC I/O, xử lý HIỆU QUẢ  │
-   └─────────────────────────────────────────────────┘
-```
+![JavaScript bất đồng bộ trong browser](images/12-01-browser-async-js.png)
+
+<sub>Nguồn Mermaid: [images/12-01-browser-async-js.mmd](images/12-01-browser-async-js.mmd)</sub>
 
 - **Câu trả lời**: JavaScript engine **được thiết kế để xử lý rất nhiều I/O request một cách bất đồng bộ**.
 - Mọi tương tác ta thấy trên trang: JavaScript **gọi server**, **lấy dữ liệu**, rồi **âm thầm render trang**, và nó **gọi server rất nhiều lần**.
@@ -34,14 +27,9 @@
 
 ### Áp dụng cùng ý tưởng cho phía server
 
-```
-   WEB APP phía server, công việc CHỦ YẾU là:
-   ┌──────────┐   I/O   ┌──────────┐
-   │ Web app  │ ──────► │ Service  │
-   │          │ ──────► │ Database │
-   └──────────┘         └──────────┘
-   Nếu I/O xử lý được BẤT ĐỒNG BỘ ──► xử lý được RẤT NHIỀU CONNECTION
-```
+![Công việc chủ yếu của web app là I/O](images/12-02-web-app-io.png)
+
+<sub>Nguồn Mermaid: [images/12-02-web-app-io.mmd](images/12-02-web-app-io.mmd)</sub>
 
 - Hãy hình dung **phía server cũng có loại request tương tự**: **phần lớn công việc** của web application là **xử lý I/O request** tới **service** hoặc **database**.
 - Nếu vậy, **tất cả những gì web app phải làm** là **xử lý I/O request**.
@@ -63,16 +51,9 @@
 
 ## 4. Giống mô hình event-driven của NGINX
 
-```
-   NGINX (bài 08)                           NODE.JS
-   ────────────────                         ────────────────────────────────
-   • Single thread                          • Single thread (JavaScript engine)
-   • Event-driven                           • Event-driven
-   • Asynchronous I/O                       • Asynchronous I/O
-   • Không context switching, tiết kiệm RAM • Không context switching, tiết kiệm RAM
-                                            + THÊM: thực thi BẤT ĐỒNG BỘ
-                                              (asynchronous callbacks của JavaScript)
-```
+![So sánh NGINX và Node.js](images/12-03-nginx-vs-nodejs.png)
+
+<sub>Nguồn Mermaid: [images/12-03-nginx-vs-nodejs.mmd](images/12-03-nginx-vs-nodejs.mmd)</sub>
 
 - Bài sau sẽ xem **mô hình single-threaded** của **JavaScript engine** bên trong Node.js **tránh context switching** và **tiết kiệm memory** thế nào.
 - **Mô hình event-driven bất đồng bộ** này ta **đã gặp ở NGINX reverse proxy** ([bài 08](08-nginx-architecture.md)). JavaScript engine **dùng cách tương tự**.
@@ -87,12 +68,9 @@
 
 ## 5. Lợi thế: JSON xuyên suốt, không cần chuyển đổi
 
-```
-   BROWSER  ◄── JSON ──►  WEB APP (Node.js)  ◄── JSON ──►  DATABASE (MongoDB)
-   (JavaScript)           (JavaScript engine)               (hỗ trợ JSON)
+![JSON end-to-end từ browser tới MongoDB](images/12-04-json-end-to-end.png)
 
-   ─────────── END-TO-END: KHÔNG CẦN TRANSFORMATION ───────────
-```
+<sub>Nguồn Mermaid: [images/12-04-json-end-to-end.mmd](images/12-04-json-end-to-end.mmd)</sub>
 
 - Vì dùng **JavaScript engine** và **Node.js** phía server, **định dạng cấu trúc dữ liệu gốc (native)** phía server là **JSON**.
 

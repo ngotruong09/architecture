@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph SYS["= MỘT HỆ THỐNG HOÀN CHỈNH"]
+    direction TB
+    web["WEB LAYER"]
+    sv["SERVICES LAYER"]
+    db["DATABASE LAYER"]
+    an["ANALYTICS LAYER"]
+    web ~~~ sv ~~~ db ~~~ an
+  end
+  u["👤 người dùng truy cập"] --> web

@@ -1,0 +1,6 @@
+flowchart LR
+  t["Workflow của request:"] --> p1["PARALLEL<br/>không lock"] --> s1["SERIAL<br/>lock /<br/>synchronized"] --> p2["PARALLEL<br/>không lock"] --> s2["SERIAL<br/>lock /<br/>synchronized"] --> p3["PARALLEL<br/>không lock"] --> e1["▶"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class p1,p2,p3 good
+  class s1,s2 bad

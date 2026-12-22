@@ -15,12 +15,9 @@ Phần Performance bắt đầu từ **một hệ thống ban đầu** để ph�
 | **Business application / Service** | Tầng nghiệp vụ: xử lý logic nghiệp vụ |
 | **Database** | Tầng dữ liệu: lưu trữ dữ liệu |
 
-```
-  ┌─────────────┐     ┌─────────────────┐     ┌──────────────────────┐     ┌──────────┐
-  │ Web Browser │ ──► │ Web Application │ ──► │ Business App/Service │ ──► │ Database │
-  └─────────────┘     └─────────────────┘     └──────────────────────┘     └──────────┘
-      Client               Web tier                Business tier             Data tier
-```
+![Hệ thống ban đầu nhiều tầng](images/04-01-three-tier-system.png)
+
+<sub>Nguồn Mermaid: [images/04-01-three-tier-system.mmd](images/04-01-three-tier-system.mmd)</sub>
 
 ---
 

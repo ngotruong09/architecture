@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant M as Main thread (xử lý chính)
+  participant L as Logger thread (chuyên ghi log)
+  Note over M: tính toán
+  M->>L: cần log → đẩy data
+  Note over L: ghi xuống disk (có thể bị block)
+  Note over M: tính toán tiếp (KHÔNG rời CPU)
+  M->>L: cần log → đẩy data
+  Note over L: ghi xuống disk
+  Note over M: tính toán tiếp

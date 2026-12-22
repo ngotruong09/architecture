@@ -1,0 +1,6 @@
+stateDiagram-v2
+  direction LR
+  STOPPED --> RUNNING: start
+  RUNNING --> STOPPED: stop
+  RUNNING --> CRASHED: 👁️ MONITOR<br/>(còn chạy không?)
+  CRASHED --> RUNNING: RESTART<br/>(tự động)

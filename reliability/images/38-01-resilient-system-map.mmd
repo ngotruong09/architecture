@@ -1,0 +1,8 @@
+flowchart TB
+  root["<b>HỆ THỐNG CÓ KHẢ NĂNG PHỤC HỒI CAO</b><br/>(HIGHLY RESILIENT SYSTEM)"]
+  root --> k1 & k2 & k3 & k4 & k5
+  k1["<b>① KHÁI NIỆM</b><br/>Availability,<br/>Reliability,<br/>Fault Tolerance"]
+  k2["<b>② REDUNDANCY</b><br/>(dự phòng)<br/>• Tìm SPOF<br/>• Hot / Warm / Cold<br/>• Stateless vs Stateful"]
+  k3["<b>③ FAULT DETECTION</b><br/>(phát hiện lỗi – TỰ ĐỘNG)<br/>• External monitor<br/>• Heartbeat/cluster"]
+  k4["<b>④ FAILOVER / RECOVERY</b><br/>(TỰ ĐỘNG)<br/>• Stateless<br/>• Stateful: VIP, Registry, DNS, Router<br/>• LB, DB (hot/warm/cold)"]
+  k5["<b>⑤ STABILITY PATTERNS</b><br/>• Client: Timeout, Retry, Circuit Breaker<br/>• Server: Fail Fast, Shed Load, Back Pressure"]

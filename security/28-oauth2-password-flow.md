@@ -23,24 +23,9 @@ Vì **user tin client**, nên:
 
 ## 2. Sơ đồ Password Flow (theo RFC 6749, Figure 5)
 
-```
- +----------+
- | Resource |
- |  Owner   |   (user)
- +----------+
-      v
-      |    Resource Owner
-     (A) Password Credentials          ← user đưa username + password cho CLIENT
-      |
-      v
- +---------+                                  +---------------+
- |         |>--(B)---- Resource Owner ------->|               |
- |         |         Password Credentials     | Authorization |
- | Client  |                                  |     Server    |
- |         |<--(C)---- Access Token ---------<|               |
- |         |    (w/ Optional Refresh Token)   |               |
- +---------+                                  +---------------+
-```
+![OAuth2 Password flow: Resource Owner, Client, Authorization Server](images/28-01-password-grant-rfc.png)
+
+<sub>Nguồn Mermaid: [images/28-01-password-grant-rfc.mmd](images/28-01-password-grant-rfc.mmd)</sub>
 
 | Bước | Chuyện gì xảy ra |
 |---|---|

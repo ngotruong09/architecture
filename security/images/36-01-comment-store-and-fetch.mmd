@@ -1,0 +1,6 @@
+flowchart LR
+  u["User"] -->|"submit comment"| wa1["Web App"]
+  wa1 --> db
+  db[("DB: bảng USER_COMMENT<br/>─────────────<br/><b>COMMENT</b><br/>Hello everyone!<br/>Great product<br/>...")]
+  db --> wa2["Web App"]
+  wa2 -->|"fetch latest comments"| us["1000 users"]

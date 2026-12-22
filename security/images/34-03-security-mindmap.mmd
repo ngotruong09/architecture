@@ -1,0 +1,12 @@
+flowchart TB
+  sec["<b>SECURITY</b>"]
+  sec --> n1["<b>NETWORK</b><br/>• Đối xứng/<br/>bất đối xứng<br/>• Hash, HMAC<br/>• Chữ ký số<br/>• Cert, CA,<br/>chain of trust<br/>• TLS handshake,<br/>termination<br/>• Firewall, DMZ"]
+  sec --> n2["<b>IDENTITY (AuthN)</b><br/>• Truyền cred:<br/>Form, Basic,<br/>Digest, Cert<br/>• Lưu cred: DB,<br/>LDAP<br/>• Stateful (session)<br/>vs Stateless (JWT)<br/>• SSO"]
+  sec --> n3["<b>AUTHORIZATION</b><br/>• RBAC: User→Group<br/>→Role→Permission<br/>→Resource<br/>• OAuth2: 5 vai trò<br/>• Grant: Auth Code,<br/>Password<br/>• Token: Bearer/MAC<br/>• Format: JWT/SAML<br/>HS256 vs RS256"]
+  sec --> n4["<b>CLIENT TOKEN</b><br/>• Web: cookie<br/>HttpOnly<br/>• SPA: memory<br/>(BFF tốt hơn)<br/>• Mobile: Keychain<br/>/ Keystore<br/>• ❌ local storage"]
+  sec --> n5["<b>DATA AT REST</b><br/>• Hash password<br/>(Argon2id/bcrypt)<br/>• TDE: DEK +<br/>master key (HSM)<br/>• Client-side<br/>column encryption"]
+  style n1 text-align:left
+  style n2 text-align:left
+  style n3 text-align:left
+  style n4 text-align:left
+  style n5 text-align:left

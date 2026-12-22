@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph OLD["CÁCH CŨ: ClickOps / làm tay"]
+    direction TB
+    o1["👤 Admin click console AWS"]
+    o2["👤 SSH vào server sửa nginx.conf"]
+    o3["👤 Ghi chép vào Word/Excel"]
+    o4["❌ Không biết ai sửa gì, khi nào<br/>❌ Không tái tạo được môi trường<br/>❌ Dev ≠ Staging ≠ Prod (drift)"]
+    o1 ~~~ o2 ~~~ o3 ~~~ o4
+  end
+  subgraph NEW["AS CODE"]
+    direction TB
+    n1["📄 main.tf / values.yaml / Jenkinsfile"]
+    n2["🔍 Review + test + policy check (CI)"]
+    n3["🤖 Công cụ áp dụng tự động, idempotent"]
+    n1 -->|"git commit + Pull Request"| n2
+    n2 -->|merge| n3
+  end
+  OLD ==> NEW
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class o1,o2,o3,o4 bad
+  class n1,n2,n3 good

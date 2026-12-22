@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant C as Client
+  participant D as DNS
+  participant P1 as 10.0.0.11
+  participant P2 as 10.0.0.12
+  C->>D: 'IP của db.myapp?'
+  D-->>C: 10.0.0.11 (TTL=1s)
+  Note over D,P1: ... Primary 10.0.0.11 chết, DNS cập nhật → 10.0.0.12 ...
+  C->>D: Client (cache đã hết hạn) hỏi lại
+  D-->>C: 10.0.0.12 ✅
+  C-xP1: Client (cache bất chấp TTL) → 10.0.0.11 ❌ (chết)

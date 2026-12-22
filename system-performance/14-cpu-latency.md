@@ -35,18 +35,9 @@
 
 ### Diễn biến
 
-```
-CPU timeline:
-│◀──── P1 chạy ────▶│◀── Context Switch ──▶│◀──── P2 chạy ────▶
-                    │   (THỜI GIAN MẤT)    │
-                    ▲                      ▲
-             P1 cần I/O              P2 bắt đầu chạy
-        (disk / network call)
+![Context switch trên CPU timeline](images/14-01-context-switch-timeline.png)
 
-Trong khoảng Context Switch, OS làm:
-  1. EVICT P1:   lấy P1 ra khỏi CPU → LƯU Process Control Block (PCB) của P1 vào Main Memory
-  2. RESTORE P2: NẠP PCB của P2 từ Memory → đưa P2 lên CPU
-```
+<sub>Nguồn Mermaid: [images/14-01-context-switch-timeline.mmd](images/14-01-context-switch-timeline.mmd)</sub>
 
 1. **P1 đang chạy** thì **cần làm I/O**: **truy cập disk** hoặc **gọi network**.
 2. **OS đẩy P1 ra khỏi CPU (evict)**.
@@ -81,13 +72,9 @@ Vì OS phải làm **2 việc**:
 
 ## Mức độ ảnh hưởng
 
-```
-Không bị context switch:   [████████████ 100 ms ████████████]  ✅ xong sau 100 ms
+![Chi phí khi process bị evict nhiều lần](images/14-02-evicted-process-cost.png)
 
-Bị evict 2–3 lần:          [████]─CS─[████]─CS─[████]─CS─[████]  ❌ có thể ~200 ms
-                                 ▲         ▲         ▲
-                           (mỗi lần: lưu PCB + nạp PCB + chờ I/O)
-```
+<sub>Nguồn Mermaid: [images/14-02-evicted-process-cost.mmd](images/14-02-evicted-process-cost.mmd)</sub>
 
 - Một process **lẽ ra xong trong 100 ms**,
 - nếu bị **evict 2–3 lần**, thì có thể **cộng thêm khoảng 100 ms** vào thời gian chạy.
@@ -97,19 +84,8 @@ Bị evict 2–3 lần:          [████]─CS─[████]─CS─[�
 
 ## Tóm tắt
 
-```
-CPU Latency
-│
-├── 1. Inefficient algorithms → developer xử lý, thường hiển nhiên
-│
-└── 2. Context switching (TRỌNG TÂM, không hiển nhiên)
-      ├── Xảy ra khi: nhiều process/thread trên một máy (gần như mọi máy)
-      ├── Kích hoạt bởi: process làm I/O (disk, network call)
-      ├── OS phải:
-      │     ├── Evict P1: lưu PCB vào memory
-      │     └── Restore P2: nạp PCB từ memory lên CPU
-      ├── → Khoảng trễ giữa P1 dừng và P2 chạy = THỜI GIAN LÃNG PHÍ
-      └── Hậu quả: process 100 ms bị evict 2–3 lần → có thể thêm ~100 ms
-```
+![Tóm tắt CPU Latency](images/14-03-cpu-latency-summary.png)
+
+<sub>Nguồn Mermaid: [images/14-03-cpu-latency-summary.mmd](images/14-03-cpu-latency-summary.mmd)</sub>
 
 > 💡 **Ý chính:** CPU latency có 2 nguyên nhân: **thuật toán kém** (developer tự xử lý được) và **context switching** (khó thấy hơn). Context switch xảy ra khi **process làm I/O** khiến **OS phải đẩy nó khỏi CPU**: **lưu PCB** của process cũ, **nạp PCB** của process mới. Khoảng thời gian đó là **lãng phí**. Process càng bị evict nhiều lần thì càng chậm. Bài tiếp theo sẽ bàn **cách giảm context switching**.

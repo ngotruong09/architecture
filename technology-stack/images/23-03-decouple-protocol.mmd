@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph NO["KHÔNG có queue:"]
+    direction LR
+    n2["Service-2 là RESTful"] --> n1["Service-1 BẮT BUỘC là RESTful client"]
+  end
+  subgraph YES["CÓ queue:"]
+    direction LR
+    y1["Service-1<br/>(chỉ cần đưa message vào queue)"] --> yq[["QUEUE"]] --> y2["Service-2 là gì cũng được:<br/>RESTful? EJB? SOAP web service? ..."]
+  end
+  NO ~~~ YES
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n1 bad
+  class y2 good

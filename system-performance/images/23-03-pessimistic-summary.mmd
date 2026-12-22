@@ -1,0 +1,9 @@
+flowchart LR
+  root["<b>Pessimistic Locking</b>"]
+  a["Mục đích: tránh concurrent update → tránh data corruption"]
+  b["Các bước"]
+  c["Đặc điểm"]
+  d["Dùng khi: contention RẤT CAO (lý do → xem bài Optimistic Locking)"]
+  root --> a & b & c & d
+  b --> b1["1. Fetch + LOCK ngay (SELECT ... FOR UPDATE) 🔒"] --> b2["2. Process (kiểm tra giao hàng, giá, giảm giá...)"] --> b3["3. Update (vd: inventory 500 → 499)"] --> b4["4. Commit → nhả lock 🔓"]
+  c --> c1["Lock TRƯỚC khi vào transaction"] & c2["Giữ lock RẤT LÂU (đến hết transaction)"] & c3["Chỉ 1 thread chạy; các thread khác BLOCKED, chờ lần lượt"]

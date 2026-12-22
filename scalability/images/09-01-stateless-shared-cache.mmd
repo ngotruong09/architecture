@@ -1,0 +1,13 @@
+flowchart LR
+  c["Client"] --> lb["LB"]
+  subgraph web[" "]
+    direction TB
+    w1["Web App #35;1"]
+    w2["Web App #35;2"]
+    w3["Web App #35;3"]
+  end
+  lb --> w1 & w2 & w3
+  w1 & w2 & w3 --> s["Service"] --> db[("Database")]
+  w1 & w2 & w3 --> cache[("<b>Shared Cache</b><br/>(session data)<br/>← Memcached / Redis")]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class cache good

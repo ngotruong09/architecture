@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph NO["❌ Không cách ly:"]
+    direction TB
+    p1["P1 (hog!)"] ~~~ p2["P2"] ~~~ p3["P3"] ~~~ p4["P4"]
+    nn["← P1 chiếm hết CPU,<br/>P2–P4 bị đói"]
+  end
+  subgraph VE["✅ Virtual environments:"]
+    direction TB
+    v1["VE1: P1<br/>quota<br/>CPU/Mem"] ~~~ v2["VE2: P2<br/>quota<br/>CPU/Mem"] ~~~ v3["VE3: P3<br/>quota<br/>CPU/Mem"] ~~~ v4["..."]
+  end
+  NO ~~~ VE
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class p1,nn bad
+  class v1,v2,v3 good

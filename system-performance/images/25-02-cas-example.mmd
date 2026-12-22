@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant T1 as Thread 1
+  participant HW as ai (phần cứng CAS)
+  participant T2 as Thread 2
+  Note over T1,T2: Giá trị ban đầu: ai = 10<br/>Thread 1 và Thread 2 đều đọc được: 10
+  T1->>HW: ai.compareAndSet(10, 20)
+  Note over HW: Phần cứng kiểm tra: hiện tại = 10? ✅ ĐÚNG
+  HW-->>T1: Ghi 20, trả về TRUE — ai = 20
+  T2->>HW: ai.compareAndSet(10, 30)
+  Note over HW: Phần cứng kiểm tra: hiện tại = 10? ❌ SAI (đang là 20)
+  HW-->>T2: KHÔNG cập nhật, trả về FALSE — ai = 20
+  Note over T2: (đọc lại giá trị mới = 20)
+  T2->>HW: ai.compareAndSet(20, 30)
+  Note over HW: Phần cứng kiểm tra: hiện tại = 20? ✅ ĐÚNG
+  HW-->>T2: Ghi 30, trả về TRUE — ai = 30

@@ -1,0 +1,5 @@
+flowchart TB
+  c["Client"] --> k["connection"] --> t["thread"] --> p1["CPU + MEMORY<br/>(xử lý, sinh trang)"]
+  p1 --> n["NETWORK: lấy dữ liệu từ DATABASE<br/>hoặc SERVICE trên mạng"]
+  n --> p2["CPU + MEMORY<br/>(xử lý tiếp dữ liệu)"]
+  p2 --> pg["trang đã sinh xong"] --> k2["connection"] --> c2["client"]

@@ -26,12 +26,9 @@
 - **Một instance sập** thì **còn 2**, vẫn **đủ gánh tải**.
 - 👉 **Phục vụ tải không gián đoạn.**
 
-```
-   Cần 2, chạy 3:
-   LB ──┬──► Instance 1 ✔
-        ├──► Instance 2 ✘ sập
-        └──► Instance 3 ✔        ⇒ còn 2 instance ⇒ ĐỦ tải, KHÔNG gián đoạn
-```
+![Cần 2 chạy 3: một instance sập vẫn đủ tải](images/25-01-need-two-run-three.png)
+
+<sub>Nguồn Mermaid: [images/25-01-need-two-run-three.mmd](images/25-01-need-two-run-three.mmd)</sub>
 
 ### b. Warm Standby
 
@@ -49,16 +46,9 @@
    - Gán **label, tên và IP address**.
    - **Đăng ký IP với load balancer.**
 
-```
-   Health Check ──► phát hiện Instance 2 ✘
-        │
-        ├─(1) thử RESTART instance 2 ──► OK? ⇒ xong
-        │
-        └─(2) không được ⇒ TERMINATE instance 2
-                 ⇒ báo AUTO SCALER
-                     ⇒ pull image ⇒ start instance mới
-                     ⇒ gán name + IP ⇒ REGISTER vào Load Balancer
-```
+![Restart hoặc thay thế instance lỗi qua auto scaler](images/25-02-restart-or-replace.png)
+
+<sub>Nguồn Mermaid: [images/25-02-restart-or-replace.mmd](images/25-02-restart-or-replace.mmd)</sub>
 
 - **Trong lúc chưa có instance thay thế**, các instance còn lại **tiếp tục phục vụ tải**.
 

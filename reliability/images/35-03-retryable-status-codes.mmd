@@ -1,0 +1,7 @@
+flowchart LR
+  s503["HTTP 503 Service Unavailable"] --> m503["'Tạm thời lỗi, bạn có thể thử lại'"] --> ok["✅ retry"]
+  s400["HTTP 400 Bad Request"] --> m400["'Request của bạn sai/thiếu thông tin'"] --> no["❌ không retry"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class ok good
+  class no bad

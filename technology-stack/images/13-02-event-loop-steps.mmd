@@ -1,0 +1,13 @@
+flowchart TB
+  s1["<b>①</b> POLL OS I/O QUEUE ──► có client request mới?"]
+  s2["có ──► <b>②</b> CHẠY request ĐỒNG BỘ"]
+  a1["gặp lời gọi async trong JS (vd setTimeout)<br/>──► đẩy vào CALLBACK QUEUE"]
+  a2["cần external call / disk<br/>──► giao OS (ASYNC), KHÔNG CHỜ"]
+  s3["<b>③</b> POLL CALLBACK QUEUE ──► có callback cần chạy? ──► chạy nó"]
+  s4["<b>④</b> POLL OS I/O QUEUE ──► có response của outgoing call?"]
+  s5["có ──► xử lý response ĐỒNG BỘ ──► GHI response ra OS I/O<br/>──► về đúng network channel"]
+  s1 --> s2
+  s2 --> a1 & a2
+  a1 & a2 --> s3
+  s3 --> s4 --> s5
+  s5 -->|"lặp lại liên tục"| s1

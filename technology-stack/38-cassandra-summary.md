@@ -23,14 +23,9 @@
 
 ## 2. Mô hình dữ liệu và lưu trữ: từ Bigtable
 
-```
-   ┌──────────── Cassandra node ────────────┐
-   │   MEMTABLE (bộ nhớ)                     │  ◄── ghi nhanh, đọc nhanh
-   │        │ không đủ chỗ + cần BỀN         │
-   │        ▼ flush                          │
-   │   SSTable  SSTable  SSTable (đĩa)       │  ◄── bền
-   └─────────────────────────────────────────┘
-```
+![Memtable flush xuống SSTable](images/38-01-memtable-sstable.png)
+
+<sub>Nguồn Mermaid: [images/38-01-memtable-sstable.mmd](images/38-01-memtable-sstable.mmd)</sub>
 
 - Mô hình dữ liệu là **column family**, **rất giống Bigtable**.
 - **Lưu trữ cũng lấy cảm hứng từ Bigtable**:
@@ -63,18 +58,9 @@
 
 ## 4. Sẵn sàng cao, trải rộng nhiều data center: từ DynamoDB
 
-```
-   ┌──── Data center A (châu Á) ───┐            ┌──── Data center B (châu Âu) ───┐
-   │   node ── node ── node        │◄══════════►│   node ── node ── node         │
-   └───────────────────────────────┘  replicate └────────────────────────────────┘
-                 ▲                   BẤT ĐỒNG BỘ               ▲
-                 │                  (eventual consistency)     │
-            client ở châu Á                              client ở châu Âu
-   ── Một Dynamo ring / Cassandra ring có thể TRẢI QUA NHIỀU CHÂU LỤC ──
+![Ring trải qua nhiều data center](images/38-02-multi-datacenter-ring.png)
 
-   Network partition giữa A và B:
-   client vẫn ĐỌC + GHI được với node mà nó TRUY CẬP được  ──►  AVAILABILITY rất cao
-```
+<sub>Nguồn Mermaid: [images/38-02-multi-datacenter-ring.mmd](images/38-02-multi-datacenter-ring.mmd)</sub>
 
 - Cassandra **sẵn sàng cao** vì dùng **mô hình replication của DynamoDB**, tức **mô hình peer-to-peer**.
 - **Ngay cả khi có network partition**, **node nào client truy cập được** thì client **làm việc được với node đó** **cho cả đọc và ghi**.

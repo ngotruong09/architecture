@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph R["RDBMS (chuẩn hóa, phải JOIN):"]
+    direction LR
+    o[("ORDERS")] --> j{{"JOIN"}}
+    i[("ITEMS")] --> j
+    c[("CUSTOMER")] --> j
+    j --> k["kết quả ⏳ chậm"]
+  end
+  subgraph N["NoSQL (aggregate object, KHÔNG JOIN):"]
+    direction TB
+    obj["{ order_id: 1,<br/>  customer: { name: 'An', ... },<br/>  items: [ {sku: 'A', qty: 2}, ... ] }"]
+    nt["◄── object NGUYÊN DẠNG như ở<br/>tầng business / application<br/>⚡ đọc 1 lần là đủ"]
+    obj --- nt
+  end
+  R ~~~ N
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class k bad
+  class nt good
+  style obj text-align:left

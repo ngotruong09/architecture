@@ -1,0 +1,13 @@
+flowchart LR
+  r["<b>Recap kiến trúc</b>"]
+  r --> r1["Web App: persistent connection, compression, efficient encoding"]
+  r --> r2["Pools: BẮT BUỘC dùng thread pool + DB connection pool, kích thước tối ưu"]
+  r --> r3["Concurrency: optimistic / pessimistic locking đúng chỗ"]
+  r --> r4["Query: query optimization (nguồn latency LỚN NHẤT)"]
+  r --> r5["Logging/IO: async logging, sequential + batch I/O (bulk, append)"]
+  r --> r6["DB schema: denormalize (JOIN, đọc nhanh) / normalize (ghi nhanh, GỌN → dễ cache)<br/>+ indexing"]
+  c["<b>Caching (xem trước)</b>"]
+  c --> c1["Database: Buffer cache (DB tự quản lý, không bàn)"]
+  c --> c2["Services: Data cache (dữ liệu lấy từ DB)"]
+  c --> c3["Web App: Static content cache, Session cache, SSL session cache"]
+  r6 ~~~ c

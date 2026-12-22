@@ -20,24 +20,9 @@ Ta sẽ áp dụng nguyên tắc này để đánh giá SOA.
 - **Trọng tâm**: **mỗi loại việc có một worker chuyên biệt**, và chúng **làm việc độc lập ở mức độ lớn**.
 - 👉 SOA **đã là một hệ thống phi tập trung**. Câu hỏi còn lại: **các thành phần độc lập đến mức nào?**
 
-```
-                  ┌──────────────────┐
-                  │ Web Application  │
-                  └──┬──────┬─────┬──┘
-                     │      │     │
-                     ▼      ▼     ▼
-          ┌─────────────┐ ┌──────────────┐ ┌───────────────┐
-          │Order Service│ │Inventory Svc │ │Shipment Svc   │
-          │ (Java)  ×8  │ │ (C++/SOAP) ×3│ │ (Java)   ×2   │
-          └──────┬──────┘ └──────┬───────┘ └──────┬────────┘
-                 │   common XML schema (XSD)      │
-                 └───────────────┼────────────────┘
-                                 ▼
-               ┌──────────────────────────────────┐
-               │   1 RDBMS instance (1 máy)       │
-               │ order schema │ inventory │ shipment│
-               └──────────────────────────────────┘
-```
+![Kiến trúc SOA dùng chung một RDBMS](images/35-01-soa-architecture.png)
+
+<sub>Nguồn Mermaid: [images/35-01-soa-architecture.mmd](images/35-01-soa-architecture.mmd)</sub>
 
 ---
 

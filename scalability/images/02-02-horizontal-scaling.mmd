@@ -1,0 +1,11 @@
+flowchart LR
+  a["<b>Application</b><br/>4 CPU / 8 GB"]
+  subgraph many["nhiều máy rẻ, cùng cấu hình"]
+    direction LR
+    b1["<b>Application</b><br/>4 CPU / 8 GB"]
+    b2["<b>Application</b><br/>4 CPU / 8 GB"]
+    b3["<b>Application</b><br/>4 CPU / 8 GB"]
+    b4["..."]
+    b1 ~~~ b2 ~~~ b3 ~~~ b4
+  end
+  a ==> many

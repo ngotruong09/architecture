@@ -11,10 +11,9 @@
 
 ### Trước đây: batch + FTP
 
-```
-   App ──► log file ──(chờ batch)──► FTP ──► Analytical engine ──► đọc log, báo lỗi
-                                                                    (CHẬM, thủ công)
-```
+![Cách xử lý log cũ theo batch qua FTP](images/44-01-legacy-log-batch.png)
+
+<sub>Nguồn Mermaid: [images/44-01-legacy-log-batch.mmd](images/44-01-legacy-log-batch.mmd)</sub>
 
 - **Trước khi có** các giải pháp như **Logstash**, ta phải **đưa log file qua một tiến trình batch** và **chuyển chúng** bằng các công cụ như **FTP** tới **analytical engine**, nơi **đọc log file và báo lỗi**.
 
@@ -28,32 +27,9 @@
 
 ## 2. Kiến trúc tổng thể
 
-```
-   APPLICATION TIER (hàng trăm app, nhiều instance)
-   ┌──────────────────┐ ┌──────────────────┐       ┌──────────────────┐
-   │ App 1 → log file │ │ App 2 → log file │  ...  │ App N → log file │
-   │ FILEBEAT (nhẹ)   │ │ FILEBEAT         │       │ FILEBEAT         │
-   └────────┬─────────┘ └────────┬─────────┘       └────────┬─────────┘
-            └────────────────────┼──────────────────────────┘
-                                 ▼
-          ┌───────────────────────────────────────────────┐
-          │  BUFFER: KAFKA / REDIS / RABBITMQ             │  ◄── message queue đầy đủ,
-          │  (mở rộng ngang, chịu tải đỉnh)               │      đệm tải lúc cao điểm
-          └──────────────────────┬────────────────────────┘
-                                 │ Logstash PULL theo tốc độ CỦA NÓ
-                                 ▼
-          ┌───────────────────────────────────────────────┐
-          │  LOGSTASH CLUSTER (hàng trăm node, scale ngang)│  ◄── queue nội bộ trên
-          │  node │ node │ node │ ... (disk RAID / cloud   │      ĐĨA TIN CẬY
-          │                         persistent disk)       │
-          └──────────────────────┬────────────────────────┘
-                                 ▼
-          ┌──────────────────────────┐      ┌─────────────────────────────┐
-          │  ELASTICSEARCH            │ hoặc │ HADOOP HDFS (+ MapReduce)   │
-          └────────────┬─────────────┘      └─────────────────────────────┘
-                       ▼
-               KIBANA / GRAFANA: phân tích, xem log, phát hiện exception
-```
+![Kiến trúc log: Filebeat, buffer, Logstash, Elasticsearch](images/44-02-log-pipeline-architecture.png)
+
+<sub>Nguồn Mermaid: [images/44-02-log-pipeline-architecture.mmd](images/44-02-log-pipeline-architecture.mmd)</sub>
 
 - Có **application 1**, và cũng có thể có **application 2, 3**, **hàng trăm ứng dụng** với **rất nhiều instance**.
 - Chúng **làm cùng một việc**: **sinh log file**, **liên tục append log message** vào log file.
@@ -87,22 +63,18 @@
 
 ### Phương án A: Filebeat → Elasticsearch trực tiếp
 
-```
-   Filebeat ──────────────────────────────► Elasticsearch
-```
+![Filebeat gửi thẳng Elasticsearch](images/44-03-filebeat-direct.png)
+
+<sub>Nguồn Mermaid: [images/44-03-filebeat-direct.mmd](images/44-03-filebeat-direct.mmd)</sub>
 
 - Filebeat **có thể gửi dữ liệu thẳng** tới analytical engine, vd **Elasticsearch**.
 - **Nhưng** cách này **không mở rộng tốt** khi có **rất nhiều ứng dụng** **liên tục sinh log**.
 
 ### Phương án B: thêm cụm Logstash ở giữa
 
-```
-                     round-robin
-   Filebeat ─────┬──► Logstash node 1 ──┐
-                 ├──► Logstash node 2 ──┼──► Elasticsearch
-                 └──► Logstash node N ──┘
-                 (node chết → gửi sang node khác)
-```
+![Filebeat round-robin tới các Logstash node](images/44-04-filebeat-round-robin.png)
+
+<sub>Nguồn Mermaid: [images/44-04-filebeat-round-robin.mmd](images/44-04-filebeat-round-robin.mmd)</sub>
 
 - **Cách mở rộng tốt hơn**: đặt **Logstash server ở giữa**, **scale ra rất nhiều node**, vd **hàng trăm node Logstash**.
 
@@ -118,9 +90,9 @@
 
 ### Phương án C: thêm buffer Kafka / Redis / RabbitMQ (khuyến nghị)
 
-```
-   Filebeat ──► KAFKA (message nằm chờ) ──pull theo tốc độ Elasticsearch chịu được──► Logstash ──► Elasticsearch
-```
+![Filebeat qua Kafka tới Logstash](images/44-05-filebeat-kafka-logstash.png)
+
+<sub>Nguồn Mermaid: [images/44-05-filebeat-kafka-logstash.mmd](images/44-05-filebeat-kafka-logstash.mmd)</sub>
 
 - **Vì lý do scalability**, ta đặt **Kafka, Redis** hoặc **RabbitMQ** **ở giữa**.
 
@@ -159,12 +131,9 @@
 
 ## 6. Fault tolerance: queue của Logstash cần đĩa TIN CẬY
 
-```
-   Logstash node ── persistent queue ──► ĐĨA:
-                                         • RAID, hoặc
-                                         • persistent disk trên cloud (REPLICATE ở mức disk)
-   → MẤT HẲN node Logstash vẫn KHÔNG mất message đã tới node đó
-```
+![Persistent queue trên đĩa tin cậy](images/44-06-persistent-queue-disk.png)
+
+<sub>Nguồn Mermaid: [images/44-06-persistent-queue-disk.mmd](images/44-06-persistent-queue-disk.mmd)</sub>
 
 - **Queue bên trong Logstash** cần **lưu trữ đĩa tin cậy**, để **message không bị mất** nếu **có vấn đề với node Logstash nào**.
 - Node đó nên dùng:

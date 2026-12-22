@@ -1,0 +1,10 @@
+flowchart TB
+  a["Node crash / restart<br/>(tệ nhất: RESTART TOÀN HỆ THỐNG)"] --> b["MẤT TOÀN BỘ dữ liệu trong cache"]
+  b --> c["Cache phải 'ấm' lại dần (fill lại key)"] --> c2["trong thời gian đó PERFORMANCE GIẢM"]
+  c --> d["Hệ thống KHÔNG HỎNG: client miss thì vẫn lấy<br/>từ NGUỒN GỐC (database)"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class a,b bad
+  class c2 warn
+  class d good

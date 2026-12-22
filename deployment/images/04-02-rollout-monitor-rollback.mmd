@@ -1,0 +1,10 @@
+flowchart TB
+  r["ROLLOUT (deploy bản mới)"] --> m["MONITOR 'QUYẾT LIỆT' (aggressively)"]
+  m -->|"ổn ✅"| ok["tiếp tục vận hành"]
+  m -->|"có lỗi ❌"| rb["ROLLBACK ngay<br/>(hành động TỨC THỜI duy nhất)"]
+  rb -->|"lỗi cần sửa GẤP"| f1["Development sửa nhanh"] --> f2["deliverable mới"] --> f3["ROLLOUT lại"]
+  rb -->|"không gấp"| f4["Development sửa khi thuận tiện"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class ok good
+  class rb bad

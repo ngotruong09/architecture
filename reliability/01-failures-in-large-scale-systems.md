@@ -16,11 +16,9 @@
 
 Không thật sự lớn, nhưng **đủ đại diện** cho hệ thống quy mô lớn:
 
-```
-                                ┌─► Service #1 ─┐
-   Browser ──► Load Balancer ───┼─► Service #2 ─┼──► Database
-                                └─► Service #3 ─┘
-```
+![Browser qua Load Balancer tới 3 service và Database](images/01-01-lb-services-db.png)
+
+<sub>Nguồn Mermaid: [images/01-01-lb-services-db.mmd](images/01-01-lb-services-db.mmd)</sub>
 
 - **3 thành phần**: **Load balancer**, **Service layer** (nhiều instance), **Database**.
 
@@ -48,11 +46,9 @@ Không thật sự lớn, nhưng **đủ đại diện** cho hệ thống quy m�
 | **Database** | 🟠 **Ảnh hưởng nghiêm trọng**: đóng vai trò **single point of failure** | Mọi request **cần đọc hoặc ghi DB** đều **không phục vụ được**. Nhưng request lấy **nội dung tĩnh** mà service phục vụ được **không cần DB**, nên **phần đó vẫn chạy**. Hệ thống **không sập hoàn toàn**, nhưng **bị ảnh hưởng nặng** |
 | **Load balancer** | 🔴 **Sập hoàn toàn** | **Không request nào** được phục vụ, nên đây là **lỗi toàn bộ hệ thống** |
 
-```
-   Service #2 sập  ──► 🟢 LB chuyển request sang #1, #3       ⇒ vẫn chạy bình thường
-   Database sập    ──► 🟠 Chỉ còn phục vụ nội dung tĩnh       ⇒ partial availability
-   Load Balancer sập ► 🔴 Không request nào vào được          ⇒ complete unavailability
-```
+![Ảnh hưởng khi từng thành phần sập](images/01-02-component-failure-impact.png)
+
+<sub>Nguồn Mermaid: [images/01-02-component-failure-impact.mmd](images/01-02-component-failure-impact.mmd)</sub>
 
 👉 Partial failure có thể dẫn tới:
 - **Partial availability** (hệ thống sẵn sàng một phần), **hoặc**

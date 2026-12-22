@@ -1,0 +1,5 @@
+flowchart LR
+  gw["Gateway"] --> os["Order Service"]
+  os -->|"(1) check & deduct stock"| is["Inventory Service"] --> idb[("Inventory DB")]
+  os -->|"(2) plan & create shipment"| ss["Shipment Service"] --> sdb[("Shipment DB")]
+  os -->|"(3) confirm order"| odb[("Order DB")]

@@ -23,13 +23,9 @@
 
 ### Hệ thống 3 tầng không có dự phòng
 
-```
-   Users ──► Web App ──► Business App ──► Database
-             (1 instance) (1 instance)    (1 instance)
-                             ✘ sập
-                    ⇒ toàn bộ ứng dụng KHÔNG SẴN SÀNG
-                      (với mọi request cần business app xử lý)
-```
+![Chuỗi một instance: business app sập làm cả hệ thống không sẵn sàng](images/10-01-single-instance-chain.png)
+
+<sub>Nguồn Mermaid: [images/10-01-single-instance-chain.mmd](images/10-01-single-instance-chain.mmd)</sub>
 
 - Mỗi tầng có **một instance**, và **đủ để xử lý toàn bộ tải** hiện tại.
 - Nếu **Business application sập**, thì **toàn bộ ứng dụng không sẵn sàng**, đặc biệt với **những request cần business app xử lý**.
@@ -39,14 +35,9 @@
 - Không chỉ business app có thể sập, mà **web app** và **database** **cũng có thể sập**.
 - 👉 **Giữ dự phòng cho tất cả các thành phần.**
 
-```
-               PRIMARY                     SECONDARY (redundancy)
-   Users ──► Web App (P)        ┄┄┄┄┄┄►   Web App (S)
-             Business App (P)   ┄┄┄┄┄┄►   Business App (S)
-             Database (P)       ┄┄┄┄┄┄►   Database (S)
+![Primary và Secondary redundancy](images/10-02-primary-secondary.png)
 
-   Primary instance sập ⇒ Secondary instance TIẾP QUẢN (take over)
-```
+<sub>Nguồn Mermaid: [images/10-02-primary-secondary.mmd](images/10-02-primary-secondary.mmd)</sub>
 
 - Khi **primary instance** của **bất kỳ thành phần nào** sập, thì **secondary instance tiếp quản (take over)**.
 - ⚠️ **Không đơn giản như "cứ thế tiếp quản"**. Có nhiều chi tiết cần hiểu (các bài sau).

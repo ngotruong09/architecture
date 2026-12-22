@@ -1,0 +1,14 @@
+flowchart LR
+  t1["Thread 1"] -->|"(lock)"| sp["<b>SYNCHRONIZED PORTION</b><br/>(chỉ 1 thread mỗi lúc)"] --> out[" "]
+  subgraph Q["QUEUING (xếp hàng chờ lock)"]
+    direction TB
+    t2["Thread 2"] ~~~ t3["Thread 3"] ~~~ t4["Thread 4"]
+  end
+  t2 -.->|"chờ"| sp
+  t3 -.->|"chờ"| sp
+  t4 -.->|"chờ"| sp
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class sp bad
+  class t2,t3,t4 warn
+  style out fill:#ffffff,stroke:#ffffff

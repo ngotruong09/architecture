@@ -1,0 +1,11 @@
+flowchart LR
+  root["<b>Concurrent Processing</b>"]
+  a["Giả định: serial request latency đã được tối ưu"]
+  b["Thực tế: workflow = Parallel portion (không lock)<br/>xen kẽ Serial portion (lock/synchronized)"]
+  c["Hành vi throughput khi tăng processor"]
+  d["<b>Định luật Amdahl</b>"]
+  root --> a & b & c & d
+  c --> c1["Perfectly serial → nằm ngang"] & c2["Perfectly parallel → tuyến tính"] & c3["Thực tế → ở giữa, tùy serial portion"]
+  d --> d1["Có serial portion (dù 1–2%) → throughput SẼ nằm ngang sau một ngưỡng"] & d2["5% serial → max ~20×"] & d3["10% serial → max ~10× (giảm khoảng một nửa)"] & d4["25% serial → max ~4×"] & d5["50% serial → max ~2× (gần như serial)"] & d6["👉 Lock là cần thiết (file, shared memory, DB record)<br/>nhưng phải giữ serial portion THẤP NHẤT (< 5%)"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class d6 good

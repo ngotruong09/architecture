@@ -83,13 +83,9 @@ Mục tiêu luôn là **tối đa hóa throughput**.
 
 ### Logic
 
-```
-Giảm Latency
-   │
-   ├──▶ Đạt mục tiêu 1: Minimize Latency ✅
-   │
-   └──▶ (+ đủ Capacity) ──▶ Đạt mục tiêu 2: Maximize Throughput ✅
-```
+![Giảm latency đạt cả hai mục tiêu](images/05-01-reduce-latency-goals.png)
+
+<sub>Nguồn Mermaid: [images/05-01-reduce-latency-goals.mmd](images/05-01-reduce-latency-goals.mmd)</sub>
 
 Nếu **giảm được latency**:
 - **Mục tiêu 1 đạt được** ngay.
@@ -103,22 +99,8 @@ Nếu **giảm được latency**:
 
 ## Tóm tắt
 
-```
-Performance Objectives
-│
-├── 1. Minimize LATENCY (đơn vị: thời gian)
-│     ├── = thời gian request/response ở trong hệ thống
-│     └── = Wait time + Processing time
-│
-└── 2. Maximize THROUGHPUT (đơn vị: tốc độ, vd req/s)
-      ├── = số request xử lý được trong một khoảng thời gian
-      └── phụ thuộc: Latency + Capacity
+![Performance objectives: latency và throughput](images/05-02-performance-objectives.png)
 
-Áp dụng:
-  ├── Request/Response (Web, Service, DB) → quan tâm Latency + Throughput
-  └── Batch processing                    → chỉ quan tâm Throughput
-
-Trọng tâm học: GIẢM LATENCY → tự động tăng Throughput (nếu đủ Capacity)
-```
+<sub>Nguồn Mermaid: [images/05-02-performance-objectives.mmd](images/05-02-performance-objectives.mmd)</sub>
 
 > 💡 **Ý chính:** Hai mục tiêu của tối ưu hiệu năng là **giảm Latency** (= thời gian chờ + thời gian xử lý) và **tăng Throughput** (= số request xử lý được trên một đơn vị thời gian, phụ thuộc vào Latency và Capacity). Vì tăng capacity thì không cần học, **trọng tâm là học cách giảm Latency**. Giảm được latency thì throughput sẽ tự tăng, miễn là có đủ capacity.

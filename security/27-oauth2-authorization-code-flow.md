@@ -87,10 +87,9 @@ Giống hệt ví dụ ở [bài 26](26-oauth2-roles-and-grant-concept.md):
 
 ### Mọi bước "chuyển tay" đều bằng **HTTP Redirect**
 
-```
-  Client ──redirect──► Authorization Server ──redirect──► Client
-          (bước A)                           (bước C)
-```
+![Hai lần redirect trong Authorization Code flow (bước A và C)](images/27-01-auth-code-redirects.png)
+
+<sub>Nguồn Mermaid: [images/27-01-auth-code-redirects.mmd](images/27-01-auth-code-redirects.mmd)</sub>
 
 Việc **chuyển giao** từ client sang Authorization Server, rồi từ Authorization Server **về lại client**, đều được xử lý bằng **HTTP redirect** (mã 302) thông qua trình duyệt.
 
@@ -106,19 +105,9 @@ Trước khi luồng bắt đầu, giữa hai bên đã có **thỏa thuận (un
 
 ## 4. Vì sao cấp **authorization code** mà không cấp **token** ngay?
 
-```
-  Bước (C): mọi thứ đi qua TRÌNH DUYỆT (HTTP redirect)
-            → bị ghi vào lịch sử/log trình duyệt
-                      │
-     Kẻ xấu lấy được log (sau 2 phút hay 2 ngày)
-                      │
-         ┌────────────┴─────────────┐
-         ▼                          ▼
-  Nếu là AUTHORIZATION CODE    Nếu là ACCESS TOKEN
-  • sống RẤT NGẮN              • sống LÂU HƠN
-  • đã hết hạn / đã dùng       • vẫn dùng được
-  → "we are just fine" ✅       → bị lộ token ❌
-```
+![Lộ log trình duyệt: authorization code an toàn, access token bị lộ](images/27-02-code-vs-token-leak.png)
+
+<sub>Nguồn Mermaid: [images/27-02-code-vs-token-leak.mmd](images/27-02-code-vs-token-leak.mmd)</sub>
 
 - Mọi thứ ở bước (C) **đi qua user agent bằng HTTP** và **bị ghi vào log của trình duyệt**.
 - Sẽ có **khoảng trễ** nào đó, 2 phút hay 2 ngày, trước khi ai đó lấy được log.

@@ -1,0 +1,12 @@
+flowchart RL
+  w["Web Application<br/>(bí mật = KEY A)"]
+  w -->|"🔑 KEY A"| c1["👤 Client 1 (lạ)"]
+  w -->|"🔑 KEY A"| c2["👤 Client 2 (lạ)"]
+  w -->|"🔑 KEY A"| c3["😈 Kẻ xấu (cũng là 'client')"]
+  w -->|"🔑 KEY A"| c4["👤 Client N (lạ)"]
+  warn["⚠️ Bí mật đã phát cho TẤT CẢ mọi người ⇒ không còn là bí mật!"]
+  c4 ~~~ warn
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class c3 bad
+  class warn warn

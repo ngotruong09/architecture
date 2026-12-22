@@ -1,0 +1,7 @@
+flowchart TB
+  c["Client"] -->|"gọi Floating IP (VIP) 10.0.0.100"| lb1
+  lb1["LB #35;1 – ACTIVE<br/>(Primary)<br/>+ Floating IP"] <-->|"heartbeat"| lb2["LB #35;2 – STANDBY<br/>(sẵn sàng, không<br/>nhận tải)"]
+  lb1 -->|"route"| a1["App 1"] & a2["App 2"] & a3["App 3"]
+  lb2 -.->|"(có khả năng route<br/>nhưng chưa làm)"| a3
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class lb1 good

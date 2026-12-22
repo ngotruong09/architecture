@@ -1,0 +1,9 @@
+flowchart LR
+  br["Browser"]
+  subgraph INTRA["INTRANET — (gần, nội bộ, nhanh, ổn định hơn)"]
+    direction LR
+    wa["Web App"] <--> sv["Service"] <--> db[("Database")]
+  end
+  br <==>|"INTERNET<br/>(xa, nhiều hop,<br/>chậm, kém ổn định)"| wa
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class wa,sv,db good

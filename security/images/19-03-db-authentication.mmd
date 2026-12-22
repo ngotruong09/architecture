@@ -1,0 +1,4 @@
+flowchart LR
+  c["Client"] -->|"credentials"| a["Authentication Service<br/>(so sánh, xác thực)"]
+  a -->|"query"| db[("RDBMS/NoSQL<br/>users table")]
+  db -->|"user info"| a

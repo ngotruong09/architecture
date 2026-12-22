@@ -68,26 +68,9 @@ Trước hết: **ta muốn đạt được gì khi làm microservices?**
 
 Các thuộc tính này **phụ thuộc lẫn nhau** theo một chuỗi:
 
-```
-   ┌──────────────────────┐
-   │ Independent Services │ ─────────────────────────► Very High Scalability  (EXTERNAL)
-   └──────────┬───────────┘
-              │ là điều kiện cho
-              ▼
-   ┌──────────────────────────┐
-   │ Independent Development  │                      (INTERNAL)
-   └──────────┬───────────────┘
-              │ là điều kiện cho
-              ▼
-   ┌──────────────────────────┐
-   │ Independent Deployment   │                      (INTERNAL)
-   └──────────┬───────────────┘
-              │ dẫn tới
-              ▼
-   ┌──────────────────────────┐
-   │ Frequent Deployment      │                      (EXTERNAL)
-   └──────────────────────────┘
-```
+![Chuỗi phụ thuộc giữa các thuộc tính microservices](images/34-01-independence-chain.png)
+
+<sub>Nguồn Mermaid: [images/34-01-independence-chain.mmd](images/34-01-independence-chain.mmd)</sub>
 
 - **Không có service độc lập** thì **không phát triển độc lập** được.
 - **Không phát triển độc lập** thì **không deploy độc lập** được.

@@ -1,0 +1,6 @@
+flowchart LR
+  e["Lỗi xảy ra"] --> d["[1] DETECT (tự động)"] --> h["[2] HANDLE"] --> r["[3] RECOVER"] --> n["hệ thống bình thường"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class e bad
+  class n good

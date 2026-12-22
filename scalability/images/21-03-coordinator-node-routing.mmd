@@ -1,0 +1,5 @@
+flowchart TB
+  os["Order Service"] --> n1[("Node 1<br/>(node bất kỳ, gọi là coordinator)")]
+  n1 -->|"forward"| n3[("Node 3<br/>← node chứa id = 256")]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class n3 good

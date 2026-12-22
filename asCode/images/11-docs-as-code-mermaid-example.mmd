@@ -1,0 +1,6 @@
+flowchart LR
+  Dev -->|PR| AppRepo
+  AppRepo -->|CI build| Registry[(Image registry)]
+  AppRepo -->|CI bump tag| GitOpsRepo
+  GitOpsRepo -->|pull| ArgoCD
+  ArgoCD -->|sync| K8s[Kubernetes]

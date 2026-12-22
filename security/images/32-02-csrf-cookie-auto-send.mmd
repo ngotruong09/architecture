@@ -1,0 +1,6 @@
+flowchart TB
+  a["CSRF: trang độc hại evil.com chứa<br/>#lt;form action=#quot;https://shop.example.com/api/transfer#quot; method=#quot;POST#quot;#gt; ... auto-submit"]
+  a --> b["trình duyệt TỰ ĐỘNG gửi kèm cookie của shop.example.com"]
+  b --> c["server tưởng là user thật"]
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  class c bad

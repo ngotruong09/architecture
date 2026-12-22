@@ -1,0 +1,7 @@
+flowchart LR
+  a["<b>STATIC DATA</b><br/>(cloud storage, bài 15)<br/>───<br/>chỉ LƯU FILE<br/>cho static content"]
+  b["<b>DATASTORE / DATABASE ⭐</b><br/>(bài này)<br/>───<br/>ĐỌC + GHI (sửa) dữ liệu<br/>ĐỒNG THỜI, bởi MỌI user<br/>trên CÙNG dữ liệu"]
+  c["<b>ANALYTICS (backend)</b><br/>───<br/>chỉ XỬ LÝ dữ liệu<br/>ở dạng CUỐI CÙNG,<br/>HIẾM KHI sửa"]
+  a ~~~ b ~~~ c
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class b warn

@@ -57,18 +57,9 @@ Bài này **liệt kê lại** các phương pháp đã học để **scale ngan
 | 5 | **Caching** | **Giảm tải đọc** cho backend và DB | Phải xử lý tính nhất quán của cache |
 | 6 | **DB partitioning** (horizontal) | Scale **dữ liệu** khi một DB không chịu nổi | Mất **ACID ngay trong domain**, vận hành phức tạp |
 
-```
-  Monolith
-     │  tách
-     ▼
-  Services ──► Replication (ưu tiên stateless) ──► Caching (giảm READ)
-     │                                               │
-     ▼                                               ▼
-  Async processing (làm phẳng WRITE) ──► Microservices (chia DB theo domain)
-                                                     │
-                                                     ▼
-                                    DB Partitioning (last resort: chia data)
-```
+![Lộ trình các kỹ thuật horizontal scaling](images/22-01-scaling-journey.png)
+
+<sub>Nguồn Mermaid: [images/22-01-scaling-journey.mmd](images/22-01-scaling-journey.mmd)</sub>
 
 > 💡 **Ý chính:** Scale ngang hệ thống bằng **6 kỹ thuật**: **tách services**, **replication** (ưu tiên stateless), **microservices** (partition theo domain), **async processing** (xử lý peak tải ghi), **caching** (giảm tải backend) và **database partitioning** (biện pháp cuối cùng khi bản thân DB thành bottleneck).
 >

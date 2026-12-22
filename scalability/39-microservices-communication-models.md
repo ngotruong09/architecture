@@ -65,17 +65,9 @@ Transaction trong microservices có thể làm theo **hai cách**, **tùy mô h�
 - Async còn mang lại **reliability và availability cao hơn** (sẽ bàn sau).
 - Từ góc độ scalability: **xử lý bất đồng bộ cho các transaction có thể mất nhiều thời gian** là **chiến lược đúng** và **có khả năng scale**.
 
-```
-   SYNCHRONOUS (request–response)
-   Client ──req──► Order ──req──► Inventory ──req──► Shipment
-          ◄─resp──       ◄─resp──           ◄─resp──
-   ✘ service chậm hoặc sập  ⇒ timeout ⇒ client RETRY ⇒ tải càng tăng
+![Giao tiếp đồng bộ so với bất đồng bộ](images/39-01-sync-vs-async-communication.png)
 
-   ASYNCHRONOUS (event/message-based)
-   Client ──► Order ──event──► [ Queue / Event Bus ] ──► Inventory, Shipment...
-          ◄── ACK ngay                (xử lý khi có tài nguyên)
-   ✔ hấp thụ peak, không retry dồn dập, tin cậy hơn
-```
+<sub>Nguồn Mermaid: [images/39-01-sync-vs-async-communication.mmd](images/39-01-sync-vs-async-communication.mmd)</sub>
 
 > 💡 **Ý chính:**
 > - Giao tiếp giữa microservices có **hai mô hình**: **synchronous** (phản hồi ngay, hợp cho **đọc ít, xử lý ít**) và **asynchronous** (hoãn phản hồi, hợp cho **ghi, tốn thời gian**).

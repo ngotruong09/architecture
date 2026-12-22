@@ -1,0 +1,10 @@
+flowchart LR
+  w["Web App ×3 instance"]
+  o["Order Svc ×3"]
+  c["Catalog Svc ×3"]
+  i["Inventory Svc ×3"]
+  more["..."]
+  steps["<b>mỗi cái:</b> host → OS → JVM → container → app → cấu hình<br/>(lặp lại hàng chục, hàng trăm lần)<br/>→ sai sót × thời gian × lặp lại"]
+  w & o & c & i & more --> steps
+  classDef warn fill:#fff4e5,stroke:#ef6c00,color:#222
+  class steps warn

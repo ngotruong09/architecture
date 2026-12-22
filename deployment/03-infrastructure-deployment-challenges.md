@@ -6,20 +6,9 @@
 
 ## 1. Toàn cảnh hạ tầng cần chuẩn bị
 
-```
-                              HẠ TẦNG (INFRASTRUCTURE)
- ┌───────────────────────────────────────────────────────────────────────────────────────┐
- │ ① COMPUTE        CPU · RAM · DISK cho mọi tài nguyên tính toán                          │
- │ ② NETWORK        Định tuyến traffic ngoài · Firewall · Chứng chỉ TLS ·                  │
- │                  Internet access (egress) · Kết nối giữa các datacenter                │
- │ ③ LOAD BALANCER  Hardware LB (phía ngoài) · Software LB / client-side LB (nội bộ)      │
- │ ④ DISCOVERY      DNS · Discovery service                                               │
- │ ⑤ STORAGE        Image (container/VM) · Content · DB backup · Log files                │
- │ ⑥ KHÁC           Mail server (thông báo) · CDN (khách hàng toàn cầu)                    │
- └───────────────────────────────────────────────────────────────────────────────────────┘
-       ▲ Tất cả KHÔNG liên quan tới chức năng ứng dụng, nhưng ứng dụng CẦN chúng để chạy
-       ▲ Phải nhân lên cho NHIỀU MÔI TRƯỜNG: Dev · Test · Staging · Production
-```
+![Các thành phần hạ tầng](images/03-01-infrastructure-components.png)
+
+<sub>Nguồn Mermaid: [images/03-01-infrastructure-components.mmd](images/03-01-infrastructure-components.mmd)</sub>
 
 ---
 
@@ -53,14 +42,9 @@ Phải tính **năng lực (capacity)** và **cấu hình (configuration)** củ
 
 Phải nghĩ tới **năng lực** và **loại** load balancer sẽ dùng ([scalability/27](../scalability/27-hardware-vs-software-load-balancers.md)):
 
-```
-   Internet ─── traffic CAO NHẤT ───► [ HARDWARE LB ]  ← ứng dụng hướng ra ngoài
-                                            │
-                    ┌───────────────────────┼────────────────────────┐
-                    ▼                       ▼                        ▼
-             [SW LB] Service A       [SW LB] Service B        client-side LB  Service C
-             (nhiều SW LB — mỗi service một cái → SỐ LƯỢNG RẤT LỚN, cần chiến lược quản lý)
-```
+![Hardware LB và Software LB](images/03-02-load-balancer-layers.png)
+
+<sub>Nguồn Mermaid: [images/03-02-load-balancer-layers.mmd](images/03-02-load-balancer-layers.mmd)</sub>
 
 | Loại | Thường dùng cho |
 |---|---|
@@ -109,14 +93,9 @@ Phải **cấp phát (provision) đủ năng lực hạ tầng**, để hệ th�
 
 Phải **phân bổ** năng lực hạ tầng cho **nhiều loại môi trường**:
 
-```
-   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
-   │ DEVELOPMENT  │──►│   TESTING    │──►│   STAGING    │──►│  PRODUCTION  │
-   │ phát triển   │   │  kiểm thử    │   │ chuẩn bị     │   │ chạy thật    │
-   │              │   │              │   │ bàn giao     │   │              │
-   └──────────────┘   └──────────────┘   └──────────────┘   └──────────────┘
-        mỗi môi trường cần MỘT BỘ HẠ TẦNG riêng (quy mô có thể khác nhau)
-```
+![Các môi trường Dev, Test, Staging, Production](images/03-03-environments.png)
+
+<sub>Nguồn Mermaid: [images/03-03-environments.mmd](images/03-03-environments.mmd)</sub>
 
 - **Mỗi môi trường** cần **một bộ hạ tầng riêng**.
 - → Cần **chiến lược** giúp **dễ dàng cấp phát** các môi trường khác nhau này.

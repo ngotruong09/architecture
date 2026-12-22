@@ -1,0 +1,11 @@
+flowchart LR
+  c1["Client 1"] --> fw
+  c2["Client 2"] --> fw
+  h["😈 Hacker"] --> fw
+  fw{{"FIREWALL<br/>(bộ lọc)"}}
+  fw -->|"✅ được phép"| sys["HỆ THỐNG<br/>CỦA TA"]
+  fw -->|"❌ bị chặn"| blk(("✕"))
+  classDef bad fill:#fdecea,stroke:#d9534f,color:#222
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class h,blk bad
+  class sys good

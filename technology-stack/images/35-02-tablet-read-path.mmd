@@ -1,0 +1,7 @@
+flowchart LR
+  c["Client"] -->|"đọc"| ts["Tablet server"]
+  ts -->|"tablet ĐÃ có trong bộ nhớ"| fast["phục vụ TỪ BỘ NHỚ (nhanh)"]
+  ts -->|"tablet CHƯA có trong bộ nhớ"| load["nạp từ GFS trước"]
+  load --> serve["rồi phục vụ client"]
+  classDef good fill:#e8f5e9,stroke:#2e7d32,color:#222
+  class fast good
